@@ -1,10 +1,18 @@
 import type { Metadata, Viewport } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { LocationProvider } from '@/lib/location/locationContext';
 import { AuthProvider } from '@/lib/auth/authContext';
 import WelcomeOnboardingModal from '@/components/auth/WelcomeOnboardingModal';
 import LocationSelectorModal from '@/components/header/LocationSelectorModal';
 import SupabaseConfigModal from '@/components/auth/SupabaseConfigModal';
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'InstaDeq | Event Services & Decorations Marketplace | Nagpur',
@@ -35,8 +43,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className="min-h-screen bg-stone-50 text-stone-900 antialiased selection:bg-brand-500 selection:text-white flex flex-col">
+    <html lang="en" className={`scroll-smooth ${jakarta.variable}`}>
+      <body className={`${jakarta.className} min-h-screen bg-[#FAF9F5] text-stone-900 antialiased selection:bg-brand-600 selection:text-white flex flex-col`}>
         <AuthProvider>
           <LocationProvider>
             {/* Global Modals & Sheets */}

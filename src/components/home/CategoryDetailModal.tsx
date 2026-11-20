@@ -6,21 +6,19 @@ import {
   Clock,
   CheckCircle2,
   MapPin,
-  Calendar,
   Send,
   Sparkles,
-  Phone,
-  ShieldCheck,
   Check,
   Loader2,
   AlertCircle,
+  Tag,
 } from 'lucide-react';
-import { ServiceCategory } from '@/lib/types/service';
+import { CoreServiceOption } from '@/lib/data/servicesData';
 import { useLocation } from '@/lib/location/locationContext';
 import { useAuth } from '@/lib/auth/authContext';
 
 interface CategoryDetailModalProps {
-  category: ServiceCategory | null;
+  category: CoreServiceOption | null;
   onClose: () => void;
 }
 
@@ -31,6 +29,7 @@ export default function CategoryDetailModal({
   const { location, openSelector } = useLocation();
   const { user } = useAuth();
 
+  const [selectedSubOption, setSelectedSubOption] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [inquiryResult, setInquiryResult] = useState<{
     success: boolean;
@@ -58,12 +57,14 @@ export default function CategoryDetailModal({
     }
 
     if (!formData.name.trim() || !formData.phone.trim()) {
-      alert('Please enter your name and 10-digit phone number.');
+      alert('Please enter your name and 10-digit mobile number.');
       return;
     }
 
     setIsSubmitting(true);
     setInquiryResult(null);
+
+    const subName = category.subOptions.find((s) => s.id === selectedSubOption)?.name || 'General';
 
     try {
       const res = await fetch('/api/inquiries', {
@@ -71,11 +72,11 @@ export default function CategoryDetailModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           categoryId: category.id,
-          categoryTitle: category.title,
+          categoryTitle: `${category.title} (${subName})`,
           name: formData.name,
           phone: formData.phone,
           eventDate: formData.eventDate,
-          notes: formData.notes,
+          notes: formData.notes ? `${formData.notes} [Selected: ${subName}]` : `Selected: ${subName}`,
           location: {
             locality: location.locality,
             city: location.city,
@@ -116,7 +117,7 @@ export default function CategoryDetailModal({
         onClick={onClose}
       />
 
-      {/* Modal Window */}
+      {/* Modal Container */}
       <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden z-10 border border-stone-100 my-auto animate-slide-up max-h-[92vh] flex flex-col">
         {/* Cover Image & Header */}
         <div className="relative h-56 sm:h-64 w-full flex-shrink-0 bg-stone-900">
@@ -151,7 +152,7 @@ export default function CategoryDetailModal({
 
           {/* Title on cover */}
           <div className="absolute bottom-4 left-4 right-4 text-white">
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight leading-tight">
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
               {category.title}
             </h2>
             <p className="text-xs sm:text-sm text-stone-200 mt-1">{category.tagline}</p>
@@ -166,9 +167,7 @@ export default function CategoryDetailModal({
               <MapPin className="w-4 h-4 text-brand-600 flex-shrink-0" />
               <span className="truncate">
                 {location ? (
-                  <>
-                    Target Locality: <strong className="text-stone-900">{location.locality}, {location.city}</strong>
-                  </>
+                  <>Target Locality: <strong className="text-stone-900">{location.locality}, {location.city}</strong></>
                 ) : (
                   <span className="text-amber-800 font-medium">No event location selected yet</span>
                 )}
@@ -185,19 +184,52 @@ export default function CategoryDetailModal({
           {/* Description */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">
-              Overview & Scope
+              Overview & Standards
             </h4>
             <p className="text-sm text-stone-700 leading-relaxed">
               {category.description}
             </p>
           </div>
 
+          {/* Sub-Service Types Breakdown */}
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2.5">
+              Available Styles & Options
+            </h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {category.subOptions.map((sub) => {
+                const isSelected = selectedSubOption === sub.id;
+                return (
+                  <div
+                    key={sub.id}
+                    onClick={() => setSelectedSubOption(isSelected ? '' : sub.id)}
+                    className={`p-3 rounded-2xl border text-left cursor-pointer transition-all ${
+                      isSelected
+                        ? 'border-brand-600 bg-brand-50/70 shadow-xs ring-2 ring-brand-500/20'
+                        : 'border-stone-200/80 bg-stone-50/60 hover:bg-stone-50 hover:border-stone-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-stone-900">{sub.name}</span>
+                      <span className="text-[9px] font-semibold text-brand-700 bg-brand-100/70 px-1.5 py-0.5 rounded">
+                        {sub.tag}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-stone-500 mt-1 leading-snug">
+                      {sub.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Key Deliverables & Standards */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2.5">
-              Service Deliverables
+              Quality Deliverables
             </h4>
-            <div className="grid grid-cols-1 gap-2.5">
+            <div className="grid grid-cols-1 gap-2">
               {category.features.map((feat, idx) => (
                 <div key={idx} className="flex items-start gap-2.5 p-2 rounded-xl bg-stone-50/70">
                   <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -209,33 +241,16 @@ export default function CategoryDetailModal({
             </div>
           </div>
 
-          {/* Best Suited For */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">
-              Popular For Occasions
-            </h4>
-            <div className="flex flex-wrap gap-1.5">
-              {category.popularFor.map((item, idx) => (
-                <span
-                  key={idx}
-                  className="text-xs font-medium text-stone-700 bg-stone-100 border border-stone-200/60 px-2.5 py-1 rounded-full"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
-          </div>
-
           {/* Requirement Submission Section */}
           <div className="p-5 rounded-2xl border border-brand-200 bg-brand-50/40">
             <div className="flex items-center gap-2 mb-1.5">
               <Sparkles className="w-4 h-4 text-brand-600" />
               <h4 className="text-sm font-bold text-stone-900">
-                Direct Service Requirement
+                Direct Requirement for {location?.locality || 'Nagpur'}
               </h4>
             </div>
             <p className="text-xs text-stone-600 leading-relaxed mb-4">
-              Individual vendor listings and online booking are currently in onboarding for {location?.locality || 'Nagpur'}. Submit your requirement below to receive verified decorator proposals directly.
+              Verified vendor listings and direct booking are onboarding for {location?.locality || 'Nagpur'}. Submit your requirements below to receive custom quotes from top verified partners.
             </p>
 
             {inquiryResult?.success ? (
@@ -339,7 +354,11 @@ export default function CategoryDetailModal({
                   ) : (
                     <Send className="w-3.5 h-3.5" />
                   )}
-                  <span>{isSubmitting ? 'Submitting...' : `Submit Requirement for ${location?.locality || 'Event'}`}</span>
+                  <span>
+                    {isSubmitting
+                      ? 'Submitting...'
+                      : `Request Quote for ${category.shortTitle} in ${location?.locality || 'Nagpur'}`}
+                  </span>
                 </button>
               </form>
             )}

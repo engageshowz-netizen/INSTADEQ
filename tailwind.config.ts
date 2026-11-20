@@ -16,13 +16,13 @@ const config: Config = {
           300: "#fda4af",
           400: "#fb7185",
           500: "#f43f5e",
-          600: "#e11d48", // Primary CTA vermilion
+          600: "#e11d48", // Primary festive vermilion
           700: "#be123c",
           800: "#9f1239",
           900: "#881337",
           950: "#4c0519",
         },
-        marigold: {
+        gold: {
           50: "#fffbeb",
           100: "#fef3c7",
           200: "#fde68a",
@@ -32,34 +32,31 @@ const config: Config = {
           600: "#d97706",
           700: "#b45309",
         },
-        surface: {
-          50: "#fcfbf9",
-          100: "#f7f5f0",
-          200: "#eeebe2",
+        neutral: {
+          850: "#171717",
+          950: "#0c0a09",
         }
       },
       fontFamily: {
         sans: [
+          "var(--font-jakarta)",
+          "Plus Jakarta Sans",
           "Inter",
           "-apple-system",
           "BlinkMacSystemFont",
-          "'Segoe UI'",
-          "Roboto",
-          "Oxygen",
-          "Ubuntu",
-          "Cantarell",
           "sans-serif",
         ],
       },
       boxShadow: {
-        'zomato': '0 4px 20px -2px rgba(0, 0, 0, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04)',
-        'float': '0 12px 36px -4px rgba(225, 29, 72, 0.18)',
-        'sheet': '0 -10px 40px rgba(0, 0, 0, 0.12)',
+        'subtle': '0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02)',
+        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02)',
+        'card-hover': '0 20px 35px -8px rgba(0, 0, 0, 0.09), 0 8px 16px -4px rgba(0, 0, 0, 0.04)',
+        'sheet': '0 -16px 48px rgba(0, 0, 0, 0.14)',
       },
       animation: {
         'fade-in': 'fadeIn 0.25s ease-out forwards',
         'slide-up': 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'pulse-subtle': 'pulseSubtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'float-slow': 'floatSlow 4s ease-in-out infinite',
       },
       keyframes: {
         fadeIn: {
@@ -70,9 +67,9 @@ const config: Config = {
           '0%': { transform: 'translateY(16px)', opacity: '0' },
           '100%': { transform: 'translateY(0)', opacity: '1' },
         },
-        pulseSubtle: {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.85' },
+        floatSlow: {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-6px)' },
         }
       }
     },

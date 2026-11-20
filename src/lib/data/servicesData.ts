@@ -1,277 +1,157 @@
-import { ServiceCategory, OccasionCategory } from '../types/service';
+export interface SubServiceOption {
+  id: string;
+  name: string;
+  description: string;
+  tag: string;
+}
 
-export const SERVICE_CATEGORIES: ServiceCategory[] = [
+export interface CoreServiceOption {
+  id: string;
+  title: string;
+  shortTitle: string;
+  tagline: string;
+  badge?: string;
+  image: string;
+  iconName: string;
+  description: string;
+  estimatedLeadTime: string;
+  features: string[];
+  subOptions: SubServiceOption[];
+  popularFor: string[];
+}
+
+export const FIVE_CORE_SERVICES: CoreServiceOption[] = [
   {
-    id: 'wedding-decor',
-    title: 'Wedding & Reception Decor',
-    tagline: 'Grand Mandaps, Royal Entrances & Reception Stages',
-    iconName: 'Crown',
-    badge: 'Signature',
-    image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
-    popularFor: ['Weddings', 'Reception', 'Engagement / Roka', 'Anniversaries'],
-    description:
-      'Turnkey wedding decor solutions engineered for Nagpur banquet halls, lawns, and farmhouse venues. Includes royal entrance arches, thematic mandaps, backdrop stages, floral walkways, and bride-groom seating.',
-    estimatedLeadTime: 'Booking required 7-14 days in advance',
-    features: [
-      'Customized 3D walkthroughs for stage & mandap setups',
-      'Fresh flower sourcing directly from trusted local mandi partners',
-      'Flame-retardant drapery & high-grade structural framing',
-      'Dedicated on-site production supervisor throughout the ceremony',
-    ],
-  },
-  {
-    id: 'birthday-decor',
-    title: 'Birthday Decorations',
-    tagline: 'Theme Backdrops, Character Rings & Milestone Celebrations',
-    iconName: 'PartyPopper',
-    badge: 'Popular',
-    image: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=800&q=80',
-    popularFor: ['1st Birthdays', 'Milestone Celebrations', 'Kids Themes', 'Adult Luxury Birthdays'],
-    description:
-      'Creative birthday styling for living rooms, rooftop terraces, cafes, and society clubhouses. From playful jungle, superhero, and princess themes to minimalist pastel elegance.',
-    estimatedLeadTime: '24-48 hours advance booking (Express slots available)',
-    features: [
-      'Theme round backdrops with customizable LED neon name signs',
-      'Cylinder plinths, customized cake tables & welcome easel stand',
-      'Organic chrome & pastel balloon arches',
-      'Rapid 90-minute setup with zero wall damage',
-    ],
-  },
-  {
-    id: 'balloon-decor',
-    title: 'Balloon Decorations',
-    tagline: 'Organic Arches, Garlands, Helium & Luxury Bouquets',
+    id: 'decoration',
+    title: 'Decoration',
+    shortTitle: 'Decoration',
+    tagline: 'Balloons, Fresh Flowers, Birthday Themes & Wedding Mandaps',
+    badge: 'Most Popular',
     iconName: 'Sparkles',
-    badge: 'Fast Setup',
-    image: 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=800&q=80',
-    popularFor: ['Home Surprises', 'Baby Welcome', 'Car Boot Decor', 'Anniversary Surprises'],
+    image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
     description:
-      'High-grade biodegradable latex and chrome balloon installations. Perfect for intimate home celebrations, hotel rooms, and surprise room setups across Nagpur.',
-    estimatedLeadTime: 'Same-day or next-day setup available',
+      'End-to-end decorative setups across Nagpur for homes, banquet halls, lawns, and hotels. Crafted by certified local decorators using high-grade balloons, fresh mandi flowers, and damage-free mounting.',
+    estimatedLeadTime: 'From 24h express to 7 days advance',
     features: [
-      'Metallic, pastel, and chrome balloons with premium shine spray',
-      'Free standing circular frames & organic cascading garland setups',
-      'Custom vinyl foil balloons with personalized names & messages',
-      'Non-damaging removable mounting tapes suitable for all wall finishes',
+      'Fresh flower sourcing (Genda, Mogra, Rajnigandha, Orchids) directly from local mandis',
+      'Organic pastel & chrome balloon rings with custom neon signs',
+      'Royal wedding mandaps, entrance arches, and reception backdrops',
+      'Rapid 90-minute setup with non-damaging removable fixtures',
     ],
+    subOptions: [
+      { id: 'balloon', name: 'Balloon Decorations', description: 'Pastel arches, ring backdrops, helium & chrome garlands', tag: 'Fast 2h Setup' },
+      { id: 'flower', name: 'Flower & Floral Styling', description: 'Fresh marigold torans, jasmine curtains & exotic floral walls', tag: 'Fresh Daily' },
+      { id: 'wedding-decor', name: 'Wedding & Reception Stages', description: 'Grand thematic mandaps, royal walkways & bride-groom stages', tag: 'Custom 3D' },
+      { id: 'birthday-decor', name: 'Birthday & Milestone Themes', description: 'Character rings, neon signs, cake plinths & welcome easels', tag: 'Theme Props' },
+      { id: 'home-pooja', name: 'Home & Pooja Setups', description: 'Griha Pravesh, Satyanarayan, Haldi at home & baby welcome', tag: 'Respectful' },
+    ],
+    popularFor: ['Birthdays', 'Weddings', 'Haldi & Mehendi', 'Home Pooja', 'Anniversaries'],
   },
   {
-    id: 'flower-decor',
-    title: 'Flower & Floral Styling',
-    tagline: 'Fresh Marigold, Jasmine, Exotics & Floral Backdrops',
-    iconName: 'Flower2',
-    image: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80',
-    popularFor: ['Traditional Poojas', 'Haldi & Mehendi', 'Griha Pravesh', 'Temples & Mandap'],
-    description:
-      'Authentic Indian floral artistry featuring freshly sourced Genda (marigold), Mogra (jasmine), Rajnigandha, Orchids, and Carnations. Infusing traditional fragrance and divine aesthetic into your sacred celebrations.',
-    estimatedLeadTime: '2-3 days advance booking for fresh flower sourcing',
-    features: [
-      'Handcrafted marigold ladi curtains, torans, and floral chandeliers',
-      'Urli setups with floating blossoms and scented tea-lights',
-      'Exotic orchid and rose centerpieces for banquet tables',
-      'Eco-friendly compostable natural materials',
-    ],
-  },
-  {
-    id: 'tent-shamiana-mandap',
-    title: 'Tent, Shamiana & Mandap',
-    tagline: 'German Hangars, Traditional Shamianas & Canopy Setups',
+    id: 'tents',
+    title: 'Tents & Mandap',
+    shortTitle: 'Tents',
+    tagline: 'German Hangars, Traditional Shamianas & Waterproof Canopies',
+    badge: 'All Weather',
     iconName: 'Tent',
-    image: 'https://images.unsplash.com/photo-1545232979-fbf6711a3788?auto=format&fit=crop&w=800&q=80',
-    popularFor: ['Lawn Weddings', 'Outdoor Receptions', 'Community Gatherings', 'Religious Functions'],
+    image: 'https://images.unsplash.com/photo-1545232979-fbf6711a3788?auto=format&fit=crop&w=1200&q=85',
     description:
-      'Sturdy weather-resistant German hangers, waterproof canopies, traditional colorful shamianas, and royal carved mandaps. Built to safely host gatherings of 50 to 5,000 guests in Nagpur.',
+      'High-strength, wind-tested German hangars, waterproof canopies, and traditional colorful shamianas engineered for Nagpur lawn weddings, public grounds, and farmhouse gatherings of 50 to 5,000 guests.',
     estimatedLeadTime: '3-7 days advance booking',
     features: [
-      'High-strength aluminum & steel trussing with wind-load safety compliance',
-      'Waterproof ceiling drapery with heat-insulated lining',
-      'Full floor leveling, wooden understructure, and plush carpeting',
-      'Sidewall curtains, AC tower provisions, and safety exits',
+      'Heavy-duty aluminum & steel trussing with structural safety compliance',
+      'Waterproof ceiling drapery with heat-reflective insulation',
+      'Full floor leveling, wooden base understructure, and plush carpeting',
+      'Provisions for AC towers, sidewalls, and emergency fire exits',
     ],
+    subOptions: [
+      { id: 'german-hangar', name: 'German Hangars', description: 'Air-conditioned column-free clear-span luxury structures', tag: 'Large Crowds' },
+      { id: 'shamiana', name: 'Traditional Shamiana', description: 'Colorful ceiling drapes, printed borders & side kanats', tag: 'Classic' },
+      { id: 'canopy', name: 'Waterproof Canopies', description: 'Compact garden and terrace weatherproof shade setups', tag: 'Monsoon Proof' },
+      { id: 'carved-mandap', name: 'Carved Mandap Structures', description: 'Fiber-pillar traditional carved mandaps with dome tops', tag: 'Royal' },
+    ],
+    popularFor: ['Lawn Weddings', 'Receptions', 'Community Gatherings', 'Outdoor Banquets'],
   },
   {
-    id: 'catering-services',
+    id: 'catering',
     title: 'Catering & Food Services',
-    tagline: 'Authentic Maharashtrian, North Indian, Chaat & Live Counters',
-    iconName: 'UtensilsCrossed',
+    shortTitle: 'Catering',
+    tagline: 'Authentic Maharashtrian, North Indian, Live Chaat & Desserts',
     badge: 'Taste Verified',
-    image: 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=800&q=80',
-    popularFor: ['Weddings', 'Family Get-Togethers', 'Corporate Luncheons', 'Pooja Bhog'],
+    iconName: 'UtensilsCrossed',
+    image: 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=85',
     description:
-      'Exceptional culinary experiences spanning authentic Saoji flavours, traditional Maharashtrian thali, North Indian delicacies, wood-fired live counters, and artisanal desserts with strict hygiene standards.',
-    estimatedLeadTime: '5-10 days advance booking (Food tasting on appointment)',
+      'Nagpur’s finest culinary hospitality. From authentic Saoji and traditional Maharashtrian festive feasts to interactive live street chaat counters, wood-fired pizzas, and artisanal dessert stations.',
+    estimatedLeadTime: '5-10 days advance (Menu tasting on appointment)',
     features: [
-      'Pure veg and dedicated multi-cuisine culinary master teams',
-      'Interactive live counters (Chaat street, Dosa bar, Mocktail station)',
-      'Uniformed hospitality staff with food hygiene certification',
-      'Eco-friendly luxury dinnerware and biodegradable options',
+      'Pure veg and multi-cuisine dedicated culinary master brigades',
+      'Interactive live counters (Nagpur Chaat, Dosa bar, Tandoor, Mocktail station)',
+      'Uniformed hospitality staff with strict hygiene and grooming protocols',
+      'Eco-friendly luxury tableware and premium copper chafing dishes',
     ],
+    subOptions: [
+      { id: 'maharashtrian', name: 'Traditional Maharashtrian', description: 'Authentic festive thali, puran poli, varan bhat & shrikhand', tag: 'Traditional' },
+      { id: 'live-counters', name: 'Live Food Counters', description: 'Live chaat, pav bhaji, wood-fired pizza & pasta stations', tag: 'Crowd Favorite' },
+      { id: 'north-indian', name: 'North Indian Feast', description: 'Rich paneer curries, dal makhani, naan & royal biryanis', tag: 'Royal' },
+      { id: 'desserts-beverages', name: 'Desserts & Mocktail Bar', description: 'Artisanal jalebi live counters, rabdi, kulfi & mocktails', tag: 'Signature' },
+    ],
+    popularFor: ['Weddings', 'Family Get-Togethers', 'Corporate Lunches', 'Pooja Bhog'],
   },
   {
-    id: 'furniture-rentals',
-    title: 'Furniture & Table Rentals',
-    tagline: 'Chiavari Chairs, Luxury Sofas, Cocktail Tables & Bar Stools',
-    iconName: 'Armchair',
-    image: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=800&q=80',
-    popularFor: ['Cocktail Parties', 'Engagements', 'Conferences', 'Lawn Dinners'],
-    description:
-      'Premium event furniture rentals kept in immaculate condition. Gold Chiavari chairs, maharaja sofas, rustic wooden trestle tables, and modern cocktail high-tops delivered and arranged at your venue.',
-    estimatedLeadTime: '24-48 hours advance booking',
-    features: [
-      'Scratch-free, sanitized, and polished seating inventory',
-      'Custom linen tablecloths, runners, and matching chair bows',
-      'Modular lounge sofa sets with velvet & leatherette upholstery',
-      'Hassle-free delivery, staging, and post-event teardown',
-    ],
-  },
-  {
-    id: 'event-lighting',
-    title: 'Event Lighting & Ambience',
-    tagline: 'Fairy Canopies, Warm Edison Ambience, Truss & PAR Lighting',
-    iconName: 'Lightbulb',
-    image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80',
-    popularFor: ['Sangeet Nights', 'Garden Receptions', 'Diwali & Festivals', 'Cocktails'],
-    description:
-      'Transform outdoor lawns, home terraces, and venues into enchanting spaces. Warm white fairy light waterfalls, vintage Edison bulbs, architectural wash lights, and dynamic intelligent moving heads.',
-    estimatedLeadTime: '2-3 days advance booking',
-    features: [
-      'Commercial-grade waterproof wiring and surge-protected distribution panels',
-      'Warm white tunnel ceilings and cascading tree wraps',
-      'RGBW uplighting for pillars, tree trunks, and backdrop walls',
-      'Silent generator backup coordination available',
-    ],
-  },
-  {
-    id: 'sound-and-dj',
-    title: 'Sound Systems & DJs',
-    tagline: 'Concert JBL Line-Arrays, Wireless Microphones & Party DJs',
+    id: 'dj',
+    title: 'DJ & Sound Systems',
+    shortTitle: 'DJ',
+    tagline: 'Concert JBL Line-Arrays, Bollywood Party DJs & Stage Lighting',
+    badge: 'Pro Audio',
     iconName: 'Music',
-    image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=80',
-    popularFor: ['Sangeet & Baarat', 'Birthday Bashes', 'Corporate Seminars', 'College Fests'],
+    image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=85',
     description:
-      'Crystal-clear acoustic audio systems tailored to venue acoustics. From portable compact setups for terrace parties to massive JBL line-arrays for wedding sangeets and lively baraats.',
+      'High-impact acoustic audio and club-grade party entertainment. Top-tier line-array sound systems calibrated to your venue, accompanied by energetic party DJs and intelligent ambient lighting.',
     estimatedLeadTime: '2-5 days advance booking',
     features: [
-      'Top-tier audio equipment (JBL, Yamaha, Shure wireless handheld mics)',
+      'Concert-grade JBL & Yamaha line arrays with deep sub-bass cabinets',
       'Experienced Bollywood, Punjabi, Retro, and Commercial party DJs',
-      'Local sound permit advisory and decibel regulation compliance',
-      'Full audio mixer technician on-site throughout the event',
+      'Shure wireless UHF microphones with feedback suppression',
+      'Intelligent moving head lights, laser washes, and truss staging',
     ],
+    subOptions: [
+      { id: 'party-dj', name: 'Party DJ & Console', description: 'Energetic mixing across Bollywood, Punjabi & Commercial hits', tag: 'Full Dancefloor' },
+      { id: 'line-array', name: 'JBL Line-Array Sound', description: 'High-power concert audio for baarat, sangeet & lawn grounds', tag: 'High Power' },
+      { id: 'ambient-lighting', name: 'Event Stage & Ambient Lighting', description: 'Warm Edison canopies, PAR wash lights & truss moving heads', tag: 'Atmospheric' },
+      { id: 'acoustic-speech', name: 'Conference & Acoustic Audio', description: 'Clear speech systems for seminars, poojas & announcements', tag: 'Crisp Audio' },
+    ],
+    popularFor: ['Sangeet & Baarat', 'Birthday Bashes', 'Cocktail Nights', 'Anniversaries'],
   },
   {
-    id: 'photo-video',
+    id: 'photography',
     title: 'Photography & Videography',
+    shortTitle: 'Photography',
     tagline: 'Candid Photography, Cinematic 4K Films & Drone Coverage',
+    badge: 'Cinematic 4K',
     iconName: 'Camera',
-    badge: 'Verified Pros',
-    image: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&q=85',
+    description:
+      'Timeless visual storytelling by Nagpur’s verified lens masters. Specializing in spontaneous raw emotions, candid family moments, cinematic 4K highlight reels, and aerial drone grandeur.',
+    estimatedLeadTime: 'Booking recommended 7-14 days in advance',
+    features: [
+      'Dual candid and traditional camera crews equipped with Sony FX & Canon R mirrorless',
+      'Licensed 4K drone cinematography for venue architecture & baarat grand entries',
+      'Express teaser highlight reel delivered within 48 hours for social media',
+      'High-resolution cloud gallery with lifetime online storage access',
+    ],
+    subOptions: [
+      { id: 'candid-photo', name: 'Candid Wedding Photography', description: 'Unposed, emotional, magazine-style authentic moments', tag: 'Award Winning' },
+      { id: 'cinematic-film', name: 'Cinematic 4K Teaser & Film', description: 'Film-grade color grading with romantic background score', tag: '4K Cinema' },
+      { id: 'drone-aerial', name: 'Drone Aerial Cinematography', description: 'Breathtaking bird-eye views of your lawn & entrance', tag: 'Licensed Pilot' },
+      { id: 'pre-wedding', name: 'Pre-Wedding & Outdoor Shoot', description: 'Scenic portrait shoots across picturesque Nagpur locations', tag: 'Stylized' },
+    ],
     popularFor: ['Weddings', 'Pre-Wedding Shoots', 'Baby Milestones', 'Birthdays'],
-    description:
-      'Nagpur’s finest visual storytellers capturing raw emotions, spontaneous laughter, and timeless rituals with modern cinematic grading and prompt deliverables.',
-    estimatedLeadTime: 'Booking required 7-14 days in advance',
-    features: [
-      'Dual candid and traditional camera crews equipped with Sony/Canon mirrorless',
-      'Licensed 4K drone cinematography for venue & baraat grandeur',
-      'Express teaser highlight reel delivered within 48 hours',
-      'High-resolution cloud gallery with lifetime online backup',
-    ],
-  },
-  {
-    id: 'event-planners',
-    title: 'Turnkey Event Planners',
-    tagline: 'End-to-End Coordination, Vendor Sourcing & Day-of Management',
-    iconName: 'ClipboardCheck',
-    badge: 'VIP Care',
-    image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=800&q=80',
-    popularFor: ['Full Weddings', 'Destination Celebrations', 'Corporate Galas', 'Silver Jubilees'],
-    description:
-      'Relax as a guest at your own event. Dedicated wedding and celebration managers coordinating invitations, permissions, hospitality, timeline control, and vendor sync.',
-    estimatedLeadTime: 'Consultation booking 2-4 weeks in advance',
-    features: [
-      'Single point-of-contact senior event director and shadow assistant',
-      'Detailed minute-by-minute day itinerary and checklist execution',
-      'Local vendor management and logistics coordination',
-      'Emergency kit, guest concierge, and welcoming coordination',
-    ],
-  },
-  {
-    id: 'party-supplies',
-    title: 'Party Supplies & Rentals',
-    tagline: 'Cold Pyros, Dry Ice Smoke, Cutouts & Custom Signages',
-    iconName: 'Gift',
-    image: 'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=800&q=80',
-    popularFor: ['Ring Ceremony', 'Cake Cutting', 'Grand Entry', 'Stage FX'],
-    description:
-      'Spectacular stage special effects and customized party props. Indoor cold pyrotechnic sparkulars, low-lying cloud fog machines, illuminated vintage love signs, and acrylic welcome boards.',
-    estimatedLeadTime: '24-48 hours advance booking',
-    features: [
-      'Fire-safe smokeless cold spark machines safe for indoor banquet halls',
-      'Dry-ice heavy smoke generators for dreamlike entry moments',
-      'Customized acrylic laser-cut mirror golden welcome easels',
-      'Certified technicians handling all stage effects safely',
-    ],
-  },
-  {
-    id: 'home-pooja-decor',
-    title: 'Home & Special Occasion Setup',
-    tagline: 'Satyanarayan Pooja, Griha Pravesh, Anniversaries & Baby Welcome',
-    iconName: 'Home',
-    badge: 'Home Friendly',
-    image: 'https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=800&q=80',
-    popularFor: ['Griha Pravesh', 'Satyanarayan Pooja', 'Baby Welcome', 'Haldi at Home'],
-    description:
-      'Compact, sacred, and respectful home setups designed specifically for Nagpur flats, row-houses, and bungalows. Brass samai, marigold backdrops, wooden patlas, and floral rangolis.',
-    estimatedLeadTime: '1-2 days advance booking',
-    features: [
-      'Space-optimized designs ideal for living room mandirs & balcony spaces',
-      'Fresh brass diya setups and sacred fragrant dhoop ambience',
-      'Traditional yellow-orange marigold strings and betel leaf decor',
-      'Respectful artists observing domestic footwear and clean sanctum guidelines',
-    ],
   },
 ];
 
-export const POPULAR_OCCASIONS: OccasionCategory[] = [
-  {
-    id: 'wedding',
-    name: 'Weddings & Reception',
-    subtitle: 'Mandaps, stages & grand entries',
-    iconName: 'HeartHandshake',
-    popularServiceIds: ['wedding-decor', 'flower-decor', 'tent-shamiana-mandap', 'photo-video'],
-  },
-  {
-    id: 'birthday',
-    name: 'Birthdays & Milestones',
-    subtitle: 'Themes, balloons & cake tables',
-    iconName: 'Cake',
-    popularServiceIds: ['birthday-decor', 'balloon-decor', 'sound-and-dj', 'party-supplies'],
-  },
-  {
-    id: 'haldi-mehendi',
-    name: 'Haldi & Mehendi',
-    subtitle: 'Marigold vibes, boho seating & floral jewelry',
-    iconName: 'Sun',
-    popularServiceIds: ['flower-decor', 'furniture-rentals', 'sound-and-dj', 'wedding-decor'],
-  },
-  {
-    id: 'pooja-spiritual',
-    name: 'Pooja & Griha Pravesh',
-    subtitle: 'Sacred backdrops & traditional floral torans',
-    iconName: 'Sparkle',
-    popularServiceIds: ['home-pooja-decor', 'flower-decor', 'catering-services'],
-  },
-  {
-    id: 'anniversary',
-    name: 'Anniversaries & Surprises',
-    subtitle: 'Romantic cabanas, fairy lights & neon setups',
-    iconName: 'Flame',
-    popularServiceIds: ['balloon-decor', 'event-lighting', 'party-supplies'],
-  },
-  {
-    id: 'corporate',
-    name: 'Corporate & Gatherings',
-    subtitle: 'Audio-visuals, stage truss & catering',
-    iconName: 'Briefcase',
-    popularServiceIds: ['tent-shamiana-mandap', 'sound-and-dj', 'catering-services', 'furniture-rentals'],
-  },
+// Backwards compatibility for any legacy references
+export const SERVICE_CATEGORIES = FIVE_CORE_SERVICES;
+export const POPULAR_OCCASIONS = [
+  { id: 'wedding', name: 'Weddings & Reception', subtitle: 'Mandaps & stages', popularServiceIds: ['decoration', 'tents', 'catering', 'photography'] },
+  { id: 'birthday', name: 'Birthdays & Milestones', subtitle: 'Themes & balloons', popularServiceIds: ['decoration', 'dj'] },
 ];
