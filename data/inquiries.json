@@ -1,0 +1,19 @@
+[
+  {
+    "id": "inq_1795201568796_10qry",
+    "categoryId": "wedding-decor",
+    "categoryTitle": "Wedding & Reception Decor",
+    "customerName": "Pranav Kulkarni",
+    "customerPhone": "9823012345",
+    "eventDate": "2026-12-15",
+    "notes": "Lawn wedding setup requirement",
+    "location": {
+      "locality": "Dharampeth",
+      "city": "Nagpur",
+      "pincode": "440010",
+      "formattedAddress": "Dharampeth, Nagpur, Maharashtra 440010"
+    },
+    "status": "pending",
+    "createdAt": "2026-11-20T19:06:08.796Z"
+  }
+]
