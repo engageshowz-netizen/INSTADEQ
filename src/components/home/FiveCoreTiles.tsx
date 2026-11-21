@@ -16,31 +16,31 @@ const TILES_CONFIG = [
     id: 'decoration',
     label: 'DECOR',
     icon: Sparkles,
-    bgImage: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80',
+    bgImage: '/images/decor-mandap-4k.jpg',
   },
   {
     id: 'tents',
     label: 'TENTS',
     icon: Tent,
-    bgImage: 'https://images.unsplash.com/photo-1545232979-fbf6711a3788?auto=format&fit=crop&w=600&q=80',
+    bgImage: '/images/tents-hangar-4k.jpg',
   },
   {
     id: 'catering',
     label: 'CATER',
     icon: Utensils,
-    bgImage: 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=600&q=80',
+    bgImage: '/images/catering-buffet-4k.jpg',
   },
   {
     id: 'dj',
     label: 'DJ & SOUND',
     icon: Music2,
-    bgImage: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=600&q=80',
+    bgImage: '/images/dj-sangeet-4k.jpg',
   },
   {
     id: 'photography',
     label: 'PHOTO & VIDEO',
     icon: Camera,
-    bgImage: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=600&q=80',
+    bgImage: '/images/photo-candid-4k.jpg',
   },
 ];
 
@@ -91,12 +91,12 @@ export default function FiveCoreTiles({
                 loading="lazy"
               />
 
-              {/* Unified Cohesive Color Filter Tint (Slate Teal/Navy overlay for all 5 tiles) */}
+              {/* Unified Cohesive Color Filter Tint (Crisp & vivid so 4K photo shines) */}
               <div
                 className={`absolute inset-0 transition-colors duration-300 ${
                   isSelected
-                    ? 'bg-gradient-to-t from-black/90 via-[#991b1b]/70 to-black/60'
-                    : 'bg-gradient-to-t from-[#0f172a]/85 via-[#1e293b]/70 to-[#0f172a]/65'
+                    ? 'bg-gradient-to-t from-black/85 via-[#991b1b]/55 to-black/35'
+                    : 'bg-gradient-to-t from-black/75 via-black/30 to-black/25 group-hover:via-black/20'
                 }`}
               />
 
@@ -140,12 +140,12 @@ export default function FiveCoreTiles({
                 loading="lazy"
               />
 
-              {/* Unified Cohesive Color Filter Tint (Exact same color palette filter) */}
+              {/* Unified Cohesive Color Filter Tint (Crisp & vivid so 4K photo shines) */}
               <div
                 className={`absolute inset-0 transition-colors duration-300 ${
                   isSelected
-                    ? 'bg-gradient-to-t from-black/90 via-[#991b1b]/70 to-black/60'
-                    : 'bg-gradient-to-t from-[#0f172a]/85 via-[#1e293b]/70 to-[#0f172a]/65'
+                    ? 'bg-gradient-to-t from-black/85 via-[#991b1b]/55 to-black/35'
+                    : 'bg-gradient-to-t from-black/75 via-black/30 to-black/25 group-hover:via-black/20'
                 }`}
               />
 

@@ -15,7 +15,7 @@ const PROMO_SLIDES = [
     tag: 'FESTIVE SPECIAL',
     title: 'Grand Wedding Mandaps & Floral Decor',
     subtitle: 'Fresh flower torans, balloon backdrops & stage styling across Nagpur',
-    image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+    image: '/images/decor-mandap-4k.jpg',
   },
   {
     id: 'tents-slide',
@@ -23,7 +23,7 @@ const PROMO_SLIDES = [
     tag: 'ALL WEATHER',
     title: 'German Hangars & Luxury Canopies',
     subtitle: 'Waterproof clear-span structures for 100 to 5,000+ guest venues',
-    image: 'https://images.unsplash.com/photo-1545232979-fbf6711a3788?auto=format&fit=crop&w=1200&q=85',
+    image: '/images/tents-hangar-4k.jpg',
   },
   {
     id: 'catering-slide',
@@ -31,7 +31,7 @@ const PROMO_SLIDES = [
     tag: 'TASTE VERIFIED',
     title: 'Live Chaat & Authentic Nagpur Feasts',
     subtitle: 'Traditional Maharashtrian, North Indian, live pasta & dessert bars',
-    image: 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=85',
+    image: '/images/catering-buffet-4k.jpg',
   },
   {
     id: 'dj-slide',
@@ -39,7 +39,7 @@ const PROMO_SLIDES = [
     tag: 'PRO CONCERT AUDIO',
     title: 'JBL Line-Arrays & Party DJs',
     subtitle: 'High-impact sound systems, moving head lights & dancefloor audio',
-    image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=85',
+    image: '/images/dj-sangeet-4k.jpg',
   },
   {
     id: 'photo-slide',
@@ -47,7 +47,7 @@ const PROMO_SLIDES = [
     tag: 'CINEMATIC 4K',
     title: 'Candid Wedding Films & Drone Shoots',
     subtitle: 'Spontaneous emotions captured by verified Nagpur lens masters',
-    image: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&q=85',
+    image: '/images/photo-candid-4k.jpg',
   },
 ];
 

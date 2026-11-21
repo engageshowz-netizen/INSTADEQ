@@ -28,7 +28,7 @@ export const FIVE_CORE_SERVICES: CoreServiceOption[] = [
     tagline: 'Balloons, Fresh Flowers, Birthday Themes & Wedding Mandaps',
     badge: 'Most Popular',
     iconName: 'Sparkles',
-    image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+    image: '/images/decor-mandap-4k.jpg',
     description:
       'End-to-end decorative setups across Nagpur for homes, banquet halls, lawns, and hotels. Crafted by certified local decorators using high-grade balloons, fresh mandi flowers, and damage-free mounting.',
     estimatedLeadTime: 'From 24h express to 7 days advance',
@@ -54,7 +54,7 @@ export const FIVE_CORE_SERVICES: CoreServiceOption[] = [
     tagline: 'German Hangars, Traditional Shamianas & Waterproof Canopies',
     badge: 'All Weather',
     iconName: 'Tent',
-    image: 'https://images.unsplash.com/photo-1545232979-fbf6711a3788?auto=format&fit=crop&w=1200&q=85',
+    image: '/images/tents-hangar-4k.jpg',
     description:
       'High-strength, wind-tested German hangars, waterproof canopies, and traditional colorful shamianas engineered for Nagpur lawn weddings, public grounds, and farmhouse gatherings of 50 to 5,000 guests.',
     estimatedLeadTime: '3-7 days advance booking',
@@ -79,7 +79,7 @@ export const FIVE_CORE_SERVICES: CoreServiceOption[] = [
     tagline: 'Authentic Maharashtrian, North Indian, Live Chaat & Desserts',
     badge: 'Taste Verified',
     iconName: 'UtensilsCrossed',
-    image: 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=85',
+    image: '/images/catering-buffet-4k.jpg',
     description:
       'Nagpur’s finest culinary hospitality. From authentic Saoji and traditional Maharashtrian festive feasts to interactive live street chaat counters, wood-fired pizzas, and artisanal dessert stations.',
     estimatedLeadTime: '5-10 days advance (Menu tasting on appointment)',
@@ -104,7 +104,7 @@ export const FIVE_CORE_SERVICES: CoreServiceOption[] = [
     tagline: 'Concert JBL Line-Arrays, Bollywood Party DJs & Stage Lighting',
     badge: 'Pro Audio',
     iconName: 'Music',
-    image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=85',
+    image: '/images/dj-sangeet-4k.jpg',
     description:
       'High-impact acoustic audio and club-grade party entertainment. Top-tier line-array sound systems calibrated to your venue, accompanied by energetic party DJs and intelligent ambient lighting.',
     estimatedLeadTime: '2-5 days advance booking',
@@ -129,7 +129,7 @@ export const FIVE_CORE_SERVICES: CoreServiceOption[] = [
     tagline: 'Candid Photography, Cinematic 4K Films & Drone Coverage',
     badge: 'Cinematic 4K',
     iconName: 'Camera',
-    image: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&q=85',
+    image: '/images/photo-candid-4k.jpg',
     description:
       'Timeless visual storytelling by Nagpur’s verified lens masters. Specializing in spontaneous raw emotions, candid family moments, cinematic 4K highlight reels, and aerial drone grandeur.',
     estimatedLeadTime: 'Booking recommended 7-14 days in advance',
