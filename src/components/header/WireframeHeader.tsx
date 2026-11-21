@@ -24,33 +24,24 @@ export default function WireframeHeader() {
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-[#E8E8E8] shadow-2xs">
       <div className="max-w-2xl sm:max-w-4xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between">
-        {/* Top-Left: Location Display exactly matching user wireframe */}
-        {/*
-            (Location may vary)
-            📍 SADAR
-        */}
+        {/* Top-Left: Clean auto-detected locality display */}
         <div className="flex items-center gap-3">
           <button
             onClick={openSelector}
-            className="text-left group focus:outline-none cursor-pointer"
+            className="text-left group focus:outline-none cursor-pointer flex items-center gap-1.5"
             title="Change setup location (Click to switch or detect GPS)"
           >
-            <span className="text-[10px] sm:text-[11px] font-bold text-[#E23744] tracking-tight block leading-tight">
-              (Location may vary)
-            </span>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <div className="text-[#1C1C1C]">
-                {isLocating ? (
-                  <Navigation className="w-4 h-4 sm:w-5 sm:h-5 animate-spin text-[#E23744]" />
-                ) : (
-                  <MapPin className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
-                )}
-              </div>
-              <span className="text-base sm:text-xl font-black text-[#1C1C1C] tracking-tight leading-none group-hover:text-[#E23744] transition-colors">
-                {localityName}
-              </span>
-              <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#828282] group-hover:text-[#E23744] transition-colors" />
+            <div className="text-[#1C1C1C]">
+              {isLocating ? (
+                <Navigation className="w-4 h-4 sm:w-5 sm:h-5 animate-spin text-[#E23744]" />
+              ) : (
+                <MapPin className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+              )}
             </div>
+            <span className="text-lg sm:text-xl font-black text-[#1C1C1C] tracking-tight leading-none group-hover:text-[#E23744] transition-colors">
+              {localityName}
+            </span>
+            <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#828282] group-hover:text-[#E23744] transition-colors" />
           </button>
         </div>
 

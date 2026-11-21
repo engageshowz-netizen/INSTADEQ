@@ -26,22 +26,6 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
   const [locationError, setLocationError] = useState<string | null>(null);
   const [isSelectorOpen, setIsSelectorOpen] = useState<boolean>(false);
 
-  // Restore saved location from localStorage on load if user previously selected or detected one
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.locality && parsed?.formattedAddress) {
-          setLocationState(parsed);
-          return;
-        }
-      }
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
-
   const setLocation = useCallback((newLoc: UserLocation) => {
     setLocationState(newLoc);
     setLocationError(null);
@@ -115,6 +99,30 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
       );
     });
   }, [setLocation]);
+
+  // Auto-detect GPS location once user opens the app
+  useEffect(() => {
+    let hasSavedLocation = false;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.locality && parsed?.formattedAddress) {
+          setLocationState(parsed);
+          hasSavedLocation = true;
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    // Automatically trigger GPS detection if browser supports it
+    if (typeof window !== 'undefined' && navigator.geolocation) {
+      if (!hasSavedLocation) {
+        requestGpsLocation();
+      }
+    }
+  }, [requestGpsLocation]);
 
   return (
     <LocationContext.Provider
