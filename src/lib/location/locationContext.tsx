@@ -108,8 +108,12 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed?.locality && parsed?.formattedAddress) {
-          setLocationState(parsed);
-          hasSavedLocation = true;
+          const locLower = parsed.locality.toLowerCase().trim();
+          // Never lock into generic 'nagpur' only from cache; re-detect exact area
+          if (locLower !== 'nagpur' && locLower !== 'nagpur city' && locLower !== 'current location') {
+            setLocationState(parsed);
+            hasSavedLocation = true;
+          }
         }
       }
     } catch {

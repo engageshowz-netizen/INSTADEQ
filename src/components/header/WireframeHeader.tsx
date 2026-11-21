@@ -18,8 +18,20 @@ export default function WireframeHeader() {
   const { user, openAuthModal, signOut } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
 
-  // Active locality in uppercase (defaulting to SADAR as in user's drawing)
-  const localityName = (location?.locality || 'SADAR').toUpperCase();
+  // Priority: Detected Area Name (Never generic 'Nagpur' only)
+  const rawLocality = location?.locality || '';
+  const isGeneric =
+    !rawLocality ||
+    rawLocality.toLowerCase().trim() === 'nagpur' ||
+    rawLocality.toLowerCase().trim() === 'nagpur city' ||
+    rawLocality.toLowerCase().trim() === 'current location';
+
+  const areaName = isLocating
+    ? 'DETECTING AREA...'
+    : (isGeneric ? 'SADAR' : rawLocality).toUpperCase();
+
+  const cityName = location?.city || 'Nagpur';
+  const areaPincode = location?.pincode ? `• ${location.pincode}` : '';
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-[#E8E8E8] shadow-2xs">
@@ -28,20 +40,29 @@ export default function WireframeHeader() {
         <div className="flex items-center gap-3">
           <button
             onClick={openSelector}
-            className="text-left group focus:outline-none cursor-pointer flex items-center gap-1.5"
+            className="text-left group focus:outline-none cursor-pointer flex items-center gap-2"
             title="Change setup location (Click to switch or detect GPS)"
           >
-            <div className="text-[#1C1C1C]">
+            <div className="text-[#1C1C1C] flex-shrink-0">
               {isLocating ? (
-                <Navigation className="w-4 h-4 sm:w-5 sm:h-5 animate-spin text-[#E23744]" />
+                <Navigation className="w-5 h-5 animate-spin text-[#E23744]" />
               ) : (
-                <MapPin className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+                <MapPin className="w-5 h-5 fill-current text-[#E23744]" />
               )}
             </div>
-            <span className="text-lg sm:text-xl font-black text-[#1C1C1C] tracking-tight leading-none group-hover:text-[#E23744] transition-colors">
-              {localityName}
-            </span>
-            <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#828282] group-hover:text-[#E23744] transition-colors" />
+            <div className="flex flex-col text-left min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-base sm:text-lg font-black text-[#1C1C1C] tracking-tight leading-none group-hover:text-[#E23744] transition-colors truncate">
+                  {areaName}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-[#828282] group-hover:text-[#E23744] transition-colors flex-shrink-0" />
+              </div>
+              {!isLocating && (
+                <span className="text-[10px] sm:text-[11px] font-semibold text-[#828282] leading-tight mt-0.5 truncate">
+                  {cityName} {areaPincode}
+                </span>
+              )}
+            </div>
           </button>
         </div>
 
