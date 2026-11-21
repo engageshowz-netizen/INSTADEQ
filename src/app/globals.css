@@ -5,7 +5,7 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --foreground: 0 0% 11%;
   }
 
   * {
@@ -13,16 +13,16 @@
   }
 
   body {
-    color: #18181b;
-    background-color: #fafaf9;
+    color: #1c1c1c;
+    background-color: #ffffff;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
 /* Custom modern scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -35,7 +35,7 @@
   background: #cbd5e1;
 }
 
-/* Hide scrollbar for clean carousels while keeping scrollability */
+/* Hide scrollbar for carousels */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

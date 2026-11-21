@@ -10,17 +10,29 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          50: "#fff1f2",
-          100: "#ffe4e6",
-          200: "#fecdd3",
-          300: "#fda4af",
-          400: "#fb7185",
-          500: "#f43f5e",
-          600: "#e11d48", // Primary festive vermilion
-          700: "#be123c",
-          800: "#9f1239",
-          900: "#881337",
-          950: "#4c0519",
+          50: "#fff5f5",
+          100: "#fce8e9",
+          200: "#f9c2c6",
+          300: "#f49ba2",
+          400: "#ed6672",
+          500: "#e23744", // Iconic Zomato Red
+          600: "#e23744", // Zomato primary
+          700: "#cb202d", // Zomato hover red
+          800: "#a61a25",
+          900: "#80141d",
+          950: "#44060b",
+        },
+        zomato: {
+          red: "#e23744",
+          darkRed: "#cb202d",
+          lightRed: "#fce8e9",
+          black: "#1c1c1c",
+          darkGray: "#363636",
+          gray: "#696969",
+          lightGray: "#828282",
+          border: "#e8e8e8",
+          bg: "#f8f8f8",
+          green: "#24963f",
         },
         gold: {
           50: "#fffbeb",

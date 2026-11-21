@@ -1,17 +1,16 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import AppHeader from '@/components/header/AppHeader';
-import HeroBanner from '@/components/home/HeroBanner';
-import SearchSection from '@/components/home/SearchSection';
-import ServiceCategoryGrid from '@/components/home/ServiceCategoryGrid';
-import HowItWorksSection from '@/components/home/HowItWorksSection';
+import WireframeHeader from '@/components/header/WireframeHeader';
+import PromoCarousel from '@/components/home/PromoCarousel';
+import PillSearchBar from '@/components/home/PillSearchBar';
+import FiveCoreTiles from '@/components/home/FiveCoreTiles';
+import OurServicesSection from '@/components/home/OurServicesSection';
 import NagpurNeighborhoods from '@/components/home/NagpurNeighborhoods';
 import TrustGuarantees from '@/components/home/TrustGuarantees';
 import CategoryDetailModal from '@/components/home/CategoryDetailModal';
-import BottomNav from '@/components/navigation/BottomNav';
-import { CoreServiceOption } from '@/lib/data/servicesData';
-import { Sparkles } from 'lucide-react';
+import ZomatoFooter from '@/components/footer/ZomatoFooter';
+import { CoreServiceOption, FIVE_CORE_SERVICES } from '@/lib/data/servicesData';
 import { useLocation } from '@/lib/location/locationContext';
 
 export default function HomePage() {
@@ -19,85 +18,90 @@ export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<CoreServiceOption | null>(null);
   const [selectedFilter, setSelectedFilter] = useState<string | null>(null);
 
-  const categoriesRef = useRef<HTMLDivElement>(null);
+  const servicesRef = useRef<HTMLDivElement>(null);
 
-  const handleScrollToCategories = () => {
-    if (categoriesRef.current) {
-      categoriesRef.current.scrollIntoView({ behavior: 'smooth' });
+  const handleScrollToServices = () => {
+    if (servicesRef.current) {
+      servicesRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
+  const handleCategorySelectFromTile = (category: CoreServiceOption) => {
+    setSelectedCategory(category);
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F5]">
-      {/* 1. Sticky Header with Prominent Location Selector */}
-      <AppHeader />
+    <div className="min-h-screen flex flex-col bg-white">
+      {/* 1. Header matching wireframe:
+          (Location may vary)
+          📍 SADAR
+          + Brand Logo & Google Sign In
+      */}
+      <WireframeHeader />
 
-      {/* Main Content */}
-      <main className="flex-1 pb-16">
-        {/* 2. Hero Section with 5 Quick Pillars */}
-        <HeroBanner onSelectCategory={(cat) => setSelectedCategory(cat)} />
-
-        {/* 3. Search Bar with Live Suggestions & 5 Quick Filter Chips */}
-        <SearchSection
-          onSelectCategory={(cat) => setSelectedCategory(cat)}
-          selectedFilter={selectedFilter}
-          onSelectFilter={(id) => setSelectedFilter(id)}
+      {/* Main Container: Mobile-first & elegant responsive canvas */}
+      <main className="flex-1 max-w-md sm:max-w-xl md:max-w-3xl mx-auto w-full px-4 sm:px-6 py-4 sm:py-6">
+        {/* 2. Promotion Images in Slides with Dots (••••••) */}
+        <PromoCarousel
+          onSelectCategory={(cat) => {
+            setSelectedCategory(cat);
+            setSelectedFilter(cat.id);
+          }}
         />
 
-        {/* 4. Flagship 5-Option Service Grid: Decoration, Tents, Catering, DJ, Photography */}
-        <div ref={categoriesRef}>
-          <ServiceCategoryGrid
+        {/* 3. Oval Pill Shaped Search Bar with 🔍 */}
+        <PillSearchBar
+          onSelectCategory={(cat) => {
+            setSelectedCategory(cat);
+            setSelectedFilter(cat.id);
+            handleScrollToServices();
+          }}
+          onSearchFilterChange={(query) => {
+            // Optional live query filter
+          }}
+        />
+
+        {/* 4. Exactly 5 Core Buttons:
+            Row 1: [ DECOR ] [ TENTS ] [ CATER ]
+            Row 2: [ DJ & SOUND ] [ PHOTO & VIDEO ]
+        */}
+        <FiveCoreTiles
+          selectedCategoryId={selectedFilter}
+          onSelectCategory={handleCategorySelectFromTile}
+          onSelectFilter={(id) => {
+            setSelectedFilter(id);
+            if (id) {
+              const matched = FIVE_CORE_SERVICES.find((s) => s.id === id);
+              if (matched) setSelectedCategory(matched);
+            }
+          }}
+          onScrollToServices={handleScrollToServices}
+        />
+
+        {/* 5. Centered Section: OUR SERVICES */}
+        <div ref={servicesRef}>
+          <OurServicesSection
+            selectedCategoryId={selectedFilter}
             onSelectCategory={(cat) => setSelectedCategory(cat)}
-            selectedFilter={selectedFilter}
+            onSelectFilter={(id) => setSelectedFilter(id)}
           />
         </div>
 
-        {/* 5. How It Works (4-Step Process) */}
-        <HowItWorksSection />
-
-        {/* 6. Nagpur Neighborhoods Local Coverage */}
+        {/* 6. Popular Localities in and around Nagpur (Zomato 3-column layout) */}
         <NagpurNeighborhoods />
 
-        {/* 7. The InstaDeq Promise & Guarantees */}
+        {/* 7. Trust & Guarantees (Clean white cards) */}
         <TrustGuarantees />
       </main>
 
-      {/* Category Detail Modal (Sub-styles & Real Quote Inquiry) */}
+      {/* Category Detail Modal (Connected directly to Supabase inquiries backend) */}
       <CategoryDetailModal
         category={selectedCategory}
         onClose={() => setSelectedCategory(null)}
       />
 
-      {/* Mobile-First Bottom Navigation Bar */}
-      <BottomNav onScrollToCategories={handleScrollToCategories} />
-
-      {/* Premium Minimal Footer */}
-      <footer className="bg-stone-900 text-stone-400 py-10 px-4 sm:px-6 border-t border-stone-800">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-white">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <span className="text-lg font-bold text-white tracking-tight">
-              Insta<span className="text-brand-500">Deq</span>
-            </span>
-            <span className="text-xs text-stone-500 ml-2">
-              Serving {location?.city || 'Nagpur'}, Maharashtra
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-5 text-xs text-stone-400">
-            <span>5 Core Event Pillars</span>
-            <span>Verified Vendors</span>
-            <span>100% On-Time Setup</span>
-            <span>Zero Travel Surcharge</span>
-          </div>
-
-          <p className="text-xs text-stone-500 text-center sm:text-right">
-            © {new Date().getFullYear()} InstaDeq Technologies. All rights reserved.
-          </p>
-        </div>
-      </footer>
+      {/* Clean Zomato-style Light Footer */}
+      <ZomatoFooter />
     </div>
   );
 }
