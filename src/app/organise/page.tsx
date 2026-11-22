@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import WireframeHeader from '@/components/header/WireframeHeader';
 import ZomatoFooter from '@/components/footer/ZomatoFooter';
 import { useLocation } from '@/lib/location/locationContext';
@@ -21,13 +21,14 @@ import {
   MapPin,
   Users,
   Building2,
-  Home
+  Home,
+  Check,
+  Edit2
 } from 'lucide-react';
 import Link from 'next/link';
 import OccasionSelector from '@/components/organise/OccasionSelector';
 import EventAgentChatbot from '@/components/organise/EventAgentChatbot';
 import { getEventArchetype, EventArchetype } from '@/lib/data/occasionsData';
-import { generateAITextPlan } from '@/lib/data/aiTextCurator';
 
 const GUEST_RANGES = [
   '10 - 20 guests',
@@ -44,13 +45,14 @@ export default function OrganisePage() {
   const { location } = useLocation();
   const { user } = useAuth();
 
+  // Workflow state: Step 1 (Event Details) -> Step 2 (AI Checklist & Chat)
+  const [currentStep, setCurrentStep] = useState<1 | 2>(1);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRequest, setSubmittedRequest] = useState<any | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
   const [selectedArchetype, setSelectedArchetype] = useState<EventArchetype>('house_party');
-
-  // AI-generated requirements text (generated when specifications are selected)
   const [aiRequirementsText, setAiRequirementsText] = useState('');
 
   const [formData, setFormData] = useState({
@@ -67,8 +69,10 @@ export default function OrganisePage() {
     venueAddress: location?.formattedAddress || '',
   });
 
+  const formTopRef = useRef<HTMLDivElement>(null);
+
   // Preload plan if user originated from /chat
-  React.useEffect(() => {
+  useEffect(() => {
     try {
       const saved = sessionStorage.getItem('instadeq_chat_plan');
       if (saved) {
@@ -85,12 +89,13 @@ export default function OrganisePage() {
           }));
           setSelectedArchetype(getEventArchetype(parsed.occasion));
         }
+        // Jump directly to Step 2 since the user already planned in chat
+        setCurrentStep(2);
         sessionStorage.removeItem('instadeq_chat_plan');
       }
     } catch {}
   }, []);
 
-  // When user picks a new occasion, update specifications to trigger AI generation
   const handleSelectOccasion = (name: string, arch: EventArchetype) => {
     setFormData((prev) => ({ ...prev, eventType: name }));
     setSelectedArchetype(arch);
@@ -104,16 +109,53 @@ export default function OrganisePage() {
     setFormData((prev) => ({ ...prev, venueStatus: status }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Step 1 Validation -> Transition to Step 2 (Go to AI)
+  const handleProceedToAI = () => {
+    setErrorMessage('');
 
-    if (!formData.customerName.trim() || !formData.customerPhone.trim() || !formData.customerEmail.trim() || !formData.eventDate) {
-      alert('Please fill in your name, 10-digit phone number, email address, and event date.');
+    if (!formData.eventType.trim()) {
+      setErrorMessage('Please select or search your event occasion.');
+      formTopRef.current?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
+    if (!formData.eventDate) {
+      setErrorMessage('Please pick an event date.');
+      return;
+    }
+
+    if (formData.venueStatus === 'have_venue' && !formData.venueAddress.trim()) {
+      setErrorMessage('Please enter your venue address or locality in Nagpur.');
+      return;
+    }
+
+    if (formData.venueStatus === 'need_venue' && !formData.venueAddress.trim()) {
+      setErrorMessage('Please enter your preferred area in Nagpur (e.g. Sadar, Dharampeth, Wardha Road).');
       return;
     }
 
     if (!formData.budget.trim()) {
-      alert('Please write your estimated budget so certified organisers can tailor quotations accurately.');
+      setErrorMessage('Please provide your estimated budget (e.g. ₹25,000, ₹50,000, Flexible).');
+      return;
+    }
+
+    // Advance to Step 2
+    setCurrentStep(2);
+    setTimeout(() => {
+      formTopRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, 50);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!formData.customerName.trim() || !formData.customerPhone.trim() || !formData.customerEmail.trim()) {
+      setErrorMessage('Please fill in your name, 10-digit mobile number, and email address.');
+      return;
+    }
+
+    if (formData.customerPhone.trim().length < 10) {
+      setErrorMessage('Please enter a valid 10-digit mobile number for organiser callback.');
       return;
     }
 
@@ -144,7 +186,7 @@ export default function OrganisePage() {
           venueStatus: formData.venueStatus,
           venueAddress: formData.venueAddress,
           requiredServices: extractedBulletServices.length > 0 ? extractedBulletServices : [formData.eventType],
-          eventDetails: aiRequirementsText.trim(),
+          eventDetails: aiRequirementsText.trim() || `Setup for ${formData.eventType} (${formData.guestCount})`,
           themePreference: formData.eventType,
         }),
       });
@@ -167,7 +209,8 @@ export default function OrganisePage() {
       <WireframeHeader />
 
       <main className="flex-1 max-w-md sm:max-w-xl md:max-w-2xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
-        
+        <div ref={formTopRef} />
+
         {/* Navigation Breadcrumb */}
         <div className="flex items-center justify-between mb-4">
           <Link
@@ -182,10 +225,9 @@ export default function OrganisePage() {
           </span>
         </div>
 
-        {/* 1. WHAT IS ORGANISE EXPLAINER CARD (Clean & Professional, Zero Emojis) */}
-        <div className="p-5 sm:p-6 rounded-3xl bg-[#111827] text-white shadow-xl mb-7 relative overflow-hidden">
+        {/* WHAT IS ORGANISE EXPLAINER CARD */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-[#111827] text-white shadow-xl mb-6 relative overflow-hidden">
           <div className="relative z-10 space-y-3.5">
-            {/* Guarantee Pill */}
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold tracking-wider uppercase border border-emerald-500/30">
               <Zap className="w-3.5 h-3.5 text-emerald-400 fill-current" />
               <span>Organisers Contact You Within 5–10 Minutes</span>
@@ -196,40 +238,43 @@ export default function OrganisePage() {
             </h1>
 
             <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
-              <strong>Organise</strong> connects you directly with certified professional event organisers in Nagpur to build <em>exactly what your ask is</em>.
+              <strong>Organise</strong> connects you directly with certified professional event organisers in Nagpur to build <em>exactly what your ask is</em> within your stated budget.
             </p>
 
-            {/* Clear Example Box */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-white/10 border border-white/15 text-xs space-y-2">
-              <p className="font-bold text-white flex items-center gap-1.5">
-                <FileText className="w-4 h-4 text-emerald-400" />
-                <span>Tell us your requirements:</span>
-              </p>
-              <p className="text-[11px] sm:text-xs text-stone-200 leading-relaxed">
-                Whether you need an office conference with LED video walls, an intimate house party with cocktail bar &amp; BBQ, a traditional Griha Pravesh with hawan setup, or a grand wedding—our organizers execute it strictly within <strong>your stated budget</strong>.
-              </p>
-              <div className="pt-1 flex items-center gap-1.5 text-emerald-300 font-semibold text-[11px] sm:text-xs">
-                <PhoneCall className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>Fill the form below and submit — verified organisers will contact you within 5–10 minutes.</span>
+            {/* 2-Step Visual Flow Stepper */}
+            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/10 text-center">
+              <div
+                onClick={() => setCurrentStep(1)}
+                className={`p-2 rounded-xl transition-all cursor-pointer ${
+                  currentStep === 1
+                    ? 'bg-white/20 border border-white/30 text-white'
+                    : 'bg-white/5 text-stone-400 hover:bg-white/10'
+                }`}
+              >
+                <div className="flex items-center justify-center gap-1.5 text-xs font-bold">
+                  <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/20 text-[11px]">1</span>
+                  <span>Event Details</span>
+                </div>
+                <span className="text-[10px] text-stone-300 block mt-0.5">Occasion, Date &amp; Guests</span>
               </div>
-            </div>
 
-            {/* 3 Step Flow */}
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
-              <div className="p-1.5">
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/15 text-white text-xs font-bold mb-1">1</span>
-                <span className="text-[10px] sm:text-[11px] font-bold text-white block">Search &amp; Post Ask</span>
-                <span className="text-[9px] text-stone-400 hidden sm:block">Context-matched requirements</span>
-              </div>
-              <div className="p-1.5 border-x border-white/10">
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/30 text-emerald-300 text-xs font-bold mb-1">2</span>
-                <span className="text-[10px] sm:text-[11px] font-bold text-emerald-300 block">5–10 Min Callback</span>
-                <span className="text-[9px] text-stone-400 hidden sm:block">Organisers reach out fast</span>
-              </div>
-              <div className="p-1.5">
-                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/15 text-white text-xs font-bold mb-1">3</span>
-                <span className="text-[10px] sm:text-[11px] font-bold text-white block">Within Your Budget</span>
-                <span className="text-[9px] text-stone-400 hidden sm:block">Transparent competitive bids</span>
+              <div
+                onClick={() => {
+                  if (formData.eventType && formData.eventDate) {
+                    setCurrentStep(2);
+                  }
+                }}
+                className={`p-2 rounded-xl transition-all ${
+                  currentStep === 2
+                    ? 'bg-emerald-500/25 border border-emerald-500/40 text-emerald-300'
+                    : 'bg-white/5 text-stone-400'
+                }`}
+              >
+                <div className="flex items-center justify-center gap-1.5 text-xs font-bold">
+                  <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/30 text-[11px]">2</span>
+                  <span>AI Plan &amp; Chat</span>
+                </div>
+                <span className="text-[10px] text-stone-300 block mt-0.5">Checklist &amp; Callbacks</span>
               </div>
             </div>
           </div>
@@ -294,16 +339,19 @@ export default function OrganisePage() {
               </Link>
             </div>
           </div>
-        ) : (
-          /* FORM WITH TARGETED DYNAMIC FIELDS */
-          <form onSubmit={handleSubmit} className="space-y-6">
+        ) : currentStep === 1 ? (
+          /* ========================================================
+             STEP 1: SELECT OCCASION, DATE, VENUE, GUESTS & BUDGET
+             (User inputs everything without any premature AI scroll!)
+             ======================================================== */
+          <div className="space-y-6">
             {errorMessage && (
               <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
                 {errorMessage}
               </div>
             )}
 
-            {/* Section 1: Event Occasion (Smart Search Autocomplete, No Giant List) */}
+            {/* Section 1: Event Occasion */}
             <div className="p-5 sm:p-6 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-3.5">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
@@ -315,7 +363,7 @@ export default function OrganisePage() {
                 </span>
               </div>
               <p className="text-xs text-stone-500 leading-relaxed">
-                Type even a few letters (e.g. &ldquo;off&rdquo; for Office Party, &ldquo;corp&rdquo; for Conference, &ldquo;hou&rdquo; for House Party, &ldquo;poo&rdquo; for Pooja, &ldquo;wed&rdquo; for Wedding):
+                Type your occasion (e.g. Birthday, Office Party, Conference, House Party, Pooja, Wedding):
               </p>
               <OccasionSelector
                 selectedOccasion={formData.eventType}
@@ -324,7 +372,7 @@ export default function OrganisePage() {
             </div>
 
             {/* Section 2: Date, Scale & Venue in Nagpur */}
-            <div className="p-5 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-4">
+            <div className="p-5 sm:p-6 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#E23744]" />
                 2. Date, Venue &amp; Scale in Nagpur
@@ -345,13 +393,12 @@ export default function OrganisePage() {
                 />
               </div>
 
-              {/* Venue Status Question: Do you have a venue or need one? */}
+              {/* Venue Status Question */}
               <div className="space-y-2 pt-1">
                 <label className="block text-[11px] font-bold text-stone-700 uppercase tracking-wide">
                   Venue: Do you have a venue or need one? *
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {/* Option 1: I have a venue */}
                   <button
                     type="button"
                     onClick={() => handleVenueStatusChange('have_venue')}
@@ -376,12 +423,11 @@ export default function OrganisePage() {
                       <div className={`text-[11px] mt-0.5 leading-snug ${
                         formData.venueStatus === 'have_venue' ? 'text-stone-300' : 'text-stone-500'
                       }`}>
-                        Home, terrace, own garden, or booked hall
+                        Home, terrace, own garden, or hall
                       </div>
                     </div>
                   </button>
 
-                  {/* Option 2: I need a venue */}
                   <button
                     type="button"
                     onClick={() => handleVenueStatusChange('need_venue')}
@@ -406,18 +452,17 @@ export default function OrganisePage() {
                       <div className={`text-[11px] mt-0.5 leading-snug ${
                         formData.venueStatus === 'need_venue' ? 'text-stone-300' : 'text-stone-500'
                       }`}>
-                        Help me find &amp; book lawns, halls, or resorts
+                        Banquet halls, lawns or resorts in Nagpur
                       </div>
                     </div>
                   </button>
                 </div>
 
-                {/* Conditional Address or Preference Input */}
                 {formData.venueStatus === 'have_venue' ? (
                   <div className="pt-1">
                     <label className="block text-[11px] font-semibold text-stone-600 mb-1 flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-[#E23744]" />
-                      <span>Your Venue Address / Location in Nagpur *</span>
+                      <span>Your Venue Address / Area in Nagpur *</span>
                     </label>
                     <input
                       type="text"
@@ -439,12 +484,9 @@ export default function OrganisePage() {
                       required
                       value={formData.venueAddress}
                       onChange={(e) => setFormData({ ...formData, venueAddress: e.target.value })}
-                      placeholder="e.g. AC Banquet Hall or Shaded Lawn near Dharampeth / Wardha Road / Sadar"
+                      placeholder="e.g. AC Banquet Hall or Shaded Lawn near Dharampeth / Sadar / Wardha Road"
                       className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-black font-medium"
                     />
-                    <p className="text-[10px] text-stone-500 mt-1">
-                      Verified organisers will present matching venue options and negotiate package rates on your behalf.
-                    </p>
                   </div>
                 )}
               </div>
@@ -461,7 +503,6 @@ export default function OrganisePage() {
                   </span>
                 </div>
 
-                {/* 10-20, 20-30, 30-40, 40-50, 50-100, 100-250, 250-500, 500+ */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {GUEST_RANGES.map((range) => (
                     <button
@@ -479,22 +520,17 @@ export default function OrganisePage() {
                   ))}
                 </div>
 
-                {/* Direct exact number input option */}
                 <div className="flex items-center gap-2 pt-0.5">
                   <span className="text-[11px] text-stone-500 whitespace-nowrap">
                     Or exact count:
                   </span>
                   <input
                     type="text"
-                    value={
-                      GUEST_RANGES.includes(formData.guestCount)
-                        ? ''
-                        : formData.guestCount
-                    }
+                    value={GUEST_RANGES.includes(formData.guestCount) ? '' : formData.guestCount}
                     onChange={(e) => {
                       const val = e.target.value;
                       if (!val) {
-                        handleGuestCountChange(GUEST_RANGES[0]);
+                        handleGuestCountChange(GUEST_RANGES[1]);
                       } else {
                         handleGuestCountChange(val.toLowerCase().includes('guest') ? val : `${val} guests`);
                       }
@@ -506,7 +542,84 @@ export default function OrganisePage() {
               </div>
             </div>
 
-            {/* Section 3: AI Event Agent Chatbot & Live Synchronized Checklist */}
+            {/* Section 3: Estimated Budget */}
+            <div className="p-5 sm:p-6 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
+                <IndianRupee className="w-3.5 h-3.5 text-[#E23744]" />
+                3. Estimated Budget (₹) *
+              </h3>
+              <div>
+                <input
+                  type="text"
+                  required
+                  value={formData.budget}
+                  onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                  placeholder="e.g. ₹25,000 or ₹50,000 or ₹1,50,000 or Flexible"
+                  className="w-full text-xs px-3.5 py-3 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-black font-semibold text-sm"
+                />
+                <p className="text-[10px] text-stone-500 mt-1">
+                  Organisers will formulate their proposals strictly within this budget figure.
+                </p>
+              </div>
+            </div>
+
+            {/* ACTION BUTTON: GO TO AI */}
+            <button
+              type="button"
+              onClick={handleProceedToAI}
+              className="w-full py-4 px-6 rounded-2xl bg-stone-900 hover:bg-black text-white text-sm font-bold flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all cursor-pointer group"
+            >
+              <Sparkles className="w-4 h-4 text-emerald-400 group-hover:rotate-12 transition-transform" />
+              <span>Go to AI Planner (Formulate Checklist)</span>
+              <ArrowRight className="w-4 h-4 text-stone-300 group-hover:translate-x-1 transition-transform" />
+            </button>
+          </div>
+        ) : (
+          /* ========================================================
+             STEP 2: AI FORMULATES INITIAL CHECKLIST + CHAT TO PERFECT
+             (AI-made list generated first, then interactive chat!)
+             ======================================================== */
+          <form onSubmit={handleSubmit} className="space-y-6 animate-fade-in">
+            {errorMessage && (
+              <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+                {errorMessage}
+              </div>
+            )}
+
+            {/* Event Specs Summary Card with Edit Button */}
+            <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-stone-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-stone-900">
+                    {formData.eventType}
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-200 text-stone-800">
+                    {formData.guestCount}
+                  </span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    {formData.budget}
+                  </span>
+                </div>
+                <p className="text-[11px] text-stone-500 flex items-center gap-1">
+                  <Calendar className="w-3 h-3 text-stone-400" />
+                  <span>{formData.eventDate || 'Date not set'}</span>
+                  <span>•</span>
+                  <MapPin className="w-3 h-3 text-stone-400" />
+                  <span className="truncate max-w-[200px]">{formData.venueAddress || formData.locality}</span>
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setCurrentStep(1)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 transition-colors self-start sm:self-auto cursor-pointer"
+              >
+                <Edit2 className="w-3.5 h-3.5 text-stone-500" />
+                <span>Edit Event Details</span>
+              </button>
+            </div>
+
+            {/* AI Assistant: Formulates AI Checklist First, Then Lets User Chat */}
             <EventAgentChatbot
               occasion={formData.eventType}
               guestCount={formData.guestCount}
@@ -517,38 +630,12 @@ export default function OrganisePage() {
               onChangeText={(newText) => setAiRequirementsText(newText)}
             />
 
-            {/* Section 4: Write Your Budget Directly (NO Range Dropdowns) */}
-            <div className="p-5 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
-                <IndianRupee className="w-3.5 h-3.5 text-[#E23744]" />
-                4. Write Your Budget
-              </h3>
-
-              {/* DIRECT BUDGET INPUT (Client writes exact budget figure) */}
-              <div>
-                <label className="block text-[11px] font-bold text-stone-800 mb-1">
-                  Your Estimated Budget (₹) *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.budget}
-                  onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                  placeholder="Write your budget (e.g. ₹50,000 or ₹2,50,000 or ₹8 Lakhs or Flexible)"
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-black font-semibold text-sm"
-                />
-                <p className="text-[10px] text-stone-500 mt-1">
-                  Organisers will formulate their proposals and vendor packages strictly within this budget figure.
-                </p>
-              </div>
-            </div>
-
-            {/* Section 5: Contact Information (Name, 10-Digit Mobile & Email) */}
-            <div className="p-5 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-3.5">
+            {/* Contact Details for Callbacks */}
+            <div className="p-5 sm:p-6 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-3.5">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
                   <PhoneCall className="w-3.5 h-3.5 text-[#E23744]" />
-                  5. Contact Details for Organiser Callbacks
+                  Contact Details for Organiser Callbacks
                 </h3>
                 <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                   Callback within 5–10 mins
@@ -556,7 +643,6 @@ export default function OrganisePage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {/* Full Name */}
                 <div>
                   <label className="block text-[11px] font-semibold text-stone-600 mb-1 flex items-center gap-1">
                     <User className="w-3 h-3 text-stone-400" />
@@ -572,7 +658,6 @@ export default function OrganisePage() {
                   />
                 </div>
 
-                {/* 10-Digit Mobile */}
                 <div>
                   <label className="block text-[11px] font-semibold text-stone-600 mb-1 flex items-center gap-1">
                     <PhoneCall className="w-3 h-3 text-stone-400" />
@@ -589,7 +674,6 @@ export default function OrganisePage() {
                   />
                 </div>
 
-                {/* Email Address */}
                 <div>
                   <label className="block text-[11px] font-semibold text-stone-600 mb-1 flex items-center gap-1">
                     <Mail className="w-3 h-3 text-stone-400" />
@@ -607,16 +691,16 @@ export default function OrganisePage() {
               </div>
             </div>
 
-            {/* Submit Button */}
+            {/* Final Submission Button */}
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-4 rounded-full bg-stone-900 hover:bg-black text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer disabled:opacity-50"
+              className="w-full py-4 rounded-2xl bg-stone-900 hover:bg-black text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Submitting to Database &amp; Certified Organisers...</span>
+                  <span>Submitting to Verified Organisers...</span>
                 </>
               ) : (
                 <>

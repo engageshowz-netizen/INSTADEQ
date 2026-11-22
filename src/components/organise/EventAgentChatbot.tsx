@@ -9,7 +9,8 @@ import {
   Check,
   Edit3,
   RefreshCw,
-  Languages
+  Languages,
+  Sparkles,
 } from 'lucide-react';
 import { generateAITextPlan } from '@/lib/data/aiTextCurator';
 
@@ -65,7 +66,7 @@ export default function EventAgentChatbot({
   const [language, setLanguage] = useState<'en' | 'hinglish'>('en');
   const [mounted, setMounted] = useState(false);
 
-  const chatBottomRef = useRef<HTMLDivElement>(null);
+  const chatMessagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const streamTimerRef = useRef<NodeJS.Timeout | null>(null);
   const prevOccasionRef = useRef<string>(occasion);
@@ -83,9 +84,11 @@ export default function EventAgentChatbot({
     };
   }, []);
 
-  // Auto-scroll chat when messages update
+  // Auto-scroll ONLY inside the internal chat messages box — NEVER scrolls the entire page!
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (chatMessagesContainerRef.current) {
+      chatMessagesContainerRef.current.scrollTop = chatMessagesContainerRef.current.scrollHeight;
+    }
   }, [messages, isTyping]);
 
   // Stream text character-by-character into the editor with high-speed fluid typing
@@ -214,7 +217,7 @@ export default function EventAgentChatbot({
     streamText(plan);
   };
 
-  // Handle Initial Welcome & Occasion Switch without wiping active user conversation
+  // Initial Formulation when entering Step 2
   useEffect(() => {
     if (!mounted) return;
 
@@ -224,8 +227,8 @@ export default function EventAgentChatbot({
 
       const initialWelcome =
         language === 'hinglish'
-          ? `Namaste! Main aapka InstaDeq Event Assistant hoon Nagpur mein. Aapke "${occasion}" (${guestCount}, ${venueStatus === 'need_venue' ? 'Venue chahiye' : locality + ' mein venue hai'}) ke liye checklist ready hai. Kuch change ya add karna ho to batayein.`
-          : `Hello! I'm your InstaDeq Event Assistant. I've prepared your checklist for "${occasion}" (${guestCount}, ${venueStatus === 'need_venue' ? 'Need Venue' : 'Have Venue in ' + locality}). Let me know what to customize.`;
+          ? `Namaste! Main aapka InstaDeq Event Assistant hoon Nagpur mein. Aapke "${occasion}" (${guestCount}, ${venueStatus === 'need_venue' ? 'Venue chahiye' : locality + ' mein venue hai'}${budget ? ', Budget: ' + budget : ''}) ke liye initial AI checklist ready ki hai. Kuch bhi change ya customize karna ho to neeche chat karein!`
+          : `Hello! I'm your InstaDeq Event Assistant. Here is your initial AI-crafted setup checklist for "${occasion}" (${guestCount}, ${venueStatus === 'need_venue' ? 'Need Venue' : 'Have Venue in ' + locality}${budget ? ', Budget: ' + budget : ''}). Chat with me below to customize or add anything!`;
 
       const welcomeMsg: ChatMessage = {
         id: `initial_welcome_${Date.now()}`,
@@ -239,7 +242,6 @@ export default function EventAgentChatbot({
       return;
     }
 
-    // If occasion truly changed, notify the chat and re-formulate
     if (prevOccasionRef.current !== occasion) {
       prevOccasionRef.current = occasion;
       const occasionNotice: ChatMessage = {
@@ -286,7 +288,6 @@ export default function EventAgentChatbot({
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
-    // Update messages and pass updated history directly to avoid closure lag
     const nextHistory = [...messages, userMsg];
     setMessages(nextHistory);
     setInputText('');
@@ -369,15 +370,78 @@ export default function EventAgentChatbot({
             title="Reset to default plan"
           >
             <RotateCcw className={`w-3.5 h-3.5 ${isTyping ? 'animate-spin' : ''}`} />
-            <span className="hidden md:inline">Reset</span>
+            <span className="hidden md:inline">Regenerate</span>
           </button>
         </div>
       </div>
 
-      {/* 2. Chat Conversation Box */}
-      <div className="rounded-2xl border border-stone-200 bg-white shadow-2xs overflow-hidden flex flex-col">
-        {/* Messages Scroll Area */}
-        <div className="p-3.5 sm:p-4 max-h-56 overflow-y-auto space-y-3 bg-[#FAFBFD]">
+      {/* 2. Real-Time Synchronized Editable Checklist (Shown at TOP of AI Step) */}
+      <div className="space-y-1.5 pt-1">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <label className="text-xs font-bold text-stone-900 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#E23744]" />
+              <span>AI-Made Requirement Checklist</span>
+            </label>
+            {isStreaming && (
+              <span className="text-[10px] text-[#E23744] font-bold animate-pulse">
+                • Streaming AI Plan...
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleCopyText}
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-600 hover:text-black transition-colors cursor-pointer"
+          >
+            {hasCopied ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="text-emerald-600 font-bold">Copied</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy Checklist</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <div className="relative">
+          <textarea
+            ref={textareaRef}
+            rows={7}
+            value={requirementsText}
+            onChange={(e) => onChangeText(e.target.value)}
+            placeholder={`• Decor: ...\n• Seating: ...\n• Food: ...\n• Sound: ...\n• Staff: ...`}
+            className="w-full text-xs sm:text-[13px] leading-relaxed p-4 rounded-2xl border border-stone-300 bg-white text-stone-900 focus:outline-none focus:border-black font-sans resize-y shadow-xs"
+          />
+        </div>
+
+        <p className="text-[10px] text-stone-500 leading-normal flex items-center gap-1">
+          <Edit3 className="w-3 h-3 text-stone-400" />
+          <span>
+            {language === 'hinglish'
+              ? 'Aap direct is box mein edit kar sakte hain ya neeche chat karke changes mang sakte hain.'
+              : 'You can directly edit this checklist above, or chat with the AI below to customize.'}
+          </span>
+        </p>
+      </div>
+
+      {/* 3. Interactive Chat with AI to Perfect the Checklist */}
+      <div className="rounded-2xl border border-stone-200 bg-white shadow-2xs overflow-hidden flex flex-col mt-3">
+        <div className="px-3.5 py-2 bg-stone-100 border-b border-stone-200 text-xs font-bold text-stone-800 flex items-center gap-1.5">
+          <Bot className="w-3.5 h-3.5 text-emerald-600" />
+          <span>Chat with AI to make your checklist perfect:</span>
+        </div>
+
+        {/* Messages Scroll Area — strictly scrolls inside this div */}
+        <div
+          ref={chatMessagesContainerRef}
+          className="p-3.5 sm:p-4 max-h-56 overflow-y-auto space-y-3 bg-[#FAFBFD]"
+        >
           {messages.map((msg) => (
             <div
               key={msg.id}
@@ -397,7 +461,7 @@ export default function EventAgentChatbot({
                     : 'bg-white text-stone-800 border border-stone-200/80 rounded-tl-xs'
                 }`}
               >
-                <p>{msg.text}</p>
+                <p className="whitespace-pre-line">{msg.text}</p>
                 {mounted && (
                   <span
                     className={`block text-[9px] mt-1 text-right ${
@@ -416,12 +480,11 @@ export default function EventAgentChatbot({
               <RefreshCw className="w-3.5 h-3.5 animate-spin text-stone-700" />
               <span>
                 {language === 'hinglish'
-                  ? 'Assistant checklist taiyar kar raha hai...'
-                  : 'Assistant is formulating checklist...'}
+                  ? 'AI checklist update kar raha hai...'
+                  : 'AI is updating checklist...'}
               </span>
             </div>
           )}
-          <div ref={chatBottomRef} />
         </div>
 
         {/* Quick Suggestion Chips */}
@@ -458,8 +521,8 @@ export default function EventAgentChatbot({
             }}
             placeholder={
               language === 'hinglish'
-                ? `Kuch add ya change karna hai to yahan likhein (jaise "2 bouncers", "pure veg", "no food")...`
-                : `Tell assistant what you need (e.g. "pure veg with 2 bouncers", "no food")...`
+                ? `Kuch add ya change karna hai to likhein (e.g. "2 bouncers", "live chaat", "budget kam karo")...`
+                : `Type to customize (e.g. "add 2 bouncers", "100% pure veg", "keep under 25k")...`
             }
             className="flex-1 text-xs px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-black font-medium"
           />
@@ -477,58 +540,6 @@ export default function EventAgentChatbot({
             <span className="hidden sm:inline">Send</span>
           </button>
         </div>
-      </div>
-
-      {/* 3. Real-Time Synchronized Editable Checklist */}
-      <div className="space-y-1.5 pt-1">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <label className="text-xs font-bold text-stone-800 flex items-center gap-1.5">
-              <Edit3 className="w-3.5 h-3.5 text-[#E23744]" />
-              <span>Event Requirements Checklist (AI Written — Click to Edit)</span>
-            </label>
-            {isStreaming && (
-              <span className="text-[10px] text-[#E23744] font-bold animate-pulse">
-                • Streaming from AI...
-              </span>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleCopyText}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-600 hover:text-black transition-colors cursor-pointer"
-          >
-            {hasCopied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="text-emerald-600">Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" />
-                <span>Copy Checklist</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        <div className="relative">
-          <textarea
-            ref={textareaRef}
-            rows={6}
-            value={requirementsText}
-            onChange={(e) => onChangeText(e.target.value)}
-            placeholder={`• Decor: ...\n• Seating: ...\n• Food: ...\n• Sound: ...\n• Staff: ...`}
-            className="w-full text-xs sm:text-[13px] leading-relaxed p-3.5 rounded-2xl border border-stone-300 bg-white text-stone-900 focus:outline-none focus:border-black font-sans resize-y shadow-xs"
-          />
-        </div>
-
-        <p className="text-[10px] text-stone-500 leading-normal">
-          {language === 'hinglish'
-            ? 'Chat me batayein ya direct is box me edit karein. Nagpur ke verified organisers isi ke aadhar par quotation denge.'
-            : 'Chat with the assistant above to customize, or edit any line in this checklist. Certified organisers in Nagpur will formulate their quotations based strictly on this text.'}
-        </p>
       </div>
     </div>
   );

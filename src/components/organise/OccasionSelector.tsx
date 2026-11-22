@@ -48,19 +48,29 @@ export default function OccasionSelector({
   }, [inputValue]);
 
   const handleSelect = (eventName: string) => {
-    setInputValue(eventName);
+    const trimmed = eventName.trim();
+    if (!trimmed) return;
+    setInputValue(trimmed);
     setIsOpen(false);
-    const archetype = getEventArchetype(eventName);
-    onSelectOccasion(eventName, archetype);
+    const archetype = getEventArchetype(trimmed);
+    onSelectOccasion(trimmed, archetype);
   };
 
+  // ONLY updates input and dropdown filter — NEVER triggers parent state or AI on keystrokes
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setInputValue(val);
     setIsOpen(true);
-    if (val.trim()) {
-      const archetype = getEventArchetype(val.trim());
-      onSelectOccasion(val.trim(), archetype);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (matchingEvents.length > 0) {
+        handleSelect(matchingEvents[0].name);
+      } else if (inputValue.trim()) {
+        handleSelect(inputValue.trim());
+      }
     }
   };
 
@@ -74,8 +84,9 @@ export default function OccasionSelector({
             type="text"
             value={inputValue}
             onChange={handleInputChange}
+            onKeyDown={handleKeyDown}
             onFocus={() => setIsOpen(true)}
-            placeholder="Type your event (e.g. Office Party, Conference, House Party, Pooja, Wedding...)"
+            placeholder="Search or type event (e.g. Office Party, Conference, House Party, Pooja, Wedding...)"
             className="w-full bg-transparent text-sm text-stone-900 placeholder-stone-400 focus:outline-none font-medium"
           />
           {inputValue && (
@@ -194,7 +205,7 @@ export default function OccasionSelector({
             </span>
           </div>
           <span className="text-[10px] text-stone-400 font-medium">
-            200+ event types in system
+            Press Enter or click match to select
           </span>
         </div>
       )}
