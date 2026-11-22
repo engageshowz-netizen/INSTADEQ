@@ -25,6 +25,7 @@ interface EventAgentChatbotProps {
   guestCount: string;
   locality?: string;
   venueStatus?: 'have_venue' | 'need_venue';
+  budget?: string;
   requirementsText: string;
   onChangeText: (newText: string) => void;
 }
@@ -52,6 +53,7 @@ export default function EventAgentChatbot({
   guestCount,
   locality = 'Nagpur',
   venueStatus = 'have_venue',
+  budget = '',
   requirementsText,
   onChangeText,
 }: EventAgentChatbotProps) {
@@ -135,6 +137,8 @@ export default function EventAgentChatbot({
           guestCount: targetGuests,
           locality,
           venueStatus: targetVenueStatus,
+          budget,
+          currentQuotation: requirementsText,
           userPrompt: userMessageText,
           chatHistory: historyPayload,
           language: activeLang,
@@ -185,6 +189,8 @@ export default function EventAgentChatbot({
       locality,
       venueStatus: targetVenueStatus,
       userPrompt: userMessageText,
+      currentQuotation: requirementsText,
+      language: activeLang,
     });
 
     const reply = userMessageText

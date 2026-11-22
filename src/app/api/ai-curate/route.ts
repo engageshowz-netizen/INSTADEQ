@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { generateAITextPlan } from '@/lib/data/aiTextCurator';
+import { buildMasterSystemPrompt } from '@/lib/data/eventIntelligence';
+import { getEventArchetype } from '@/lib/data/occasionsData';
 
 export async function POST(request: Request) {
   try {
@@ -7,12 +9,14 @@ export async function POST(request: Request) {
     const {
       occasion,
       guestCount,
-      locality,
-      venueStatus,
-      userPrompt,
+      locality = 'Nagpur',
+      venueStatus = 'have_venue',
+      userPrompt = '',
       chatHistory,
       customApiKey,
       language = 'en',
+      currentQuotation = '',
+      budget,
     } = body;
 
     if (!occasion) {
@@ -30,127 +34,131 @@ export async function POST(request: Request) {
       process.env.GEMINI_API_KEY ||
       process.env.GOOGLE_API_KEY;
 
-    const groqKey = process.env.GROQ_API_KEY;
-
-    // 1. If Gemini API key is available, call real Google Gemini
+    // 1. If Gemini API key is available, call Google Gemini with robust cascade
     if (geminiKey) {
       try {
-        const systemPrompt = `You are InstaDeq's event planning assistant in Nagpur, Maharashtra.
-Talk in very simple, normal everyday language. Do NOT use hard or fancy English words (no "bespoke", "curated", "gastronomic", "intimate vibe", "multicuisine", "complement", "truss", "line-array", etc.). Keep it completely simple and natural.
-
-Current Client Specifications:
-- Occasion: ${occasion}
-- Guest Scale: ${guestCount || '20 - 30 guests'}
-- Locality: ${locality || 'Nagpur'}
-- Venue Status: ${venueStatus === 'need_venue' ? 'Need venue in Nagpur' : 'Have venue'}
-- Language Mode: ${isHinglish ? 'Hinglish (Very simple, casual Hindi in English alphabet, e.g. "Theek hai bhai, pure veg khana aur 2 bouncers checklist me add kar diye hain.")' : 'Simple English (easy, normal words only)'}
-
-Your Goal:
-1. Provide a 1-sentence friendly reply in very simple language.
-2. In the checklist description, write ONLY suitable and important things that the event actually needs. Keep each bullet short, clean, and direct:
-[CHECKLIST]
-• Decor: [only essential and suitable decor in simple words]
-• Seating: [chairs/tables for ${guestCount}]
-• Food: [simple food menu, or omit this line if client said 'no food' or 'khana nahi']
-• Sound: [basic sound / mic / party music]
-• Staff: [helpers / bouncers if requested]
-[/CHECKLIST]
-
-STRICT RULES:
-- Use plain, normal everyday words. NO hard English.
-- Only include suitable, important, and practical items.
-- Keep each bullet point short (1 short line each).
-- Exactly 4 to 6 bullet lines inside [CHECKLIST]...[/CHECKLIST].
-- Each line starts with '• Category: '.
-- ALWAYS understand both English, Hinglish (e.g. 'bhai 2 bouncer chahiye aur live chaat counter'), and Hindi prompts equally well.
-- If client says 'no food' or 'khana nahi chahiye', omit the Food bullet.
-- If client asks for specific items (e.g. 2 bouncers, pure veg, live chaat, under 25k), include them simply.
-- Do NOT use emojis.`;
-
-        const contents: any[] = [];
-        
-        // Include chat history if present
-        if (Array.isArray(chatHistory) && chatHistory.length > 0) {
-          for (const msg of chatHistory.slice(-6)) {
-            contents.push({
-              role: msg.role === 'user' ? 'user' : 'model',
-              parts: [{ text: msg.content }],
-            });
-          }
-        }
-
-        const userMessage = userPrompt
-          ? `Client Request: ${userPrompt}\nPlease formulate/update the checklist for ${occasion} (${guestCount}, ${venueStatus}) in ${isHinglish ? 'Hinglish' : 'English'}.`
-          : `Please formulate the initial short setup checklist for ${occasion} (${guestCount}, ${venueStatus}) in ${isHinglish ? 'Hinglish' : 'English'}.`;
-
-        contents.push({
-          role: 'user',
-          parts: [{ text: userMessage }],
+        const systemPrompt = buildMasterSystemPrompt({
+          occasion,
+          archetype: getEventArchetype(occasion),
+          guestCount: guestCount || '20 - 30 guests',
+          locality: locality || 'Nagpur',
+          venueStatus: venueStatus || 'have_venue',
+          budget,
+          language: isHinglish ? 'hinglish' : 'en',
+          currentQuotation,
+          userPrompt,
         });
 
-        let geminiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{ text: systemPrompt }],
-              },
-              contents,
-              generationConfig: {
-                temperature: 0.3,
-                maxOutputTokens: 400,
-              },
-            }),
-          }
-        );
+        const contents: any[] = [];
 
-        // Fallback to gemini-3.8-flash if 3.5 is busy
-        if (!geminiRes.ok) {
-          geminiRes = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${geminiKey}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                systemInstruction: {
-                  parts: [{ text: systemPrompt }],
-                },
-                contents,
-                generationConfig: {
-                  temperature: 0.3,
-                  maxOutputTokens: 400,
-                },
-              }),
+        // Build clean alternating chat history
+        if (Array.isArray(chatHistory) && chatHistory.length > 0) {
+          let lastRole: string | null = null;
+          for (const msg of chatHistory.slice(-6)) {
+            const role = msg.role === 'user' ? 'user' : 'model';
+            const text = (msg.content || '').trim();
+            // Do not repeat current prompt in history
+            if (role !== lastRole && text.length > 0 && text !== userPrompt.trim()) {
+              contents.push({
+                role,
+                parts: [{ text }],
+              });
+              lastRole = role;
             }
-          );
+          }
         }
 
-        if (geminiRes.ok) {
+        // Gemini history must start with a user turn
+        while (contents.length > 0 && contents[0].role === 'model') {
+          contents.shift();
+        }
+
+        const userInstruction = userPrompt.trim()
+          ? (currentQuotation && currentQuotation.trim().length > 15
+              ? `Customer request: "${userPrompt.trim()}"\nApply this change to the CURRENT QUOTATION while preserving all other items.`
+              : `Customer request: "${userPrompt.trim()}"\nFormulate the tailored setup checklist for ${occasion} (${guestCount}).`)
+          : `Create the initial recommended setup checklist for ${occasion} (${guestCount}, ${venueStatus === 'need_venue' ? 'Needs venue in Nagpur' : 'Has venue in ' + locality}).`;
+
+        if (contents.length > 0 && contents[contents.length - 1].role === 'user') {
+          contents[contents.length - 1].parts[0].text += `\n(${userInstruction})`;
+        } else {
+          contents.push({
+            role: 'user',
+            parts: [{ text: userInstruction }],
+          });
+        }
+
+        // Model Cascade: gemini-3.5-flash -> gemini-3.6-flash -> gemini-3.1-flash-lite
+        const candidateModels = [
+          'gemini-3.5-flash',
+          'gemini-3.6-flash',
+          'gemini-3.1-flash-lite',
+        ];
+
+        let geminiRes: Response | null = null;
+
+        for (const model of candidateModels) {
+          try {
+            geminiRes = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  systemInstruction: {
+                    parts: [{ text: systemPrompt }],
+                  },
+                  contents,
+                  generationConfig: {
+                    temperature: 0.35,
+                    maxOutputTokens: 500,
+                  },
+                }),
+              }
+            );
+
+            if (geminiRes && geminiRes.ok) {
+              break;
+            }
+          } catch {
+            // Try next model in cascade
+          }
+        }
+
+        if (geminiRes && geminiRes.ok) {
           const geminiData = await geminiRes.json();
           const rawReply = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          
+
           let botReply = '';
           let textPlan = '';
 
           if (rawReply.includes('[CHECKLIST]') && rawReply.includes('[/CHECKLIST]')) {
             const parts = rawReply.split('[CHECKLIST]');
-            botReply = parts[0].replace('[REPLY]', '').replace('[/REPLY]', '').trim();
+            const preChecklist = parts[0];
             textPlan = parts[1].split('[/CHECKLIST]')[0].trim();
+
+            if (preChecklist.includes('[REPLY]') && preChecklist.includes('[/REPLY]')) {
+              botReply = preChecklist.split('[REPLY]')[1].split('[/REPLY]')[0].trim();
+            } else {
+              botReply = preChecklist.replace(/\[\/?REPLY\]/g, '').trim();
+            }
           } else {
-            // Fallback parsing if tags weren't followed strictly
+            // Fallback line parsing
             const lines = rawReply.split('\n');
             const bulletLines = lines.filter((l: string) => l.trim().startsWith('•') || l.trim().startsWith('-'));
             const textLines = lines.filter((l: string) => !l.trim().startsWith('•') && !l.trim().startsWith('-') && l.trim().length > 0);
             textPlan = bulletLines.join('\n');
-            botReply = textLines.join(' ').replace('[REPLY]', '').replace('[/REPLY]', '').trim();
+            botReply = textLines.join(' ').replace(/\[\/?REPLY\]/g, '').trim();
           }
 
           if (textPlan && textPlan.length > 15) {
             return NextResponse.json({
               success: true,
-              botReply: botReply || `I've updated your setup checklist for ${occasion} below.`,
+              botReply:
+                botReply ||
+                (isHinglish
+                  ? `Aapke ${occasion} ke liye checklist update kar di hai.`
+                  : `Updated your setup checklist for ${occasion}.`),
               textPlan,
               occasion,
               guestCount,
@@ -164,67 +172,25 @@ STRICT RULES:
       }
     }
 
-    // 2. If Groq API key is available, call Groq (Llama 3.3 70B)
-    if (groqKey) {
-      try {
-        const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${groqKey}`,
-          },
-          body: JSON.stringify({
-            model: 'llama-3.3-70b-versatile',
-            messages: [
-              {
-                role: 'system',
-                content: `You are InstaDeq's professional event planning AI in Nagpur. Generate an ultra-short 4 to 6 bullet checklist strictly in format:\n[CHECKLIST]\n• Decor: ...\n• Seating: ...\n• Food: ...\n• Sound: ...\n• Staff: ...\n[/CHECKLIST]`,
-              },
-              {
-                role: 'user',
-                content: `Occasion: ${occasion}, Guests: ${guestCount}, Venue: ${venueStatus}, Request: ${userPrompt || 'standard'}`,
-              },
-            ],
-            temperature: 0.3,
-            max_tokens: 300,
-          }),
-        });
-
-        if (groqRes.ok) {
-          const groqData = await groqRes.json();
-          const content = groqData.choices?.[0]?.message?.content || '';
-          if (content.includes('[CHECKLIST]')) {
-            const plan = content.split('[CHECKLIST]')[1].split('[/CHECKLIST]')[0].trim();
-            return NextResponse.json({
-              success: true,
-              botReply: `Generated custom requirements for ${occasion}.`,
-              textPlan: plan,
-              agent: 'Groq Llama 3.3 (Live LLM)',
-              isRealLLM: true,
-            });
-          }
-        }
-      } catch (groqErr) {
-        console.warn('Groq call error:', groqErr);
-      }
-    }
-
-    // 3. High-Quality Deterministic Trained Agent Fallback
+    // 2. High-Quality Deterministic Quotation Engine Fallback
     const textPlan = generateAITextPlan({
       occasion,
+      archetype: getEventArchetype(occasion),
       guestCount: guestCount || '20 - 30 guests',
       locality: locality || 'Nagpur',
       venueStatus: venueStatus || 'have_venue',
       userPrompt: userPrompt || '',
+      currentQuotation,
+      language: isHinglish ? 'hinglish' : 'en',
     });
 
     const friendlyReply = userPrompt
       ? (isHinglish
-          ? `Samajh gaya! Aapki checklist ko "${userPrompt}" ke hisab se update kar diya hai.`
-          : `Understood! I've updated your requirements checklist with "${userPrompt}" for ${occasion} (${guestCount}).`)
+          ? `Theek hai, aapki checklist ko update kar diya gaya hai.`
+          : `Got it! Updated your checklist according to your request.`)
       : (isHinglish
-          ? `Aapke ${occasion} (${guestCount}) ke liye 5-point setup plan niche taiyar hai.`
-          : `I've prepared a shortlisted 5-point setup plan for your ${occasion} (${guestCount}) below.`);
+          ? `${occasion} (${guestCount}) ke liye zaroori setup checklist ready hai.`
+          : `I've prepared a shortlisted setup plan for your ${occasion} (${guestCount}) below.`);
 
     return NextResponse.json({
       success: true,

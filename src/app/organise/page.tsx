@@ -489,6 +489,7 @@ export default function OrganisePage() {
               guestCount={formData.guestCount}
               locality={location?.locality || formData.locality || 'Nagpur'}
               venueStatus={formData.venueStatus}
+              budget={formData.budget}
               requirementsText={aiRequirementsText}
               onChangeText={(newText) => setAiRequirementsText(newText)}
             />
