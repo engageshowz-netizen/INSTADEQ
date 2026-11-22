@@ -37,6 +37,7 @@ export interface OrganiseRequest {
   guestCount: number | string;
   budget: string;
   locality: string;
+  venueStatus?: 'have_venue' | 'need_venue';
   venueAddress?: string;
   requiredServices: string[];
   eventDetails?: string;

@@ -17,6 +17,7 @@ interface TextOnlyAIAssistantProps {
   occasion: string;
   guestCount: string;
   locality?: string;
+  venueStatus?: 'have_venue' | 'need_venue';
   requirementsText: string;
   onChangeText: (newText: string) => void;
 }
@@ -34,6 +35,7 @@ export default function TextOnlyAIAssistant({
   occasion,
   guestCount,
   locality = 'Nagpur',
+  venueStatus = 'have_venue',
   requirementsText,
   onChangeText,
 }: TextOnlyAIAssistantProps) {
@@ -49,7 +51,7 @@ export default function TextOnlyAIAssistant({
     if (!requirementsText || requirementsText.trim() === '') {
       handleGenerate(occasion, guestCount, '');
     }
-  }, [occasion, guestCount]);
+  }, [occasion, guestCount, venueStatus]);
 
   const handleGenerate = async (
     targetOccasion: string,
@@ -68,6 +70,7 @@ export default function TextOnlyAIAssistant({
           occasion: targetOccasion,
           guestCount: targetGuests,
           locality,
+          venueStatus,
           userPrompt: prompt,
         }),
       });
@@ -81,6 +84,7 @@ export default function TextOnlyAIAssistant({
           occasion: targetOccasion,
           guestCount: targetGuests,
           locality,
+          venueStatus,
           userPrompt: prompt,
         });
         onChangeText(fallback);
@@ -90,6 +94,7 @@ export default function TextOnlyAIAssistant({
         occasion: targetOccasion,
         guestCount: targetGuests,
         locality,
+        venueStatus,
         userPrompt: prompt,
       });
       onChangeText(fallback);

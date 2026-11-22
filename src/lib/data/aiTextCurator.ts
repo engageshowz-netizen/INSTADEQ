@@ -5,6 +5,7 @@ export interface AITextGenerationParams {
   archetype?: EventArchetype;
   guestCount?: string;
   locality?: string;
+  venueStatus?: 'have_venue' | 'need_venue';
   userPrompt?: string;
 }
 
@@ -13,6 +14,7 @@ export function generateAITextPlan({
   archetype,
   guestCount = '50 - 150 guests',
   locality = 'Nagpur',
+  venueStatus = 'have_venue',
   userPrompt = '',
 }: AITextGenerationParams): string {
   const detectedArchetype = archetype || getEventArchetype(occasion);
@@ -158,14 +160,22 @@ export function generateAITextPlan({
     soundStaff += `\n• ${bouncerCount || '2 bouncers'} for guest safety and entry management`;
   }
 
+  const venueSummary = venueStatus === 'need_venue'
+    ? `VENUE STATUS: Assistance Needed (Please recommend verified AC banquet halls / lawns in ${locality})`
+    : `VENUE STATUS: Client has confirmed venue in ${locality}`;
+
+  const venueNote = venueStatus === 'need_venue'
+    ? `• VENUE SOURCING: Organiser to arrange shortlisted verified venues in ${locality} suitable for ${guestCount}\n`
+    : `• VENUE: On-site execution at client's designated venue\n`;
+
   return `EVENT SPECIFICATION: ${occasion.toUpperCase()}
-SCALE: ${guestCount} | LOCATION: ${locality}
+SCALE: ${guestCount} | ${venueSummary}
 
 1. SETUP & DECOR
 ${setupDecor}
 
 2. TENT, STRUCTURE & SEATING
-${tentStructure}
+${venueNote}${tentStructure}
 
 3. CATERING & FOOD SERVICE
 ${catering}

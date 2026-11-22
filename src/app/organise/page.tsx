@@ -19,7 +19,9 @@ import {
   Mail,
   User,
   MapPin,
-  Users
+  Users,
+  Building2,
+  Home
 } from 'lucide-react';
 import Link from 'next/link';
 import OccasionSelector from '@/components/organise/OccasionSelector';
@@ -65,6 +67,7 @@ export default function OrganisePage() {
     guestCount: GUEST_RANGES[1],
     budget: '',
     locality: location?.locality || 'Sadar',
+    venueStatus: 'have_venue' as 'have_venue' | 'need_venue',
     venueAddress: location?.formattedAddress || '',
   });
 
@@ -77,6 +80,7 @@ export default function OrganisePage() {
       archetype: arch,
       guestCount: formData.guestCount,
       locality: location?.locality || 'Nagpur',
+      venueStatus: formData.venueStatus,
     });
     setAiRequirementsText(newText);
   };
@@ -88,6 +92,19 @@ export default function OrganisePage() {
       archetype: selectedArchetype,
       guestCount: count,
       locality: location?.locality || 'Nagpur',
+      venueStatus: formData.venueStatus,
+    });
+    setAiRequirementsText(newText);
+  };
+
+  const handleVenueStatusChange = (status: 'have_venue' | 'need_venue') => {
+    setFormData((prev) => ({ ...prev, venueStatus: status }));
+    const newText = generateAITextPlan({
+      occasion: formData.eventType,
+      archetype: selectedArchetype,
+      guestCount: formData.guestCount,
+      locality: location?.locality || 'Nagpur',
+      venueStatus: status,
     });
     setAiRequirementsText(newText);
   };
@@ -129,6 +146,7 @@ export default function OrganisePage() {
           guestCount: formData.guestCount,
           budget: formData.budget.trim(),
           locality: location?.locality || formData.locality || 'Nagpur',
+          venueStatus: formData.venueStatus,
           venueAddress: formData.venueAddress,
           requiredServices: extractedBulletServices.length > 0 ? extractedBulletServices : [formData.eventType],
           eventDetails: aiRequirementsText.trim(),
@@ -310,39 +328,130 @@ export default function OrganisePage() {
               />
             </div>
 
-            {/* Section 2: Date, Scale & Location */}
+            {/* Section 2: Date, Scale & Venue in Nagpur */}
             <div className="p-5 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#E23744]" />
-                2. Date, Scale &amp; Location in Nagpur
+                2. Date, Venue &amp; Scale in Nagpur
               </h3>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
-                    Event Date *
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    min={new Date().toISOString().split('T')[0]}
-                    value={formData.eventDate}
-                    onChange={(e) => setFormData({ ...formData, eventDate: e.target.value })}
-                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-black font-medium"
-                  />
+              {/* Event Date */}
+              <div>
+                <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                  Event Date *
+                </label>
+                <input
+                  type="date"
+                  required
+                  min={new Date().toISOString().split('T')[0]}
+                  value={formData.eventDate}
+                  onChange={(e) => setFormData({ ...formData, eventDate: e.target.value })}
+                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-black font-medium"
+                />
+              </div>
+
+              {/* Venue Status Question: Do you have a venue or need one? */}
+              <div className="space-y-2 pt-1">
+                <label className="block text-[11px] font-bold text-stone-700 uppercase tracking-wide">
+                  Venue: Do you have a venue or need one? *
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {/* Option 1: I have a venue */}
+                  <button
+                    type="button"
+                    onClick={() => handleVenueStatusChange('have_venue')}
+                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                      formData.venueStatus === 'have_venue'
+                        ? 'bg-stone-900 text-white border-stone-900 shadow-xs'
+                        : 'bg-white text-stone-800 border-stone-300 hover:border-stone-400'
+                    }`}
+                  >
+                    <div className={`w-4 h-4 rounded-full border-2 mt-0.5 flex items-center justify-center flex-shrink-0 ${
+                      formData.venueStatus === 'have_venue' ? 'border-white bg-white' : 'border-stone-400'
+                    }`}>
+                      {formData.venueStatus === 'have_venue' && (
+                        <div className="w-2 h-2 rounded-full bg-stone-900" />
+                      )}
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold flex items-center gap-1">
+                        <Home className="w-3.5 h-3.5" />
+                        <span>I have a venue</span>
+                      </div>
+                      <div className={`text-[11px] mt-0.5 leading-snug ${
+                        formData.venueStatus === 'have_venue' ? 'text-stone-300' : 'text-stone-500'
+                      }`}>
+                        Home, terrace, own garden, or booked hall
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Option 2: I need a venue */}
+                  <button
+                    type="button"
+                    onClick={() => handleVenueStatusChange('need_venue')}
+                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                      formData.venueStatus === 'need_venue'
+                        ? 'bg-stone-900 text-white border-stone-900 shadow-xs'
+                        : 'bg-white text-stone-800 border-stone-300 hover:border-stone-400'
+                    }`}
+                  >
+                    <div className={`w-4 h-4 rounded-full border-2 mt-0.5 flex items-center justify-center flex-shrink-0 ${
+                      formData.venueStatus === 'need_venue' ? 'border-white bg-white' : 'border-stone-400'
+                    }`}>
+                      {formData.venueStatus === 'need_venue' && (
+                        <div className="w-2 h-2 rounded-full bg-stone-900" />
+                      )}
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold flex items-center gap-1">
+                        <Building2 className="w-3.5 h-3.5" />
+                        <span>I need a venue</span>
+                      </div>
+                      <div className={`text-[11px] mt-0.5 leading-snug ${
+                        formData.venueStatus === 'need_venue' ? 'text-stone-300' : 'text-stone-500'
+                      }`}>
+                        Help me find &amp; book lawns, halls, or resorts
+                      </div>
+                    </div>
+                  </button>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-stone-600 mb-1">
-                    Area / Venue Address in Nagpur
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.venueAddress}
-                    onChange={(e) => setFormData({ ...formData, venueAddress: e.target.value })}
-                    placeholder="e.g. Dharampeth, Sadar Lawn, Wardha Road Hall"
-                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-black"
-                  />
-                </div>
+
+                {/* Conditional Address or Preference Input */}
+                {formData.venueStatus === 'have_venue' ? (
+                  <div className="pt-1">
+                    <label className="block text-[11px] font-semibold text-stone-600 mb-1 flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-[#E23744]" />
+                      <span>Your Venue Address / Location in Nagpur *</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.venueAddress}
+                      onChange={(e) => setFormData({ ...formData, venueAddress: e.target.value })}
+                      placeholder="e.g. 14 Dharampeth Extension, or Society Terrace, Sadar"
+                      className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-black font-medium"
+                    />
+                  </div>
+                ) : (
+                  <div className="pt-1">
+                    <label className="block text-[11px] font-semibold text-stone-600 mb-1 flex items-center gap-1">
+                      <Building2 className="w-3 h-3 text-[#E23744]" />
+                      <span>Preferred Area &amp; Venue Type in Nagpur *</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.venueAddress}
+                      onChange={(e) => setFormData({ ...formData, venueAddress: e.target.value })}
+                      placeholder="e.g. AC Banquet Hall or Shaded Lawn near Dharampeth / Wardha Road / Sadar"
+                      className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-black font-medium"
+                    />
+                    <p className="text-[10px] text-stone-500 mt-1">
+                      Verified organisers will present matching venue options and negotiate package rates on your behalf.
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* Guest Count */}
@@ -375,6 +484,7 @@ export default function OrganisePage() {
               occasion={formData.eventType}
               guestCount={formData.guestCount}
               locality={location?.locality || formData.locality || 'Nagpur'}
+              venueStatus={formData.venueStatus}
               requirementsText={aiRequirementsText}
               onChangeText={(newText) => setAiRequirementsText(newText)}
             />

@@ -4,7 +4,7 @@ import { generateAITextPlan } from '@/lib/data/aiTextCurator';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { occasion, guestCount, locality, userPrompt } = body;
+    const { occasion, guestCount, locality, venueStatus, userPrompt } = body;
 
     if (!occasion) {
       return NextResponse.json(
@@ -17,6 +17,7 @@ export async function POST(request: Request) {
       occasion,
       guestCount: guestCount || '50 - 150 guests',
       locality: locality || 'Nagpur',
+      venueStatus: venueStatus || 'have_venue',
       userPrompt: userPrompt || '',
     });
 
