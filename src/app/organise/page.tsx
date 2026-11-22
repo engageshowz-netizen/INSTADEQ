@@ -30,17 +30,6 @@ import OccasionSelector from '@/components/organise/OccasionSelector';
 import EventAgentChatbot from '@/components/organise/EventAgentChatbot';
 import { getEventArchetype, EventArchetype } from '@/lib/data/occasionsData';
 
-const GUEST_RANGES = [
-  '10 - 20 guests',
-  '20 - 30 guests',
-  '30 - 40 guests',
-  '40 - 50 guests',
-  '50 - 100 guests',
-  '100 - 250 guests',
-  '250 - 500 guests',
-  '500 - 1,000+ guests'
-];
-
 export default function OrganisePage() {
   const { location } = useLocation();
   const { user } = useAuth();
@@ -62,7 +51,7 @@ export default function OrganisePage() {
     eventType: 'House Party',
     eventDate: '',
     eventTime: 'Evening (6 PM - 11 PM)',
-    guestCount: GUEST_RANGES[1],
+    guestCount: '25 guests',
     budget: '',
     locality: location?.locality || 'Sadar',
     venueStatus: 'have_venue' as 'have_venue' | 'need_venue',
@@ -101,10 +90,6 @@ export default function OrganisePage() {
     setSelectedArchetype(arch);
   };
 
-  const handleGuestCountChange = (count: string) => {
-    setFormData((prev) => ({ ...prev, guestCount: count }));
-  };
-
   const handleVenueStatusChange = (status: 'have_venue' | 'need_venue') => {
     setFormData((prev) => ({ ...prev, venueStatus: status }));
   };
@@ -126,6 +111,11 @@ export default function OrganisePage() {
 
     if (!formData.pincode.trim() || formData.pincode.trim().length < 6) {
       setErrorMessage('Please enter a valid 6-digit Pincode (e.g. 440001).');
+      return;
+    }
+
+    if (!formData.guestCount.trim()) {
+      setErrorMessage('Please enter the estimated number of guests in numbers.');
       return;
     }
 
@@ -474,54 +464,38 @@ export default function OrganisePage() {
                 </div>
               </div>
 
-              {/* Guest Count */}
-              <div className="pt-1 space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="block text-[11px] font-semibold text-stone-600 flex items-center gap-1">
+              {/* Guest Count in Numbers Only */}
+              <div className="pt-1">
+                <label className="block text-[11px] font-semibold text-stone-600 mb-1 flex items-center justify-between">
+                  <span className="flex items-center gap-1">
                     <Users className="w-3.5 h-3.5 text-stone-400" />
-                    <span>Estimated Number of Guests *</span>
-                  </label>
-                  <span className="text-[10px] text-stone-400">
-                    Selected: <strong className="text-stone-800">{formData.guestCount}</strong>
+                    <span>Number of Guests (in numbers) *</span>
                   </span>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {GUEST_RANGES.map((range) => (
-                    <button
-                      key={range}
-                      type="button"
-                      onClick={() => handleGuestCountChange(range)}
-                      className={`py-2.5 px-2 rounded-xl text-xs font-medium text-center transition-all cursor-pointer ${
-                        formData.guestCount === range
-                          ? 'bg-stone-900 text-white shadow-xs font-bold ring-1 ring-stone-900'
-                          : 'bg-white text-stone-700 border border-stone-200 hover:border-stone-400 hover:bg-stone-50'
-                      }`}
-                    >
-                      {range}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-2 pt-0.5">
-                  <span className="text-[11px] text-stone-500 whitespace-nowrap">
-                    Or exact count:
-                  </span>
-                  <input
-                    type="text"
-                    value={GUEST_RANGES.includes(formData.guestCount) ? '' : formData.guestCount}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (!val) {
-                        handleGuestCountChange(GUEST_RANGES[1]);
-                      } else {
-                        handleGuestCountChange(val.toLowerCase().includes('guest') ? val : `${val} guests`);
-                      }
-                    }}
-                    placeholder="e.g. 15 guests, 25 guests, 35 guests"
-                    className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-black font-medium"
-                  />
-                </div>
+                  {formData.guestCount && (
+                    <span className="text-[10px] text-stone-500 font-medium">
+                      Count: <strong className="text-stone-900">{formData.guestCount}</strong>
+                    </span>
+                  )}
+                </label>
+                <input
+                  type="number"
+                  required
+                  min={1}
+                  max={50000}
+                  value={formData.guestCount ? formData.guestCount.replace(/\D/g, '') : ''}
+                  onChange={(e) => {
+                    const val = e.target.value.replace(/\D/g, '');
+                    setFormData({
+                      ...formData,
+                      guestCount: val ? `${val} guests` : '',
+                    });
+                  }}
+                  placeholder="Enter number of guests (e.g. 25, 50, 100, 250)"
+                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-black font-semibold text-sm"
+                />
+                <p className="text-[10px] text-stone-500 mt-1">
+                  Organisers calculate seating, catering buffet portions, and hall capacity based on this number.
+                </p>
               </div>
             </div>
 
