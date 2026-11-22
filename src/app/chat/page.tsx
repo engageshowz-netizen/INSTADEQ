@@ -16,15 +16,16 @@ import {
   Calendar,
   Users,
   CheckCircle2,
-  Share2,
   FileText,
   Zap,
-  Globe,
-  CornerDownLeft,
+  Mic,
+  MicOff,
+  PhoneCall,
 } from 'lucide-react';
 import { useLocation } from '@/lib/location/locationContext';
 import { useAuth } from '@/lib/auth/authContext';
 import BottomNav from '@/components/navigation/BottomNav';
+import LiveVoiceCallModal from '@/components/chat/LiveVoiceCallModal';
 
 interface Message {
   id: string;
@@ -36,7 +37,7 @@ interface Message {
   timestamp: string;
 }
 
-const QUICK_STARTERS_EN = [
+const QUICK_STARTERS = [
   {
     title: '🎂 Birthday Party',
     desc: '30 guests, Dharampeth, under ₹25k',
@@ -75,53 +76,54 @@ const QUICK_STARTERS_EN = [
   },
 ];
 
-const QUICK_PROMPTS_CHIPS_EN = [
-  'Add 2 bouncers & entry security',
-  '100% Pure Veg / Jain food',
+const QUICK_PROMPTS_CHIPS = [
+  'Add 2 Bouncers & Security',
+  '100% Pure Veg / Jain Food',
   'Add Live Chaat Counter',
+  'DJ & Party Lights Setup',
   'No Food (Decor & Sound Only)',
-  'Keep total budget under ₹30,000',
-  'Need AC banquet hall options in Sadar',
-  'Add 4K drone cinematography',
-];
-
-const QUICK_PROMPTS_CHIPS_HINGLISH = [
-  '2 Bouncers add karo',
-  '100% Pure Veg khana chahiye',
-  'Live Chaat counter add karo',
-  'Khana nahi chahiye (Sirf Decor & Sound)',
-  'Budget ₹25,000 ke andar rakho',
-  'Dharampeth mein hall option batao',
-  '4K Drone camera bhi add karo',
+  'Keep Budget Under ₹25,000',
+  'Need AC Banquet Hall in Nagpur',
+  'Photographer & 4K Drone',
 ];
 
 export default function ChatScreenPage() {
   const router = useRouter();
-  const { location, openSelector } = useLocation();
+  const { location } = useLocation();
   const { user } = useAuth();
 
-  const [language, setLanguage] = useState<'en' | 'hinglish'>('en');
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [currentOccasion, setCurrentOccasion] = useState('Event Planning');
-  const [currentGuests, setCurrentGuests] = useState('20 - 30 guests');
+  const [currentGuests, setCurrentGuests] = useState('25 guests');
+
+  // Voice state
+  const [isListening, setIsListening] = useState(false);
+  const [isVoiceCallOpen, setIsVoiceCallOpen] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const recognitionRef = useRef<any>(null);
 
   // Auto-scroll on new message
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  // Initial welcome message
+  // Clean recognition on unmount
   useEffect(() => {
-    const welcomeText =
-      language === 'hinglish'
-        ? `Namaste! Main aapka InstaDeq AI Event Planner hoon.\nNagpur mein kisi bhi event (Birthday, Wedding, House Party, Pooja, Corporate) ke liye decor, catering, DJ sound ya budget estimate chahiye to bataiye.`
-        : `Hello! I'm your InstaDeq AI Event Planner for Nagpur.\nTell me what event you're planning—birthdays, weddings, house parties, catering, sound, decor, or budget estimates!`;
+    return () => {
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch {}
+      }
+    };
+  }, []);
+
+  // Initial welcome message (Speaks naturally, automatically matches any language)
+  useEffect(() => {
+    const welcomeText = `Hello! I'm your InstaDeq AI Event Planner for Nagpur.\nTell me what event you're planning—birthdays, weddings, house parties, catering, sound, decor, or budgets. You can type or speak in any language (English, Hindi, Hinglish, Marathi)!`;
 
     setMessages([
       {
@@ -131,11 +133,68 @@ export default function ChatScreenPage() {
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       },
     ]);
-  }, [language]);
+  }, []);
+
+  // Handle Speech Recognition Mic Toggle
+  const toggleListening = () => {
+    if (typeof window === 'undefined') return;
+
+    const SpeechRecognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      alert('Speech-to-text dictation is supported in Google Chrome, Edge, and Safari.');
+      return;
+    }
+
+    if (isListening) {
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch {}
+      }
+      setIsListening(false);
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = 'en-IN';
+
+      recognition.onstart = () => {
+        setIsListening(true);
+      };
+
+      recognition.onresult = (event: any) => {
+        const transcript = Array.from(event.results)
+          .map((result: any) => result[0].transcript)
+          .join('');
+        setInputText(transcript);
+      };
+
+      recognition.onerror = () => {
+        setIsListening(false);
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      setIsListening(false);
+    }
+  };
 
   const handleSendMessage = async (textToSend?: string, occasionHint?: string) => {
     const content = (textToSend || inputText).trim();
     if (!content || isTyping) return;
+
+    if (isListening && recognitionRef.current) {
+      try { recognitionRef.current.stop(); } catch {}
+      setIsListening(false);
+    }
 
     const occasion = occasionHint || currentOccasion;
     const userMsgId = `usr_${Date.now()}`;
@@ -165,7 +224,6 @@ export default function ChatScreenPage() {
           locality: location?.locality || 'Nagpur',
           userPrompt: content,
           chatHistory: historyPayload,
-          language,
         }),
       });
 
@@ -179,7 +237,7 @@ export default function ChatScreenPage() {
           {
             id: `ai_${Date.now()}`,
             role: 'assistant',
-            text: data.botReply || (language === 'hinglish' ? 'Aapki checklist taiyar hai:' : 'Here is your plan:'),
+            text: data.botReply || 'Here is your tailored setup plan:',
             checklist: data.textPlan || undefined,
             occasion: data.occasion,
             guestCount: data.guestCount,
@@ -190,13 +248,8 @@ export default function ChatScreenPage() {
         throw new Error('Fallback needed');
       }
     } catch {
-      // Instant local fallback
-      const fallbackReply =
-        language === 'hinglish'
-          ? `Theek hai, aapke event ke mutabiq yeh setup checklist banayi hai:`
-          : `Got it! Here is the recommended setup checklist for your event:`;
-
       const fallbackChecklist = [
+        `• Members: ${currentGuests}`,
         `• 1x Main Setup & Thematic Decor for ${occasion}`,
         `• Professional Sound / JBL Speaker & Ambience Lights`,
         `• Catering / Refreshment arrangements for ${currentGuests}`,
@@ -209,7 +262,7 @@ export default function ChatScreenPage() {
         {
           id: `ai_${Date.now()}`,
           role: 'assistant',
-          text: fallbackReply,
+          text: `Got it! Here is the recommended setup checklist for your ${occasion}:`,
           checklist: fallbackChecklist,
           occasion,
           guestCount: currentGuests,
@@ -242,10 +295,7 @@ export default function ChatScreenPage() {
   };
 
   const handleReset = () => {
-    const welcomeText =
-      language === 'hinglish'
-        ? `Namaste! Nayi chat shuru hui hai. Nagpur mein kaun sa event plan karna hai?`
-        : `Hello! Fresh chat started. Tell me what event you are planning in Nagpur!`;
+    const welcomeText = `Hello! Fresh chat started. Tell me what event you are planning in Nagpur!`;
 
     setMessages([
       {
@@ -256,8 +306,6 @@ export default function ChatScreenPage() {
       },
     ]);
   };
-
-  const activeChips = language === 'hinglish' ? QUICK_PROMPTS_CHIPS_HINGLISH : QUICK_PROMPTS_CHIPS_EN;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] pb-16 sm:pb-0">
@@ -287,7 +335,7 @@ export default function ChatScreenPage() {
                   InstaDeq Event AI
                 </h1>
                 <span className="px-1.5 py-0.2 rounded-md bg-emerald-50 text-emerald-700 font-bold text-[9px] uppercase tracking-wider border border-emerald-200">
-                  Fast
+                  Multilingual
                 </span>
               </div>
               <p className="text-[11px] text-stone-500 truncate flex items-center gap-1">
@@ -298,15 +346,18 @@ export default function ChatScreenPage() {
             </div>
           </div>
 
-          {/* Right: Language Switcher + Clear Chat */}
+          {/* Right: Live AI Voice Call + Clear Chat (NO language dropdown) */}
           <div className="flex items-center gap-2 flex-shrink-0">
+            {/* Live AI Voice Call Button */}
             <button
-              onClick={() => setLanguage((prev) => (prev === 'en' ? 'hinglish' : 'en'))}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-stone-200 bg-stone-50 hover:bg-stone-100 text-[11px] font-semibold text-stone-700 transition-colors cursor-pointer"
-              title="Toggle English / Hinglish"
+              type="button"
+              onClick={() => setIsVoiceCallOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
+              title="Start hands-free voice call with AI"
             >
-              <Globe className="w-3 h-3 text-stone-500" />
-              <span>{language === 'en' ? 'English' : 'Hinglish'}</span>
+              <PhoneCall className="w-3.5 h-3.5 animate-pulse" />
+              <span className="hidden sm:inline">Live AI Call</span>
+              <span className="sm:hidden">Call</span>
             </button>
 
             <button
@@ -330,16 +381,16 @@ export default function ChatScreenPage() {
               <div className="p-4 rounded-2xl bg-white border border-stone-200/80 shadow-2xs">
                 <div className="flex items-center gap-2 text-xs font-bold text-stone-900 mb-1">
                   <Sparkles className="w-4 h-4 text-[#E23744]" />
-                  <span>Ask me anything about planning your event in Nagpur</span>
+                  <span>Ask or speak in any language about planning your event in Nagpur</span>
                 </div>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  I calculate realistic budgets, suggest decor packages, veg/non-veg catering menus, sound &amp; DJ setups, and venue options across Nagpur.
+                  Type or talk in English, Hindi, Hinglish, or Marathi. I calculate realistic budgets, suggest decor packages, veg/non-veg catering, sound &amp; DJ setups, and venues across Nagpur.
                 </p>
               </div>
 
               {/* 6 Quick Action Grid Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {QUICK_STARTERS_EN.map((starter) => (
+                {QUICK_STARTERS.map((starter) => (
                   <button
                     key={starter.title}
                     onClick={() => handleSendMessage(starter.prompt, starter.occasion)}
@@ -379,7 +430,6 @@ export default function ChatScreenPage() {
                     : 'bg-white border border-stone-200/90 text-stone-800 rounded-tl-none'
                 }`}
               >
-                {/* Text Content */}
                 <p className="whitespace-pre-line">{msg.text}</p>
 
                 {/* Formatted Checklist Box (If generated) */}
@@ -466,7 +516,7 @@ export default function ChatScreenPage() {
         <div className="sticky bottom-0 bg-[#F8F9FA]/90 backdrop-blur-md pt-3 pb-2 space-y-2.5 mt-4">
           {/* Quick Prompt Chips */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 text-xs">
-            {activeChips.map((chip) => (
+            {QUICK_PROMPTS_CHIPS.map((chip) => (
               <button
                 key={chip}
                 disabled={isTyping}
@@ -478,8 +528,22 @@ export default function ChatScreenPage() {
             ))}
           </div>
 
-          {/* Input Box */}
+          {/* Input Box with Mic Button */}
           <div className="relative bg-white rounded-2xl border border-stone-300 shadow-sm focus-within:border-stone-900 focus-within:ring-1 focus-within:ring-stone-900 transition-all p-2 flex items-center gap-2">
+            {/* Mic Speech-to-Text Button */}
+            <button
+              type="button"
+              onClick={toggleListening}
+              className={`p-2 rounded-xl border transition-all cursor-pointer flex items-center justify-center flex-shrink-0 ${
+                isListening
+                  ? 'bg-rose-500 text-white border-rose-600 animate-pulse ring-2 ring-rose-300 shadow-sm'
+                  : 'bg-stone-100 hover:bg-stone-200 text-stone-700 border-stone-200'
+              }`}
+              title={isListening ? 'Listening... click to stop' : 'Click to speak via Mic'}
+            >
+              {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            </button>
+
             <textarea
               ref={textareaRef}
               rows={1}
@@ -493,9 +557,9 @@ export default function ChatScreenPage() {
                 }
               }}
               placeholder={
-                language === 'hinglish'
-                  ? 'Aapka kya requirement hai? (e.g. 50 logon ka dinner Sadar mein...)'
-                  : 'Type your event requirements (e.g. 50 guests dinner in Sadar...)'
+                isListening
+                  ? 'Listening... Speak in any language now'
+                  : 'Type or speak in any language (e.g. 50 guests dinner in Sadar)...'
               }
               className="flex-1 text-xs sm:text-sm px-2 py-1.5 bg-transparent resize-none focus:outline-none text-stone-900 placeholder-stone-400 max-h-24 font-normal"
             />
@@ -516,10 +580,29 @@ export default function ChatScreenPage() {
 
           <div className="flex items-center justify-between text-[10px] text-stone-400 px-1">
             <span>Press <kbd className="px-1 py-0.5 rounded bg-stone-200 text-stone-600 font-mono">Enter</kbd> to send</span>
-            <span>Google Gemini AI • Nagpur Event Intelligence</span>
+            <span>Multilingual AI • English, Hindi, Hinglish, Marathi</span>
           </div>
         </div>
       </main>
+
+      {/* Live AI Voice Call Modal */}
+      <LiveVoiceCallModal
+        isOpen={isVoiceCallOpen}
+        onClose={() => setIsVoiceCallOpen(false)}
+        occasion={currentOccasion}
+        guestCount={currentGuests}
+        onNewMessage={(role, text) => {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `voice_${Date.now()}_${role}`,
+              role: role === 'user' ? 'user' : 'assistant',
+              text,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            },
+          ]);
+        }}
+      />
 
       {/* Mobile Bottom Navigation */}
       <BottomNav />
