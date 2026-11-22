@@ -52,7 +52,15 @@ export default function PackagesPage() {
     customNotes: '',
   });
 
-  const occasions = ['all', 'Wedding', 'Haldi', 'Birthday'];
+  const occasions = [
+    'all',
+    'Wedding',
+    'Haldi',
+    'Birthday',
+    'Pooja',
+    'Baby Shower',
+    'Corporate',
+  ];
 
   const filteredPackages = INITIAL_PACKAGES.filter((pkg) => {
     const matchOccasion =

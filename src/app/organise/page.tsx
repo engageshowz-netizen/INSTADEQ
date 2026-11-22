@@ -20,15 +20,8 @@ import {
   Clock
 } from 'lucide-react';
 import Link from 'next/link';
-
-const EVENT_TYPES = [
-  'Royal Wedding & Reception',
-  'Haldi & Sangeet Night',
-  'Milestone Birthday & Party',
-  'Traditional Pooja / Housewarming',
-  'Corporate Gala & Conference',
-  'Engagement Ceremony'
-];
+import OccasionSelector from '@/components/organise/OccasionSelector';
+import { ALL_EVENT_OCCASIONS } from '@/lib/data/occasionsData';
 
 const BUDGET_RANGES = [
   'Under ₹50,000',
@@ -71,7 +64,8 @@ export default function OrganisePage() {
     customerName: user?.fullName || '',
     customerPhone: '',
     customerEmail: user?.email || '',
-    eventType: EVENT_TYPES[0],
+    eventType: ALL_EVENT_OCCASIONS[0].name,
+    customOccasion: '',
     eventDate: '',
     eventTime: 'Evening (6 PM - 11 PM)',
     guestCount: GUEST_RANGES[2],
@@ -126,6 +120,11 @@ export default function OrganisePage() {
 - Additional Notes: ${formData.eventDetails || 'None'}
 `.trim();
 
+    const finalEventType =
+      formData.eventType === 'Custom / Other Celebration' && formData.customOccasion?.trim()
+        ? `${formData.customOccasion.trim()} (Custom Celebration)`
+        : formData.eventType;
+
     try {
       const res = await fetch('/api/organise', {
         method: 'POST',
@@ -135,7 +134,7 @@ export default function OrganisePage() {
           customerName: formData.customerName,
           customerPhone: formData.customerPhone,
           customerEmail: formData.customerEmail,
-          eventType: formData.eventType,
+          eventType: finalEventType,
           eventDate: formData.eventDate,
           eventTime: formData.eventTime,
           guestCount: formData.guestCount,
@@ -296,28 +295,26 @@ export default function OrganisePage() {
               </div>
             )}
 
-            {/* Section 1: Event Occasion */}
-            <div className="p-5 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#E23744]" />
-                1. Select Event Occasion
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {EVENT_TYPES.map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => setFormData({ ...formData, eventType: type })}
-                    className={`p-3 rounded-2xl text-xs font-medium text-left transition-all cursor-pointer ${
-                      formData.eventType === type
-                        ? 'bg-stone-900 text-white shadow-xs'
-                        : 'bg-white text-stone-700 border border-stone-200 hover:border-stone-400'
-                    }`}
-                  >
-                    {type}
-                  </button>
-                ))}
+            {/* Section 1: Event Occasion (40+ Occasions across Weddings, Birthdays, Religious, Corporate, Social) */}
+            <div className="p-5 sm:p-6 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-3.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#E23744]" />
+                  1. Select Event Occasion
+                </h3>
+                <span className="text-[10px] sm:text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/90 px-2.5 py-0.5 rounded-full">
+                  40+ Celebrations Supported
+                </span>
               </div>
+              <p className="text-xs text-stone-500 leading-relaxed">
+                Filter by category or search any event type (Weddings, Pre-wedding, Birthdays, Vastu Shanti, Baby Showers, Corporate or Custom):
+              </p>
+              <OccasionSelector
+                selectedOccasion={formData.eventType}
+                customOccasionDetails={formData.customOccasion}
+                onSelectOccasion={(occ) => setFormData({ ...formData, eventType: occ })}
+                onCustomDetailsChange={(details) => setFormData({ ...formData, customOccasion: details })}
+              />
             </div>
 
             {/* Section 2: Date, Time & Locality */}

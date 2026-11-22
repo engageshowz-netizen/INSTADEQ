@@ -691,5 +691,119 @@ export const INITIAL_PACKAGES: EventPackage[] = [
     locationsAvailable: ['All Nagpur Localities', 'Dharampeth', 'Sadar', 'Civil Lines', 'Ramdaspeth', 'Manish Nagar', 'Wardhman Nagar'],
     rating: 4.8,
     reviewCount: 31
+  },
+  {
+    id: 'pkg_griha_pravesh',
+    title: 'Vedic Griha Pravesh & Vastu Shanti Bundle',
+    occasion: 'Pooja, Religious & Traditional',
+    tagline: 'Brass hawan mandap, fresh marigold torans, satyanarayan setup, and sacred chanting audio.',
+    description: 'Complete sacred setup for new homes across Nagpur. Includes door torans, authentic mango-wood hawan kund, pure brass samai lamps, carpeted seating for 60 guests, and devotional audio.',
+    basePrice: 28500,
+    guestCapacity: '30 to 100 guests',
+    includedServices: [
+      {
+        category: 'Religious Decor',
+        title: 'Fresh Marigold & Brass Hawan Kund Mandap',
+        description: 'Vedic pooja altar with real marigold strings, brass lamps, rangoli, and auspicious doorway torans.'
+      },
+      {
+        category: 'Audio',
+        title: 'Subtle Devotional Wireless Audio Setup',
+        description: 'Evenly distributed soft background speakers with wireless collar mic for the panditji.'
+      },
+      {
+        category: 'Photography',
+        title: '3-Hour Hawan & Housewarming Photo Shoot',
+        description: 'Capturing sacred rituals, kalash entry, and family portraits in the new house.'
+      }
+    ],
+    excludedServices: ['Panditji samagri kit (available as add-on)', 'Food catering'],
+    availableAddOns: [
+      { id: 'addon_prasad', name: 'Traditional Maharashtrian Sheera & Puran Poli Bar', price: 8500, description: 'Fresh hot prasad cooked live in pure ghee for 50 guests' },
+      { id: 'addon_shehnai_mini', name: 'Live Shehnai & Dholak Welcome Troupe', price: 9500, description: 'Live classical mangal vadya for the auspicious morning entry' }
+    ],
+    images: [
+      'https://images.unsplash.com/photo-1587271636175-90d58cdad458?auto=format&fit=crop&w=1200&q=85',
+      '/images/decor-mandap-4k.jpg'
+    ],
+    locationsAvailable: ['All Nagpur Localities', 'Sadar', 'Dharampeth', 'Trimurti Nagar', 'Khamla', 'Manish Nagar'],
+    rating: 4.9,
+    reviewCount: 19
+  },
+  {
+    id: 'pkg_baby_shower',
+    title: 'Grand Baby Shower & Dohale Jevan Pod',
+    occasion: 'Baby & Family Milestones',
+    tagline: 'Floral swings, cradle styling, pastel props, and family memory wall.',
+    description: 'A celebration crafted for the mother-to-be. Features an ornate floral swing, traditional dohla javan brass setup, welcome arch, and specialized portrait photography.',
+    basePrice: 32000,
+    guestCapacity: '40 to 120 guests',
+    includedServices: [
+      {
+        category: 'Decor',
+        title: 'Ornate Floral Swing & Organic Balloon Cloud',
+        description: 'Double floral swing embellished with orchids and roses, surrounded by soft pastel balloon clouds.'
+      },
+      {
+        category: 'Audio',
+        title: 'Celebratory Soft Party Sound & Mic',
+        description: 'Acoustic background tracks and wireless mics for family blessing games.'
+      },
+      {
+        category: 'Photography',
+        title: 'Candid Maternity & Family Rituals Coverage',
+        description: 'Capturing the ooti bharane rituals, emotional family blessings, and 60 color-corrected portraits.'
+      }
+    ],
+    excludedServices: ['Custom floral jewelry (available as add-on)', 'Catering feast'],
+    availableAddOns: [
+      { id: 'addon_jewel', name: 'Handcrafted Real Flower Jewelry Set', price: 4500, description: 'Earrings, necklace, maang tikka, and floral bajuband for the mother-to-be' },
+      { id: 'addon_chaat_pod', name: 'Live Nagpur Chaat & Mocktail Station', price: 12000, description: 'Live golgappa, dahi bhalla, and tropical fruit punch for 60 guests' }
+    ],
+    images: [
+      'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85',
+      '/images/photo-candid-4k.jpg'
+    ],
+    locationsAvailable: ['All Nagpur Localities', 'Dharampeth', 'Ramdaspeth', 'Civil Lines', 'Sadar'],
+    rating: 4.9,
+    reviewCount: 22
+  },
+  {
+    id: 'pkg_corporate_gala',
+    title: 'Executive Corporate Gala & Awards Stage',
+    occasion: 'Corporate & Business',
+    tagline: 'Truss staging, P3 LED backdrop wall, dual podium mics, and multi-cam broadcast.',
+    description: 'Designed for company annual galas, reward ceremonies, and conferences in Nagpur hotel ballrooms or convention centers. High-impact AV engineering and flawless lighting.',
+    basePrice: 85000,
+    guestCapacity: '100 to 500 guests',
+    includedServices: [
+      {
+        category: 'Stage & AV',
+        title: '16ft x 9ft P3 HD LED Video Wall & Stage Truss',
+        description: 'Full HD LED backdrop with live PPT/video switcher and front spot stage illumination.'
+      },
+      {
+        category: 'Sound',
+        title: 'Digital Yamaha Sound Console & 4 UHF Lapel/Podium Mics',
+        description: 'Acoustically tuned line arrays with zero feedback and multi-channel mic management.'
+      },
+      {
+        category: 'Photography',
+        title: 'Conference Multi-Angle Photo & Video Coverage',
+        description: 'Full ceremony documentation, executive awards portraits, and highlight video recap.'
+      }
+    ],
+    excludedServices: ['Banquet venue booking', 'Corporate dinner catering (add-on available)'],
+    availableAddOns: [
+      { id: 'addon_pyro_stage', name: 'Stage Cold Pyro & Laser Sparklers for Awards', price: 10000, description: 'Non-hazardous stage sparklers synchronized to award walk-ups' },
+      { id: 'addon_emcee_pro', name: 'Bilingual Corporate Anchor / Emcee', price: 15000, description: 'Experienced bilingual host managing corporate flow, introductions, and awards' }
+    ],
+    images: [
+      '/images/tents-hangar-4k.jpg',
+      '/images/dj-sangeet-4k.jpg'
+    ],
+    locationsAvailable: ['All Nagpur Localities', 'Civil Lines', 'Wardha Road', 'MIHAN', 'Sadar'],
+    rating: 5.0,
+    reviewCount: 17
   }
 ];
