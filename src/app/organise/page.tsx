@@ -30,11 +30,14 @@ import { getEventArchetype, EventArchetype } from '@/lib/data/occasionsData';
 import { generateAITextPlan } from '@/lib/data/aiTextCurator';
 
 const GUEST_RANGES = [
-  'Under 50 guests',
-  '50 - 150 guests',
-  '150 - 300 guests',
-  '300 - 600 guests',
-  '600 - 1,200+ guests'
+  '10 - 20 guests',
+  '20 - 30 guests',
+  '30 - 40 guests',
+  '40 - 50 guests',
+  '50 - 100 guests',
+  '100 - 250 guests',
+  '250 - 500 guests',
+  '500 - 1,000+ guests'
 ];
 
 export default function OrganisePage() {
@@ -455,26 +458,58 @@ export default function OrganisePage() {
               </div>
 
               {/* Guest Count */}
-              <div className="pt-1">
-                <label className="block text-[11px] font-semibold text-stone-600 mb-2 flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5 text-stone-400" />
-                  <span>Estimated Number of Guests</span>
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div className="pt-1 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block text-[11px] font-semibold text-stone-600 flex items-center gap-1">
+                    <Users className="w-3.5 h-3.5 text-stone-400" />
+                    <span>Estimated Number of Guests *</span>
+                  </label>
+                  <span className="text-[10px] text-stone-400">
+                    Selected: <strong className="text-stone-800">{formData.guestCount}</strong>
+                  </span>
+                </div>
+
+                {/* 10-20, 20-30, 30-40, 40-50, 50-100, 100-250, 250-500, 500+ */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {GUEST_RANGES.map((range) => (
                     <button
                       key={range}
                       type="button"
                       onClick={() => handleGuestCountChange(range)}
-                      className={`p-2 rounded-xl text-xs font-medium text-center transition-all cursor-pointer ${
+                      className={`py-2.5 px-2 rounded-xl text-xs font-medium text-center transition-all cursor-pointer ${
                         formData.guestCount === range
-                          ? 'bg-stone-900 text-white shadow-xs font-bold'
-                          : 'bg-white text-stone-700 border border-stone-200 hover:border-stone-400'
+                          ? 'bg-stone-900 text-white shadow-xs font-bold ring-1 ring-stone-900'
+                          : 'bg-white text-stone-700 border border-stone-200 hover:border-stone-400 hover:bg-stone-50'
                       }`}
                     >
                       {range}
                     </button>
                   ))}
+                </div>
+
+                {/* Direct exact number input option */}
+                <div className="flex items-center gap-2 pt-0.5">
+                  <span className="text-[11px] text-stone-500 whitespace-nowrap">
+                    Or exact count:
+                  </span>
+                  <input
+                    type="text"
+                    value={
+                      GUEST_RANGES.includes(formData.guestCount)
+                        ? ''
+                        : formData.guestCount
+                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (!val) {
+                        handleGuestCountChange(GUEST_RANGES[0]);
+                      } else {
+                        handleGuestCountChange(val.toLowerCase().includes('guest') ? val : `${val} guests`);
+                      }
+                    }}
+                    placeholder="e.g. 15 guests, 25 guests, 35 guests"
+                    className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-black font-medium"
+                  />
                 </div>
               </div>
             </div>
