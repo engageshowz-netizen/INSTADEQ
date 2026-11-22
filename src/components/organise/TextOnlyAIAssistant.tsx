@@ -9,7 +9,8 @@ import {
   Send,
   Sliders,
   RotateCcw,
-  Edit3
+  Edit3,
+  Bot
 } from 'lucide-react';
 import { generateAITextPlan } from '@/lib/data/aiTextCurator';
 
@@ -20,6 +21,7 @@ interface TextOnlyAIAssistantProps {
   venueStatus?: 'have_venue' | 'need_venue';
   requirementsText: string;
   onChangeText: (newText: string) => void;
+  autoGenerateOnSpecChange?: boolean;
 }
 
 const QUICK_PROMPTS = [
@@ -42,27 +44,52 @@ export default function TextOnlyAIAssistant({
 }: TextOnlyAIAssistantProps) {
   const [userPrompt, setUserPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(false);
   const [hasCopied, setHasCopied] = useState(false);
-  const [lastPromptApplied, setLastPromptApplied] = useState('');
+  const [lastGeneratedSpec, setLastGeneratedSpec] = useState('');
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const streamTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Initialize or re-generate when occasion changes and text is empty
+  // Clear streaming timer on unmount
   useEffect(() => {
-    if (!requirementsText || requirementsText.trim() === '') {
-      handleGenerate(occasion, guestCount, '');
-    }
-  }, [occasion, guestCount, venueStatus]);
+    return () => {
+      if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+    };
+  }, []);
+
+  const streamTextIntoEditor = (fullText: string) => {
+    if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+    setIsStreaming(true);
+    onChangeText('');
+    let index = 0;
+    const len = fullText.length;
+    // Dynamic typing speed: completes in ~1.1 to 1.5 seconds regardless of length
+    const step = Math.max(3, Math.floor(len / 40));
+    const interval = 22;
+
+    streamTimerRef.current = setInterval(() => {
+      index += step;
+      if (index >= len) {
+        if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+        onChangeText(fullText);
+        setIsStreaming(false);
+        setIsGenerating(false);
+      } else {
+        onChangeText(fullText.slice(0, index));
+      }
+    }, interval);
+  };
 
   const handleGenerate = async (
     targetOccasion: string,
     targetGuests: string,
+    targetVenueStatus: 'have_venue' | 'need_venue',
     prompt: string
   ) => {
     setIsGenerating(true);
-    setLastPromptApplied(prompt);
+    setLastGeneratedSpec(`${targetOccasion} • ${targetGuests}`);
 
-    // Call API or local fallback for fast response
     try {
       const res = await fetch('/api/ai-curate', {
         method: 'POST',
@@ -71,48 +98,56 @@ export default function TextOnlyAIAssistant({
           occasion: targetOccasion,
           guestCount: targetGuests,
           locality,
-          venueStatus,
+          venueStatus: targetVenueStatus,
           userPrompt: prompt,
         }),
       });
 
       const data = await res.json();
       if (data.success && data.textPlan) {
-        onChangeText(data.textPlan);
+        streamTextIntoEditor(data.textPlan);
       } else {
-        // Local generator fallback
         const fallback = generateAITextPlan({
           occasion: targetOccasion,
           guestCount: targetGuests,
           locality,
-          venueStatus,
+          venueStatus: targetVenueStatus,
           userPrompt: prompt,
         });
-        onChangeText(fallback);
+        streamTextIntoEditor(fallback);
       }
     } catch {
       const fallback = generateAITextPlan({
         occasion: targetOccasion,
         guestCount: targetGuests,
         locality,
-        venueStatus,
+        venueStatus: targetVenueStatus,
         userPrompt: prompt,
       });
-      onChangeText(fallback);
+      streamTextIntoEditor(fallback);
     } finally {
-      setIsGenerating(false);
       setUserPrompt('');
     }
   };
 
+  // When specifications change and text hasn't been generated yet, or when user switches occasion
+  useEffect(() => {
+    const currentSpec = `${occasion} • ${guestCount}`;
+    if (!requirementsText || requirementsText.trim() === '') {
+      handleGenerate(occasion, guestCount, venueStatus, '');
+    } else if (lastGeneratedSpec && lastGeneratedSpec !== currentSpec && !isGenerating) {
+      handleGenerate(occasion, guestCount, venueStatus, '');
+    }
+  }, [occasion, guestCount, venueStatus]);
+
   const handleApplyQuickPrompt = (quickText: string) => {
-    handleGenerate(occasion, guestCount, quickText);
+    handleGenerate(occasion, guestCount, venueStatus, quickText);
   };
 
   const handleManualSubmitPrompt = (e: React.FormEvent) => {
     e.preventDefault();
     if (!userPrompt.trim()) return;
-    handleGenerate(occasion, guestCount, userPrompt.trim());
+    handleGenerate(occasion, guestCount, venueStatus, userPrompt.trim());
   };
 
   const handleCopyText = async () => {
@@ -126,26 +161,26 @@ export default function TextOnlyAIAssistant({
   };
 
   const handleResetToDefault = () => {
-    handleGenerate(occasion, guestCount, '');
+    handleGenerate(occasion, guestCount, venueStatus, '');
   };
 
-  const lineCount = requirementsText ? requirementsText.split('\n').length : 0;
+  const lineCount = requirementsText ? requirementsText.split('\n').filter(Boolean).length : 0;
   const wordCount = requirementsText ? requirementsText.trim().split(/\s+/).filter(Boolean).length : 0;
 
   return (
     <div className="p-5 sm:p-6 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-4">
-      {/* 1. Header with Clean Trained Agent Badge */}
+      {/* 1. Header with Active AI Agent Status */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200 pb-3">
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-stone-900 text-white text-[10px] font-bold uppercase tracking-wider mb-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>InstaDeq Trained Event Agent</span>
+            <span>AI Event Curator (Live)</span>
           </div>
           <h3 className="text-sm sm:text-base font-bold text-stone-900 tracking-tight">
-            Shortlist &amp; Setup Requirements (Trained for Nagpur Events)
+            Shortlisted Setup Requirements
           </h3>
           <p className="text-xs text-stone-500 mt-0.5 leading-relaxed">
-            Our trained agent formulated this concise checklist for your &ldquo;{occasion}&rdquo;. Click anywhere inside the box to edit lines, delete items, or type your own requirements.
+            AI generated this concise checklist based on your selected specifications: <strong className="text-stone-800">{occasion}</strong> ({guestCount}, {venueStatus === 'need_venue' ? 'Need Venue' : 'Have Venue'}). Click anywhere inside to edit.
           </p>
         </div>
 
@@ -153,11 +188,11 @@ export default function TextOnlyAIAssistant({
           type="button"
           onClick={handleResetToDefault}
           disabled={isGenerating}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-stone-900 bg-white hover:bg-stone-100 border border-stone-300 px-3 py-1.5 rounded-xl transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
-          title="Regenerate default plan"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 hover:text-stone-900 bg-white hover:bg-stone-100 border border-stone-300 px-3 py-1.5 rounded-xl transition-all cursor-pointer shadow-2xs self-start sm:self-auto disabled:opacity-50"
+          title="Regenerate plan with AI"
         >
           <RotateCcw className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
-          <span>Regenerate Plan</span>
+          <span>Regenerate with AI</span>
         </button>
       </div>
 
@@ -171,7 +206,7 @@ export default function TextOnlyAIAssistant({
             type="text"
             value={userPrompt}
             onChange={(e) => setUserPrompt(e.target.value)}
-            placeholder="e.g. 'Make it pure veg, 2 bouncers, rooftop party under 40k budget'..."
+            placeholder="e.g. 'Make it pure veg, 2 bouncers, live chaat' or 'no food, decor only'..."
             disabled={isGenerating}
             className="flex-1 text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-black font-medium disabled:opacity-60"
           />
@@ -183,7 +218,7 @@ export default function TextOnlyAIAssistant({
             {isGenerating ? (
               <>
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                <span>Updating...</span>
+                <span>Generating...</span>
               </>
             ) : (
               <>
@@ -210,16 +245,24 @@ export default function TextOnlyAIAssistant({
         </div>
       </div>
 
-      {/* 3. The Text Editor (100% Editable Text Area) */}
+      {/* 3. The Text Editor (Short, Punchy & 100% Editable) */}
       <div className="space-y-1.5 pt-1">
         <div className="flex items-center justify-between">
-          <label className="block text-xs font-bold text-stone-800 flex items-center gap-1.5">
-            <Edit3 className="w-3.5 h-3.5 text-[#E23744]" />
-            <span>Event Requirements (AI Generated — Click to Edit)</span>
-          </label>
+          <div className="flex items-center gap-2">
+            <label className="text-xs font-bold text-stone-800 flex items-center gap-1.5">
+              <Edit3 className="w-3.5 h-3.5 text-[#E23744]" />
+              <span>Event Requirements (AI Generated — Click to Edit)</span>
+            </label>
+            {isStreaming && (
+              <span className="text-[10px] text-[#E23744] font-bold animate-pulse">
+                • Streaming from AI...
+              </span>
+            )}
+          </div>
+
           <div className="flex items-center gap-2">
             <span className="text-[10px] text-stone-400 font-medium hidden sm:inline">
-              {lineCount} lines • {wordCount} words
+              {lineCount} items • {wordCount} words
             </span>
             <button
               type="button"
@@ -241,30 +284,30 @@ export default function TextOnlyAIAssistant({
           </div>
         </div>
 
-        {/* Compact Editable Text Area (Short & Punchy) */}
+        {/* Compact Editable Text Area */}
         <div className="relative">
           <textarea
             ref={textareaRef}
-            rows={7}
+            rows={6}
             value={requirementsText}
             onChange={(e) => onChangeText(e.target.value)}
-            disabled={isGenerating}
-            placeholder="Agent is formulating your setup checklist..."
+            disabled={isGenerating && !isStreaming}
+            placeholder="Select your specifications above to generate your setup plan with AI..."
             className="w-full text-xs font-mono leading-relaxed p-3.5 rounded-2xl border-2 border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900 shadow-inner resize-y transition-all"
           />
 
-          {isGenerating && (
-            <div className="absolute inset-0 bg-white/70 backdrop-blur-2xs rounded-2xl flex flex-col items-center justify-center gap-2">
+          {isGenerating && !isStreaming && (
+            <div className="absolute inset-0 bg-white/80 backdrop-blur-2xs rounded-2xl flex flex-col items-center justify-center gap-2">
               <RefreshCw className="w-6 h-6 text-stone-900 animate-spin" />
               <span className="text-xs font-bold text-stone-900">
-                Agent is generating concise event requirements...
+                AI is generating customized requirements for {occasion}...
               </span>
             </div>
           )}
         </div>
 
         <p className="text-[10px] text-stone-500 leading-normal">
-          This text will be sent directly to certified event organisers in Nagpur. They will prepare their exact item quotations within your budget based on what you have written above.
+          This checklist is sent directly to certified event organisers in Nagpur. You can edit any sentence or add custom notes before posting.
         </p>
       </div>
     </div>

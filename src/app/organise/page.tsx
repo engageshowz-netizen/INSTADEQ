@@ -50,15 +50,8 @@ export default function OrganisePage() {
 
   const [selectedArchetype, setSelectedArchetype] = useState<EventArchetype>('house_party');
 
-  // Pre-fill initial dynamic requirements with recommended AI text blueprint
-  const [aiRequirementsText, setAiRequirementsText] = useState(() =>
-    generateAITextPlan({
-      occasion: 'House Party',
-      archetype: 'house_party',
-      guestCount: GUEST_RANGES[1],
-      locality: 'Nagpur',
-    })
-  );
+  // AI-generated requirements text (generated when specifications are selected)
+  const [aiRequirementsText, setAiRequirementsText] = useState('');
 
   const [formData, setFormData] = useState({
     customerName: user?.fullName || '',
@@ -74,42 +67,18 @@ export default function OrganisePage() {
     venueAddress: location?.formattedAddress || '',
   });
 
-  // When user picks a new occasion, automatically curate the AI text plan
+  // When user picks a new occasion, update specifications to trigger AI generation
   const handleSelectOccasion = (name: string, arch: EventArchetype) => {
     setFormData((prev) => ({ ...prev, eventType: name }));
     setSelectedArchetype(arch);
-    const newText = generateAITextPlan({
-      occasion: name,
-      archetype: arch,
-      guestCount: formData.guestCount,
-      locality: location?.locality || 'Nagpur',
-      venueStatus: formData.venueStatus,
-    });
-    setAiRequirementsText(newText);
   };
 
   const handleGuestCountChange = (count: string) => {
     setFormData((prev) => ({ ...prev, guestCount: count }));
-    const newText = generateAITextPlan({
-      occasion: formData.eventType,
-      archetype: selectedArchetype,
-      guestCount: count,
-      locality: location?.locality || 'Nagpur',
-      venueStatus: formData.venueStatus,
-    });
-    setAiRequirementsText(newText);
   };
 
   const handleVenueStatusChange = (status: 'have_venue' | 'need_venue') => {
     setFormData((prev) => ({ ...prev, venueStatus: status }));
-    const newText = generateAITextPlan({
-      occasion: formData.eventType,
-      archetype: selectedArchetype,
-      guestCount: formData.guestCount,
-      locality: location?.locality || 'Nagpur',
-      venueStatus: status,
-    });
-    setAiRequirementsText(newText);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
