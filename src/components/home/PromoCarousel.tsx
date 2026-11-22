@@ -307,10 +307,10 @@ export default function PromoCarousel({ onSelectCategory }: PromoCarouselProps) 
               onClick={() => setCurrentIndex(idx)}
               className={`transition-all duration-300 rounded-full cursor-pointer ${
                 isCurrent
-                  ? 'w-6 h-2 bg-[#E23744]'
+                  ? 'w-5 h-1.5 bg-stone-900'
                   : distance <= 2
-                  ? 'w-2 h-2 bg-stone-400 hover:bg-stone-600'
-                  : 'w-1.5 h-1.5 bg-stone-300'
+                  ? 'w-1.5 h-1.5 bg-stone-400 hover:bg-stone-600'
+                  : 'w-1 h-1 bg-stone-300'
               }`}
               aria-label={`Go to slide ${idx + 1}`}
             />

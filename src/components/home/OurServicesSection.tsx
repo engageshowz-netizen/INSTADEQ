@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Sparkles, ArrowUpRight } from 'lucide-react';
 import { FIVE_CORE_SERVICES, CoreServiceOption } from '@/lib/data/servicesData';
 
 interface OurServicesSectionProps {
@@ -52,7 +53,7 @@ const SERVICE_GALLERY: Record<string, string[]> = {
   ],
 };
 
-// All images interleaved for the default "All" showcase (25+ images)
+// All images interleaved for the default "All" showcase (29 images)
 const ALL_SHOWCASE_IMAGES: { url: string; serviceId: string }[] = [];
 const keys = ['decoration', 'tents', 'catering', 'dj', 'photography'];
 const maxLen = Math.max(...keys.map((k) => SERVICE_GALLERY[k].length));
@@ -68,13 +69,21 @@ for (let i = 0; i < maxLen; i++) {
   }
 }
 
+const FILTER_TABS = [
+  { id: null, label: 'All Setups (29)' },
+  { id: 'decoration', label: 'Mandap & Decor' },
+  { id: 'tents', label: 'German Hangars' },
+  { id: 'catering', label: 'Catering & Feasts' },
+  { id: 'dj', label: 'DJ & Sangeet' },
+  { id: 'photography', label: 'Photography' },
+];
+
 export default function OurServicesSection({
   selectedCategoryId,
   onSelectCategory,
   onSelectFilter,
 }: OurServicesSectionProps) {
-  // If a category is selected, show that category's gallery. Otherwise show all 25+ images!
-  const imagesToShow: { url: string; serviceId: string }[] = selectedCategoryId
+  const imagesToShow = selectedCategoryId
     ? (SERVICE_GALLERY[selectedCategoryId] || []).map((url) => ({
         url,
         serviceId: selectedCategoryId,
@@ -89,12 +98,35 @@ export default function OurServicesSection({
   };
 
   return (
-    <section id="our-services-section" className="w-full mt-10 sm:mt-12 scroll-mt-24">
+    <section id="our-services-section" className="w-full mt-12 sm:mt-16 scroll-mt-24">
       {/* Centered Heading: "OUR SERVICES" */}
-      <div className="text-center mb-5 sm:mb-6">
-        <h2 className="text-2xl sm:text-3xl font-black text-[#1C1C1C] tracking-tight uppercase">
+      <div className="text-center mb-6 sm:mb-7">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight uppercase">
           OUR SERVICES
         </h2>
+        <p className="text-xs sm:text-sm text-stone-500 font-normal mt-1">
+          Explore genuine 4K setups created by Nagpur&apos;s finest professionals
+        </p>
+      </div>
+
+      {/* Filter Tabs */}
+      <div className="flex items-center justify-start sm:justify-center gap-1.5 mb-6 overflow-x-auto no-scrollbar py-1 px-1">
+        {FILTER_TABS.map((tab) => {
+          const isActive = selectedCategoryId === tab.id;
+          return (
+            <button
+              key={tab.id ?? 'all'}
+              onClick={() => onSelectFilter(tab.id)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 cursor-pointer flex-shrink-0 ${
+                isActive
+                  ? 'bg-stone-900 text-white shadow-2xs'
+                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200 hover:text-stone-900'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* ONLY IMAGES — NO OTHER DETAILS (Responsive 2-column image stream on tablet/desktop, 1-col on mobile) */}
@@ -103,12 +135,12 @@ export default function OurServicesSection({
           <div
             key={index}
             onClick={() => handleImageClick(item.serviceId)}
-            className="w-full h-60 sm:h-72 md:h-80 rounded-3xl overflow-hidden bg-slate-900 shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer group relative"
+            className="w-full h-64 sm:h-76 md:h-80 rounded-2xl overflow-hidden bg-stone-100 shadow-2xs hover:shadow-lg transition-all duration-300 cursor-pointer group relative border border-stone-200/50"
           >
             <img
               src={item.url}
               alt="Indian Event Setup"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
               loading="lazy"
             />
           </div>

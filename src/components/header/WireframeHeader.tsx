@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import {
   MapPin,
   ChevronDown,
@@ -34,31 +35,29 @@ export default function WireframeHeader() {
   const areaPincode = location?.pincode ? `• ${location.pincode}` : '';
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-[#E8E8E8] shadow-2xs">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
       <div className="max-w-2xl sm:max-w-4xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between">
         {/* Top-Left: Clean auto-detected locality display */}
         <div className="flex items-center gap-3">
           <button
             onClick={openSelector}
-            className="text-left group focus:outline-none cursor-pointer flex items-center gap-2"
+            className="text-left group focus:outline-none cursor-pointer flex items-center gap-2 p-1 rounded-xl hover:bg-stone-50 transition-colors"
             title="Change setup location (Click to switch or detect GPS)"
           >
-            <div className="text-[#1C1C1C] flex-shrink-0">
-              {isLocating ? (
-                <Navigation className="w-5 h-5 animate-spin text-[#E23744]" />
-              ) : (
-                <MapPin className="w-5 h-5 fill-current text-[#E23744]" />
-              )}
-            </div>
+            {isLocating ? (
+              <Navigation className="w-5 h-5 animate-spin text-[#E23744] flex-shrink-0" />
+            ) : (
+              <MapPin className="w-5 h-5 fill-[#E23744] text-[#E23744] flex-shrink-0" />
+            )}
             <div className="flex flex-col text-left min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base sm:text-lg font-black text-[#1C1C1C] tracking-tight leading-none group-hover:text-[#E23744] transition-colors truncate">
+              <div className="flex items-center gap-1">
+                <span className="text-base sm:text-lg font-black text-stone-900 tracking-tight leading-none group-hover:text-[#E23744] transition-colors truncate">
                   {areaName}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-[#828282] group-hover:text-[#E23744] transition-colors flex-shrink-0" />
+                <ChevronDown className="w-3.5 h-3.5 text-stone-400 group-hover:text-stone-700 transition-colors flex-shrink-0" />
               </div>
               {!isLocating && (
-                <span className="text-[10px] sm:text-[11px] font-semibold text-[#828282] leading-tight mt-0.5 truncate">
+                <span className="text-[10px] sm:text-[11px] font-medium text-stone-400 leading-tight mt-0.5 truncate">
                   {cityName} {areaPincode}
                 </span>
               )}
@@ -112,11 +111,42 @@ export default function WireframeHeader() {
                       <p className="text-xs text-[#828282] truncate">{user.email}</p>
                     </div>
 
-                    <div className="py-1">
-                      <div className="flex items-center gap-2 px-3 py-2 text-xs text-[#363636] bg-[#F8F8F8] rounded-xl my-1">
-                        <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                        <span className="font-medium">Verified Account</span>
-                      </div>
+                    <div className="py-1 space-y-0.5">
+                      <Link
+                        href="/account"
+                        onClick={() => setShowUserMenu(false)}
+                        className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100 rounded-xl transition-colors"
+                      >
+                        <span>My Account &amp; Bookings</span>
+                        <span className="text-[10px] bg-stone-100 px-2 py-0.5 rounded-full font-bold">Dashboard</span>
+                      </Link>
+
+                      <Link
+                        href="/organise"
+                        onClick={() => setShowUserMenu(false)}
+                        className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100 rounded-xl transition-colors"
+                      >
+                        <span>Organise an Event</span>
+                        <span className="text-[10px] text-stone-400">Custom</span>
+                      </Link>
+
+                      <Link
+                        href="/discover"
+                        onClick={() => setShowUserMenu(false)}
+                        className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100 rounded-xl transition-colors"
+                      >
+                        <span>Discover Marketplace</span>
+                        <span className="text-[10px] text-stone-400">9 Categories</span>
+                      </Link>
+
+                      <Link
+                        href="/packages"
+                        onClick={() => setShowUserMenu(false)}
+                        className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100 rounded-xl transition-colors"
+                      >
+                        <span>Event Packages</span>
+                        <span className="text-[10px] text-stone-400">Bundles</span>
+                      </Link>
                     </div>
 
                     <div className="pt-1 border-t border-[#E8E8E8]">

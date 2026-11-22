@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { Sparkles, MapPin, Shield } from 'lucide-react';
 import { useLocation } from '@/lib/location/locationContext';
 
@@ -37,49 +38,52 @@ export default function ZomatoFooter() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 py-8 border-b border-[#E8E8E8] text-xs">
           <div>
             <h4 className="font-bold uppercase tracking-wider text-[#1C1C1C] mb-3 text-[11px]">
-              ABOUT INSTADEQ
+              CUSTOMER APP
             </h4>
             <ul className="space-y-2 text-[#696969]">
-              <li><a href="#" className="hover:text-[#1C1C1C]">Who We Are</a></li>
-              <li><a href="#" className="hover:text-[#1C1C1C]">Quality Standards</a></li>
-              <li><a href="#" className="hover:text-[#1C1C1C]">Nagpur Network</a></li>
-              <li><a href="#" className="hover:text-[#1C1C1C]">Contact Us</a></li>
+              <li><Link href="/" className="hover:text-[#1C1C1C]">Home</Link></li>
+              <li><Link href="/discover" className="hover:text-[#1C1C1C]">Discover Marketplace</Link></li>
+              <li><Link href="/packages" className="hover:text-[#1C1C1C]">Curated Packages</Link></li>
+              <li><Link href="/organise" className="hover:text-[#1C1C1C]">Organise Event</Link></li>
+              <li><Link href="/account" className="hover:text-[#1C1C1C]">My Account &amp; Bookings</Link></li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-bold uppercase tracking-wider text-[#1C1C1C] mb-3 text-[11px]">
-              5 CORE SERVICES
+              POPULAR CATEGORIES
             </h4>
             <ul className="space-y-2 text-[#696969]">
-              <li><a href="#our-services-section" className="hover:text-[#1C1C1C]">Decoration (Balloons & Floral)</a></li>
-              <li><a href="#our-services-section" className="hover:text-[#1C1C1C]">Tents (German Hangars)</a></li>
-              <li><a href="#our-services-section" className="hover:text-[#1C1C1C]">Catering & Live Chaat</a></li>
-              <li><a href="#our-services-section" className="hover:text-[#1C1C1C]">DJ & JBL Line Arrays</a></li>
-              <li><a href="#our-services-section" className="hover:text-[#1C1C1C]">Photography & 4K Cinema</a></li>
+              <li><Link href="/discover" className="hover:text-[#1C1C1C]">Wedding Mandap Decor</Link></li>
+              <li><Link href="/discover" className="hover:text-[#1C1C1C]">German Hangar Tents</Link></li>
+              <li><Link href="/discover" className="hover:text-[#1C1C1C]">Royal Feast Catering</Link></li>
+              <li><Link href="/discover" className="hover:text-[#1C1C1C]">Concert Sangeet DJ</Link></li>
+              <li><Link href="/discover" className="hover:text-[#1C1C1C]">Candid 4K Photography</Link></li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-bold uppercase tracking-wider text-[#1C1C1C] mb-3 text-[11px]">
-              FOR VENDORS
+              NAGPUR COVERAGE
             </h4>
             <ul className="space-y-2 text-[#696969]">
-              <li><a href="#" className="hover:text-[#1C1C1C]">Partner With Us</a></li>
-              <li><a href="#" className="hover:text-[#1C1C1C]">Vendor Guidelines</a></li>
-              <li><a href="#" className="hover:text-[#1C1C1C]">Verification Desk</a></li>
+              <li><span className="text-stone-500">Sadar &amp; Civil Lines</span></li>
+              <li><span className="text-stone-500">Dharampeth &amp; Ramdaspeth</span></li>
+              <li><span className="text-stone-500">Wardha Road Corridor</span></li>
+              <li><span className="text-stone-500">Manish Nagar &amp; Besa</span></li>
+              <li><span className="text-stone-500">All 28+ Localities</span></li>
             </ul>
           </div>
 
           <div>
             <h4 className="font-bold uppercase tracking-wider text-[#1C1C1C] mb-3 text-[11px]">
-              LEARN MORE
+              SAFETY &amp; GUARANTEE
             </h4>
             <ul className="space-y-2 text-[#696969]">
-              <li><a href="#" className="hover:text-[#1C1C1C]">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-[#1C1C1C]">Security & Safety</a></li>
-              <li><a href="#" className="hover:text-[#1C1C1C]">Terms of Service</a></li>
-              <li><a href="#" className="hover:text-[#1C1C1C]">Cancellation Policy</a></li>
+              <li><span className="text-stone-500">100% Verified Partners</span></li>
+              <li><span className="text-stone-500">Transparent Pricing</span></li>
+              <li><span className="text-stone-500">Real Status Tracking</span></li>
+              <li><span className="text-stone-500">Secure Database Records</span></li>
             </ul>
           </div>
         </div>

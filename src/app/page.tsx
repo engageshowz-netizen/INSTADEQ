@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import WireframeHeader from '@/components/header/WireframeHeader';
 import PromoCarousel from '@/components/home/PromoCarousel';
 import PillSearchBar from '@/components/home/PillSearchBar';
-import FiveCoreTiles from '@/components/home/FiveCoreTiles';
+import ThreeActionCards from '@/components/home/ThreeActionCards';
 import OurServicesSection from '@/components/home/OurServicesSection';
 import NagpurNeighborhoods from '@/components/home/NagpurNeighborhoods';
 import TrustGuarantees from '@/components/home/TrustGuarantees';
@@ -14,6 +15,7 @@ import { CoreServiceOption, FIVE_CORE_SERVICES } from '@/lib/data/servicesData';
 import { useLocation } from '@/lib/location/locationContext';
 
 export default function HomePage() {
+  const router = useRouter();
   const { location } = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<CoreServiceOption | null>(null);
   const [selectedFilter, setSelectedFilter] = useState<string | null>(null);
@@ -26,20 +28,30 @@ export default function HomePage() {
     }
   };
 
-  const handleCategorySelectFromTile = (category: CoreServiceOption) => {
-    setSelectedCategory(category);
+  const handlePostRequirement = () => {
+    // Navigate to the Organise Event Request flow!
+    router.push('/organise');
+  };
+
+  const handleDiscoverServices = () => {
+    // Navigate to the Discover Marketplace view requested by user!
+    router.push('/discover');
+  };
+
+  const handleExplorePackages = () => {
+    // Navigate to the Curated Packages Marketplace!
+    router.push('/packages');
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      {/* 1. Header matching wireframe:
-          (Location may vary)
-          📍 SADAR
+      {/* 1. Header:
+          📍 <AREA NAME> (Auto-detected area, e.g. SADAR, DHARAMPETH)
           + Brand Logo & Google Sign In
       */}
       <WireframeHeader />
 
-      {/* Main Container: Mobile-first & elegant responsive canvas */}
+      {/* Main Container: Exact wireframe layout */}
       <main className="flex-1 max-w-md sm:max-w-xl md:max-w-3xl mx-auto w-full px-4 sm:px-6 py-4 sm:py-6">
         {/* 2. Promotion Images in Slides with Dots (••••••) */}
         <PromoCarousel
@@ -57,25 +69,15 @@ export default function HomePage() {
             handleScrollToServices();
           }}
           onSearchFilterChange={(query) => {
-            // Optional live query filter
+            // Live query filter
           }}
         />
 
-        {/* 4. Exactly 5 Core Buttons:
-            Row 1: [ DECOR ] [ TENTS ] [ CATER ]
-            Row 2: [ DJ & SOUND ] [ PHOTO & VIDEO ]
-        */}
-        <FiveCoreTiles
-          selectedCategoryId={selectedFilter}
-          onSelectCategory={handleCategorySelectFromTile}
-          onSelectFilter={(id) => {
-            setSelectedFilter(id);
-            if (id) {
-              const matched = FIVE_CORE_SERVICES.find((s) => s.id === id);
-              if (matched) setSelectedCategory(matched);
-            }
-          }}
-          onScrollToServices={handleScrollToServices}
+        {/* 4. Three Major Action Cards (Organise, Discover, Packages) matching exact wireframe */}
+        <ThreeActionCards
+          onPostRequirement={handlePostRequirement}
+          onDiscoverServices={handleDiscoverServices}
+          onExplorePackages={handleExplorePackages}
         />
 
         {/* 5. Centered Section: OUR SERVICES */}
@@ -87,14 +89,14 @@ export default function HomePage() {
           />
         </div>
 
-        {/* 6. Popular Localities in and around Nagpur (Zomato 3-column layout) */}
+        {/* 6. Popular Localities in and around Nagpur */}
         <NagpurNeighborhoods />
 
-        {/* 7. Trust & Guarantees (Clean white cards) */}
+        {/* 7. Trust & Guarantees */}
         <TrustGuarantees />
       </main>
 
-      {/* Category Detail Modal (Connected directly to Supabase inquiries backend) */}
+      {/* Category Detail & Requirement Modal */}
       <CategoryDetailModal
         category={selectedCategory}
         onClose={() => setSelectedCategory(null)}

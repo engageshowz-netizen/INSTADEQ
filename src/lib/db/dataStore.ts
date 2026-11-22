@@ -1,0 +1,485 @@
+import fs from 'fs';
+import path from 'path';
+import { createClient } from '@supabase/supabase-js';
+import {
+  MarketplaceCategory,
+  Vendor,
+  ServiceListing,
+  EventPackage,
+  INITIAL_VENDORS,
+  INITIAL_SERVICES,
+  INITIAL_PACKAGES,
+} from '@/lib/data/marketplaceData';
+
+export type {
+  MarketplaceCategory,
+  Vendor,
+  ServiceListing,
+  EventPackage,
+};
+
+export {
+  INITIAL_VENDORS,
+  INITIAL_SERVICES,
+  INITIAL_PACKAGES,
+};
+
+export interface OrganiseRequest {
+  id: string;
+  userId?: string;
+  trackingNumber: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  eventType: string;
+  eventDate: string;
+  eventTime?: string;
+  guestCount: number | string;
+  budget: string;
+  locality: string;
+  venueAddress?: string;
+  requiredServices: string[];
+  eventDetails?: string;
+  themePreference?: string;
+  status: 'pending' | 'quoted' | 'assigned' | 'completed' | 'cancelled';
+  quotes?: {
+    organiserName: string;
+    proposedBudget: string;
+    message: string;
+    quotedAt: string;
+  }[];
+  createdAt: string;
+}
+
+export interface CustomerBooking {
+  id: string;
+  userId?: string;
+  bookingNumber: string;
+  itemType: 'service' | 'package';
+  itemId: string;
+  itemTitle: string;
+  categoryTitle?: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  eventDate: string;
+  locality: string;
+  venueAddress: string;
+  estimatedPrice: number;
+  addOns?: { id: string; name: string; price: number }[];
+  notes?: string;
+  status: 'pending' | 'quoted' | 'confirmed' | 'completed' | 'cancelled';
+  createdAt: string;
+}
+
+export interface CustomerEnquiry {
+  id: string;
+  userId?: string;
+  itemType: 'service' | 'package' | 'general';
+  itemId?: string;
+  itemTitle: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  eventDate?: string;
+  locality: string;
+  notes: string;
+  status: 'pending' | 'responded' | 'closed';
+  responseMessage?: string;
+  createdAt: string;
+}
+
+export interface CustomerAddress {
+  id: string;
+  userId: string;
+  label: string;
+  recipientName: string;
+  phone: string;
+  locality: string;
+  city: string;
+  fullAddress: string;
+  landmark?: string;
+  pincode: string;
+  isDefault: boolean;
+}
+
+export interface SavedItem {
+  id: string;
+  userId: string;
+  itemType: 'service' | 'package';
+  itemId: string;
+  savedAt: string;
+}
+
+const DB_FILE_PATH = path.join(process.cwd(), 'data', 'db.json');
+
+interface LocalDatabase {
+  vendors: Vendor[];
+  services: ServiceListing[];
+  packages: EventPackage[];
+  organiseRequests: OrganiseRequest[];
+  bookings: CustomerBooking[];
+  enquiries: CustomerEnquiry[];
+  addresses: CustomerAddress[];
+  savedItems: SavedItem[];
+}
+
+function getDatabase(): LocalDatabase {
+  try {
+    const dataDir = path.dirname(DB_FILE_PATH);
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+
+    if (!fs.existsSync(DB_FILE_PATH)) {
+      const initialDb: LocalDatabase = {
+        vendors: INITIAL_VENDORS,
+        services: INITIAL_SERVICES,
+        packages: INITIAL_PACKAGES,
+        organiseRequests: [],
+        bookings: [],
+        enquiries: [],
+        addresses: [],
+        savedItems: [],
+      };
+      fs.writeFileSync(DB_FILE_PATH, JSON.stringify(initialDb, null, 2), 'utf-8');
+      return initialDb;
+    }
+
+    const content = fs.readFileSync(DB_FILE_PATH, 'utf-8');
+    const parsed = JSON.parse(content);
+    return {
+      vendors: INITIAL_VENDORS,
+      services: INITIAL_SERVICES,
+      packages: INITIAL_PACKAGES,
+      organiseRequests: parsed.organiseRequests || [],
+      bookings: parsed.bookings || [],
+      enquiries: parsed.enquiries || [],
+      addresses: parsed.addresses || [],
+      savedItems: parsed.savedItems || [],
+    };
+  } catch (err) {
+    console.error('Error reading local database file:', err);
+    return {
+      vendors: INITIAL_VENDORS,
+      services: INITIAL_SERVICES,
+      packages: INITIAL_PACKAGES,
+      organiseRequests: [],
+      bookings: [],
+      enquiries: [],
+      addresses: [],
+      savedItems: [],
+    };
+  }
+}
+
+function saveDatabase(db: LocalDatabase) {
+  try {
+    const dataDir = path.dirname(DB_FILE_PATH);
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    fs.writeFileSync(DB_FILE_PATH, JSON.stringify(db, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('Error writing local database file:', err);
+  }
+}
+
+function getSupabaseServerClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  try {
+    return createClient(url, key);
+  } catch {
+    return null;
+  }
+}
+
+export const dbRepository = {
+  getVendors(locality?: string, category?: string): Vendor[] {
+    const db = getDatabase();
+    return db.vendors.filter((v) => {
+      const matchCat = !category || category === 'all' || v.category === category;
+      const matchLoc = !locality || locality.toLowerCase() === 'nagpur' || v.locality.toLowerCase().includes(locality.toLowerCase()) || v.city.toLowerCase() === 'nagpur';
+      return matchCat && matchLoc;
+    });
+  },
+
+  getVendorById(id: string): Vendor | undefined {
+    const db = getDatabase();
+    return db.vendors.find((v) => v.id === id);
+  },
+
+  getServices(locality?: string, category?: string, searchQuery?: string, onlyPopular?: boolean): ServiceListing[] {
+    const db = getDatabase();
+    return db.services.filter((s) => {
+      const matchCat =
+        !category ||
+        category === 'all' ||
+        s.category === category ||
+        (category === 'decoration' && s.category === 'decor') ||
+        (category === 'catering' && s.category === 'cater') ||
+        (category === 'photography' && s.category === 'photo');
+      const matchLoc =
+        !locality ||
+        locality.toLowerCase() === 'nagpur' ||
+        s.availableLocalities.includes('All Nagpur Localities') ||
+        s.locality.toLowerCase().includes(locality.toLowerCase()) ||
+        s.availableLocalities.some((l) => l.toLowerCase().includes(locality.toLowerCase()));
+      const matchSearch =
+        !searchQuery ||
+        s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        s.tagline.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        s.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        s.vendorName.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchPopular = !onlyPopular || s.isPopular === true;
+      return matchCat && matchLoc && matchSearch && matchPopular;
+    });
+  },
+
+  getServiceById(id: string): ServiceListing | undefined {
+    const db = getDatabase();
+    return db.services.find((s) => s.id === id);
+  },
+
+  getPackages(occasion?: string, searchQuery?: string): EventPackage[] {
+    const db = getDatabase();
+    return db.packages.filter((p) => {
+      const matchOccasion = !occasion || occasion === 'all' || p.occasion.toLowerCase().includes(occasion.toLowerCase());
+      const matchSearch =
+        !searchQuery ||
+        p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.tagline.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.description.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchOccasion && matchSearch;
+    });
+  },
+
+  getPackageById(id: string): EventPackage | undefined {
+    const db = getDatabase();
+    return db.packages.find((p) => p.id === id);
+  },
+
+  async createOrganiseRequest(data: Omit<OrganiseRequest, 'id' | 'trackingNumber' | 'createdAt' | 'status'>): Promise<OrganiseRequest> {
+    const db = getDatabase();
+    const trackingNumber = `ORG-NAG-${Date.now().toString().slice(-6)}`;
+    const newRequest: OrganiseRequest = {
+      ...data,
+      id: `org_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      trackingNumber,
+      status: 'pending',
+      quotes: [],
+      createdAt: new Date().toISOString(),
+    };
+
+    db.organiseRequests.unshift(newRequest);
+    saveDatabase(db);
+
+    const supabase = getSupabaseServerClient();
+    if (supabase) {
+      try {
+        await supabase.from('inquiries').insert([
+          {
+            user_id: data.userId || null,
+            category_id: 'organise',
+            category_title: `Organise: ${data.eventType}`,
+            customer_name: data.customerName,
+            customer_phone: data.customerPhone,
+            event_date: data.eventDate,
+            venue_locality: data.locality,
+            venue_city: 'Nagpur',
+            venue_address: data.venueAddress || null,
+            notes: JSON.stringify({
+              trackingNumber,
+              budget: data.budget,
+              guestCount: data.guestCount,
+              requiredServices: data.requiredServices,
+              eventDetails: data.eventDetails,
+              themePreference: data.themePreference,
+            }),
+            status: 'pending',
+          },
+        ]);
+      } catch (err) {
+        console.warn('Supabase sync notice for organise request:', err);
+      }
+    }
+
+    return newRequest;
+  },
+
+  getOrganiseRequests(userId?: string, phone?: string): OrganiseRequest[] {
+    const db = getDatabase();
+    if (!userId && !phone) return db.organiseRequests;
+    return db.organiseRequests.filter((r) => (userId && r.userId === userId) || (phone && r.customerPhone === phone));
+  },
+
+  async createBooking(data: Omit<CustomerBooking, 'id' | 'bookingNumber' | 'createdAt' | 'status'>): Promise<CustomerBooking> {
+    const db = getDatabase();
+    const bookingNumber = `BK-NAG-${Date.now().toString().slice(-6)}`;
+    const newBooking: CustomerBooking = {
+      ...data,
+      id: `bk_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      bookingNumber,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    };
+
+    db.bookings.unshift(newBooking);
+    saveDatabase(db);
+
+    const supabase = getSupabaseServerClient();
+    if (supabase) {
+      try {
+        await supabase.from('inquiries').insert([
+          {
+            user_id: data.userId || null,
+            category_id: data.itemType === 'package' ? 'package_booking' : 'service_booking',
+            category_title: data.itemTitle,
+            customer_name: data.customerName,
+            customer_phone: data.customerPhone,
+            event_date: data.eventDate,
+            venue_locality: data.locality,
+            venue_city: 'Nagpur',
+            venue_address: data.venueAddress,
+            notes: JSON.stringify({
+              bookingNumber,
+              itemType: data.itemType,
+              itemId: data.itemId,
+              estimatedPrice: data.estimatedPrice,
+              addOns: data.addOns,
+              notes: data.notes,
+            }),
+            status: 'pending',
+          },
+        ]);
+      } catch (err) {
+        console.warn('Supabase sync notice for booking:', err);
+      }
+    }
+
+    return newBooking;
+  },
+
+  getBookings(userId?: string, phone?: string): CustomerBooking[] {
+    const db = getDatabase();
+    if (!userId && !phone) return db.bookings;
+    return db.bookings.filter((b) => (userId && b.userId === userId) || (phone && b.customerPhone === phone));
+  },
+
+  cancelBooking(id: string, userId?: string): CustomerBooking | null {
+    const db = getDatabase();
+    const booking = db.bookings.find((b) => b.id === id && (!userId || b.userId === userId));
+    if (!booking) return null;
+    if (booking.status === 'pending') {
+      booking.status = 'cancelled';
+      saveDatabase(db);
+    }
+    return booking;
+  },
+
+  async createEnquiry(data: Omit<CustomerEnquiry, 'id' | 'createdAt' | 'status'>): Promise<CustomerEnquiry> {
+    const db = getDatabase();
+    const newEnquiry: CustomerEnquiry = {
+      ...data,
+      id: `enq_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    };
+
+    db.enquiries.unshift(newEnquiry);
+    saveDatabase(db);
+
+    const supabase = getSupabaseServerClient();
+    if (supabase) {
+      try {
+        await supabase.from('inquiries').insert([
+          {
+            user_id: data.userId || null,
+            category_id: data.itemType || 'general',
+            category_title: data.itemTitle,
+            customer_name: data.customerName,
+            customer_phone: data.customerPhone,
+            event_date: data.eventDate || null,
+            venue_locality: data.locality,
+            venue_city: 'Nagpur',
+            notes: data.notes,
+            status: 'pending',
+          },
+        ]);
+      } catch (err) {
+        console.warn('Supabase sync notice for enquiry:', err);
+      }
+    }
+
+    return newEnquiry;
+  },
+
+  getEnquiries(userId?: string, phone?: string): CustomerEnquiry[] {
+    const db = getDatabase();
+    if (!userId && !phone) return db.enquiries;
+    return db.enquiries.filter((e) => (userId && e.userId === userId) || (phone && e.customerPhone === phone));
+  },
+
+  getSavedItems(userId: string): SavedItem[] {
+    const db = getDatabase();
+    return db.savedItems.filter((s) => s.userId === userId);
+  },
+
+  toggleSavedItem(userId: string, itemType: 'service' | 'package', itemId: string): boolean {
+    const db = getDatabase();
+    const existingIndex = db.savedItems.findIndex((s) => s.userId === userId && s.itemType === itemType && s.itemId === itemId);
+    if (existingIndex >= 0) {
+      db.savedItems.splice(existingIndex, 1);
+      saveDatabase(db);
+      return false;
+    } else {
+      db.savedItems.push({
+        id: `save_${Date.now()}`,
+        userId,
+        itemType,
+        itemId,
+        savedAt: new Date().toISOString(),
+      });
+      saveDatabase(db);
+      return true;
+    }
+  },
+
+  getAddresses(userId: string): CustomerAddress[] {
+    const db = getDatabase();
+    return db.addresses.filter((a) => a.userId === userId);
+  },
+
+  saveAddress(address: Omit<CustomerAddress, 'id'> & { id?: string }): CustomerAddress {
+    const db = getDatabase();
+    if (address.id) {
+      const idx = db.addresses.findIndex((a) => a.id === address.id && a.userId === address.userId);
+      if (idx >= 0) {
+        db.addresses[idx] = { ...address, id: address.id };
+        saveDatabase(db);
+        return db.addresses[idx];
+      }
+    }
+
+    const newAddress: CustomerAddress = {
+      ...address,
+      id: `addr_${Date.now()}`,
+    };
+    db.addresses.push(newAddress);
+    saveDatabase(db);
+    return newAddress;
+  },
+
+  deleteAddress(id: string, userId: string): boolean {
+    const db = getDatabase();
+    const initialLen = db.addresses.length;
+    db.addresses = db.addresses.filter((a) => !(a.id === id && a.userId === userId));
+    if (db.addresses.length !== initialLen) {
+      saveDatabase(db);
+      return true;
+    }
+    return false;
+  },
+};

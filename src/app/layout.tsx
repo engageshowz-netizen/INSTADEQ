@@ -6,6 +6,7 @@ import { AuthProvider } from '@/lib/auth/authContext';
 import WelcomeOnboardingModal from '@/components/auth/WelcomeOnboardingModal';
 import LocationSelectorModal from '@/components/header/LocationSelectorModal';
 import SupabaseConfigModal from '@/components/auth/SupabaseConfigModal';
+import BottomNav from '@/components/navigation/BottomNav';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -53,9 +54,12 @@ export default function RootLayout({
             <SupabaseConfigModal />
 
             {/* Page Content */}
-            <div className="flex-1 flex flex-col">
+            <div className="flex-1 flex flex-col pb-16 sm:pb-0">
               {children}
             </div>
+
+            {/* Mobile Persistent Bottom Nav */}
+            <BottomNav />
           </LocationProvider>
         </AuthProvider>
       </body>
