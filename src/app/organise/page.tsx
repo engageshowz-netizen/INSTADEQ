@@ -66,7 +66,7 @@ export default function OrganisePage() {
     budget: '',
     locality: location?.locality || 'Sadar',
     venueStatus: 'have_venue' as 'have_venue' | 'need_venue',
-    venueAddress: location?.formattedAddress || '',
+    pincode: location?.pincode || '',
   });
 
   const formTopRef = useRef<HTMLDivElement>(null);
@@ -124,13 +124,8 @@ export default function OrganisePage() {
       return;
     }
 
-    if (formData.venueStatus === 'have_venue' && !formData.venueAddress.trim()) {
-      setErrorMessage('Please enter your venue address or locality in Nagpur.');
-      return;
-    }
-
-    if (formData.venueStatus === 'need_venue' && !formData.venueAddress.trim()) {
-      setErrorMessage('Please enter your preferred area in Nagpur (e.g. Sadar, Dharampeth, Wardha Road).');
+    if (!formData.pincode.trim() || formData.pincode.trim().length < 6) {
+      setErrorMessage('Please enter a valid 6-digit Pincode (e.g. 440001).');
       return;
     }
 
@@ -182,9 +177,9 @@ export default function OrganisePage() {
           eventTime: formData.eventTime,
           guestCount: formData.guestCount,
           budget: formData.budget.trim(),
-          locality: location?.locality || formData.locality || 'Nagpur',
+          locality: formData.pincode ? `Pincode ${formData.pincode}` : (location?.locality || formData.locality || 'Nagpur'),
           venueStatus: formData.venueStatus,
-          venueAddress: formData.venueAddress,
+          venueAddress: `PIN: ${formData.pincode}`,
           requiredServices: extractedBulletServices.length > 0 ? extractedBulletServices : [formData.eventType],
           eventDetails: aiRequirementsText.trim() || `Setup for ${formData.eventType} (${formData.guestCount})`,
           themePreference: formData.eventType,
@@ -458,37 +453,25 @@ export default function OrganisePage() {
                   </button>
                 </div>
 
-                {formData.venueStatus === 'have_venue' ? (
-                  <div className="pt-1">
-                    <label className="block text-[11px] font-semibold text-stone-600 mb-1 flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#E23744]" />
-                      <span>Your Venue Address / Area in Nagpur *</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.venueAddress}
-                      onChange={(e) => setFormData({ ...formData, venueAddress: e.target.value })}
-                      placeholder="e.g. 14 Dharampeth Extension, or Society Terrace, Sadar"
-                      className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-black font-medium"
-                    />
-                  </div>
-                ) : (
-                  <div className="pt-1">
-                    <label className="block text-[11px] font-semibold text-stone-600 mb-1 flex items-center gap-1">
-                      <Building2 className="w-3 h-3 text-[#E23744]" />
-                      <span>Preferred Area &amp; Venue Type in Nagpur *</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.venueAddress}
-                      onChange={(e) => setFormData({ ...formData, venueAddress: e.target.value })}
-                      placeholder="e.g. AC Banquet Hall or Shaded Lawn near Dharampeth / Sadar / Wardha Road"
-                      className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-black font-medium"
-                    />
-                  </div>
-                )}
+                {/* Only Pincode Input */}
+                <div className="pt-2">
+                  <label className="block text-[11px] font-semibold text-stone-600 mb-1 flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-[#E23744]" />
+                    <span>Pincode *</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={6}
+                    value={formData.pincode}
+                    onChange={(e) => setFormData({ ...formData, pincode: e.target.value.replace(/\D/g, '') })}
+                    placeholder="Enter 6-digit Pincode (e.g. 440001, 440010, 440022)"
+                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-black font-medium"
+                  />
+                  <p className="text-[10px] text-stone-500 mt-1">
+                    Certified organisers matching this pincode will service your event.
+                  </p>
+                </div>
               </div>
 
               {/* Guest Count */}
@@ -604,8 +587,10 @@ export default function OrganisePage() {
                   <Calendar className="w-3 h-3 text-stone-400" />
                   <span>{formData.eventDate || 'Date not set'}</span>
                   <span>•</span>
-                  <MapPin className="w-3 h-3 text-stone-400" />
-                  <span className="truncate max-w-[200px]">{formData.venueAddress || formData.locality}</span>
+                  <span>{formData.venueStatus === 'have_venue' ? 'Has Venue' : 'Needs Venue'}</span>
+                  <span>•</span>
+                  <MapPin className="w-3 h-3 text-[#E23744]" />
+                  <span>PIN: {formData.pincode}</span>
                 </p>
               </div>
 
