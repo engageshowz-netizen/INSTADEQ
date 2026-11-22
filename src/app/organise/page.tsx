@@ -121,8 +121,8 @@ export default function OrganisePage() {
 `.trim();
 
     const finalEventType =
-      formData.eventType === 'Custom / Other Celebration' && formData.customOccasion?.trim()
-        ? `${formData.customOccasion.trim()} (Custom Celebration)`
+      (formData.eventType === 'Other / Custom Event' || formData.eventType === 'Custom / Other Celebration') && formData.customOccasion?.trim()
+        ? `${formData.customOccasion.trim()} (Custom Event)`
         : formData.eventType;
 
     try {
@@ -186,7 +186,7 @@ export default function OrganisePage() {
             {/* Guarantee Pill */}
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold tracking-wider uppercase border border-emerald-500/30">
               <Zap className="w-3.5 h-3.5 text-emerald-400 fill-current" />
-              ⚡ Organisers Contact You Within 5–10 Mins
+              <span>Organisers Contact You Within 5–10 Minutes</span>
             </div>
 
             <h1 className="font-serif text-2xl sm:text-3xl font-normal text-white leading-snug">
@@ -200,32 +200,33 @@ export default function OrganisePage() {
             {/* Clear Example Box */}
             <div className="p-3.5 sm:p-4 rounded-2xl bg-white/10 border border-white/15 text-xs space-y-2">
               <p className="font-bold text-white flex items-center gap-1.5">
-                <span>💡</span> Tell us all your requirements:
+                <FileText className="w-4 h-4 text-emerald-400" />
+                <span>Tell us all your requirements:</span>
               </p>
               <p className="text-[11px] sm:text-xs text-stone-200 leading-relaxed">
                 Whether you need a <strong>tent of a specific size</strong> (like a 60×100ft AC German Hangar), <strong>custom floral or mandap decor</strong>, <strong>pure-veg catering for 300 guests</strong>, <strong>2 security bouncers</strong>, valet parking, and concert DJ sound—all tailored to <strong>your exact budget</strong>.
               </p>
               <div className="pt-1 flex items-center gap-1.5 text-emerald-300 font-semibold text-[11px] sm:text-xs">
                 <PhoneCall className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>Fill the form below and post it — certified organisers will contact you within 5–10 minutes!</span>
+                <span>Fill the form below and post it — certified organisers will contact you within 5–10 minutes.</span>
               </div>
             </div>
 
             {/* 3 Step Flow */}
             <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
               <div className="p-1.5">
-                <span className="block text-base mb-0.5">📝</span>
-                <span className="text-[10px] sm:text-[11px] font-bold text-white block">1. Post Your Ask</span>
-                <span className="text-[9px] text-stone-400 hidden sm:block">Tent, decor, veg food, bouncers</span>
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/15 text-white text-xs font-bold mb-1">1</span>
+                <span className="text-[10px] sm:text-[11px] font-bold text-white block">Post Your Ask</span>
+                <span className="text-[9px] text-stone-400 hidden sm:block">Tent, decor, food, bouncers</span>
               </div>
               <div className="p-1.5 border-x border-white/10">
-                <span className="block text-base mb-0.5">⚡</span>
-                <span className="text-[10px] sm:text-[11px] font-bold text-emerald-300 block">2. 5–10 Min Call</span>
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/30 text-emerald-300 text-xs font-bold mb-1">2</span>
+                <span className="text-[10px] sm:text-[11px] font-bold text-emerald-300 block">5–10 Min Callback</span>
                 <span className="text-[9px] text-stone-400 hidden sm:block">Organisers reach out fast</span>
               </div>
               <div className="p-1.5">
-                <span className="block text-base mb-0.5">🎉</span>
-                <span className="text-[10px] sm:text-[11px] font-bold text-white block">3. In Your Budget</span>
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/15 text-white text-xs font-bold mb-1">3</span>
+                <span className="text-[10px] sm:text-[11px] font-bold text-white block">Within Budget</span>
                 <span className="text-[9px] text-stone-400 hidden sm:block">Compare &amp; execute</span>
               </div>
             </div>
@@ -241,9 +242,10 @@ export default function OrganisePage() {
             <h2 className="text-xl sm:text-2xl font-bold text-stone-900">
               Requirement Posted Successfully!
             </h2>
-            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold">
-              ⚡ Certified Nagpur event organisers have received your request and will call you at{' '}
-              <strong>{submittedRequest.customerPhone}</strong> within 5–10 minutes!
+            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold flex items-center justify-center gap-1.5">
+              <Zap className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+              <span>Certified Nagpur event organisers have received your request and will call you at{' '}
+              <strong>{submittedRequest.customerPhone}</strong> within 5–10 minutes.</span>
             </div>
             <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto leading-relaxed">
               Requirement for <strong>{submittedRequest.eventType}</strong> on{' '}
@@ -302,12 +304,12 @@ export default function OrganisePage() {
                   <Sparkles className="w-3.5 h-3.5 text-[#E23744]" />
                   1. Select Event Occasion
                 </h3>
-                <span className="text-[10px] sm:text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/90 px-2.5 py-0.5 rounded-full">
-                  40+ Celebrations Supported
+                <span className="text-[10px] sm:text-[11px] font-bold text-stone-700 bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-full">
+                  65+ Events &amp; Generic Options
                 </span>
               </div>
               <p className="text-xs text-stone-500 leading-relaxed">
-                Filter by category or search any event type (Weddings, Pre-wedding, Birthdays, Vastu Shanti, Baby Showers, Corporate or Custom):
+                Choose a common option (House Party, Pooja, Wedding, Birthday) or search any specific celebration:
               </p>
               <OccasionSelector
                 selectedOccasion={formData.eventType}

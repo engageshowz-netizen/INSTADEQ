@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Zap } from 'lucide-react';
 
 interface ThreeActionCardsProps {
   onPostRequirement: () => void;
@@ -39,7 +39,8 @@ export default function ThreeActionCards({
               </p>
               <div className="flex flex-wrap items-center gap-2 mt-2.5">
                 <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/90 px-2.5 py-0.5 rounded-full">
-                  ⚡ Organisers contact you within 5–10 mins
+                  <Zap className="w-3 h-3 text-emerald-600 fill-current" />
+                  <span>Organisers contact you within 5–10 mins</span>
                 </span>
                 <span className="text-[10px] sm:text-[11px] text-stone-500 hidden sm:inline">
                   • Tent size, decor, veg catering, bouncers
