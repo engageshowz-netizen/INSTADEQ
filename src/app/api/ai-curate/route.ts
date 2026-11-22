@@ -74,9 +74,9 @@ export async function POST(request: Request) {
         }
 
         const userInstruction = userPrompt.trim()
-          ? (currentQuotation && currentQuotation.trim().length > 15
-              ? `Customer request: "${userPrompt.trim()}"\nApply this change to the CURRENT QUOTATION while preserving all other items.`
-              : `Customer request: "${userPrompt.trim()}"\nFormulate the tailored setup checklist for ${activeOccasion} (${guestCount || '20-30 guests'}).`)
+          ? `Client request / question: "${userPrompt.trim()}"
+If this is a consultative question or request for advice, pricing, or recommendations: Answer thoroughly and warmly in [REPLY] with specific Nagpur rates and venues. Preserve the current checklist in [CHECKLIST].
+If this asks to add, remove, or modify items: Confirm in [REPLY] and update [CHECKLIST] accordingly.`
           : `Create the initial recommended setup checklist for ${activeOccasion} (${guestCount || '20-30 guests'}, ${venueStatus === 'need_venue' ? 'Needs venue in Nagpur' : 'Has venue in ' + locality}).`;
 
         if (contents.length > 0 && contents[contents.length - 1].role === 'user') {
@@ -91,8 +91,8 @@ export async function POST(request: Request) {
         // Fast model list prioritizing high-availability, low-latency models
         const candidateModels = [
           cachedWorkingModel,
-          'gemini-flash-lite-latest',
           'gemini-3.1-flash-lite',
+          'gemini-flash-lite-latest',
           'gemini-3.5-flash-lite',
         ].filter((m, i, arr) => arr.indexOf(m) === i);
 
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
         for (const model of candidateModels) {
           try {
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 3500);
+            const timeoutId = setTimeout(() => controller.abort(), 7000);
 
             geminiRes = await fetch(
               `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
@@ -115,8 +115,8 @@ export async function POST(request: Request) {
                   },
                   contents,
                   generationConfig: {
-                    temperature: 0.3,
-                    maxOutputTokens: 450,
+                    temperature: 0.35,
+                    maxOutputTokens: 1200,
                   },
                 }),
               }
@@ -159,6 +159,11 @@ export async function POST(request: Request) {
             botReply = textLines.join(' ').replace(/\[\/?REPLY\]/g, '').trim();
           }
 
+          // If user asked a consultative question and textPlan is empty, preserve existing checklist
+          if (!textPlan && currentQuotation && currentQuotation.trim().length > 15) {
+            textPlan = currentQuotation.trim();
+          }
+
           if (botReply || textPlan) {
             return NextResponse.json({
               success: true,
@@ -167,7 +172,7 @@ export async function POST(request: Request) {
                 (isHinglish
                   ? `Aapke ${activeOccasion} ke liye checklist update kar di hai.`
                   : `Updated your setup checklist for ${activeOccasion}.`),
-              textPlan: textPlan || '',
+              textPlan: textPlan || currentQuotation || '',
               occasion: activeOccasion,
               guestCount: guestCount || '20 - 30 guests',
               agent: `Google Gemini (${cachedWorkingModel})`,
@@ -180,7 +185,7 @@ export async function POST(request: Request) {
       }
     }
 
-    // 2. High-Speed Deterministic Quotation Engine Fallback (< 5ms response time)
+    // 2. High-Speed Deterministic Quotation & Knowledge Engine Fallback (< 5ms response time)
     const textPlan = generateAITextPlan({
       occasion: activeOccasion,
       archetype: getEventArchetype(activeOccasion),
@@ -192,13 +197,42 @@ export async function POST(request: Request) {
       language: isHinglish ? 'hinglish' : 'en',
     });
 
-    const friendlyReply = userPrompt
-      ? (isHinglish
-          ? `Theek hai, aapke request ke anusaar checklist update kar di hai.`
-          : `Got it! Updated your checklist according to your request.`)
-      : (isHinglish
-          ? `${activeOccasion} (${guestCount || '20-30 guests'}) ke liye zaroori setup checklist ready hai.`
-          : `I've prepared a shortlisted setup plan for your ${activeOccasion} below.`);
+    const pLower = (userPrompt || '').toLowerCase();
+    let friendlyReply = '';
+
+    if (pLower.includes('dj') || pLower.includes('sound') || pLower.includes('speaker') || pLower.includes('music')) {
+      friendlyReply = isHinglish
+        ? `Nagpur mein house party ke liye portable JBL sound setup ₹2,500–₹4,500 mein milta hai. Club/Party DJ with RGB lights ₹6,000–₹10,000, aur wedding sangeet heavy truss DJ setup ₹15,000–₹25,000 tak aata hai.`
+        : `In Nagpur, a portable JBL sound setup for house parties costs ₹2,500–₹4,500. Pro DJ with lights is ₹6,000–₹10,000, while a wedding truss DJ setup with moving heads and subwoofers is ₹15,000–₹25,000.`;
+    } else if (pLower.includes('cater') || pLower.includes('food') || pLower.includes('khana') || pLower.includes('plate') || pLower.includes('veg') || pLower.includes('saoji')) {
+      friendlyReply = isHinglish
+        ? `Nagpur mein standard veg buffet catering ₹350–₹550 per plate aati hai. Royal veg with live chaat/dosa counters ₹550–₹850 per plate, aur authentic Nagpur Saoji chicken/mutton buffet ₹600–₹1,100 per plate chalta hai.`
+        : `In Nagpur, standard pure veg catering buffets range from ₹350–₹550 per plate. Royal veg with live counters is ₹550–₹850, and authentic Nagpur Saoji non-veg buffets range from ₹600–₹1,100 per plate.`;
+    } else if (pLower.includes('venue') || pLower.includes('hall') || pLower.includes('lawn') || pLower.includes('hotel') || pLower.includes('dharampeth') || pLower.includes('wardha')) {
+      friendlyReply = isHinglish
+        ? `Dharampeth & Ramdaspeth mein Hotel Centre Point aur Chitnavis Centre best options hain. Wardha Road par Radisson Blu, Le Méridien aur Royal Palms lawn grand events ke liye top choices hain. Sadar mein Tuli Imperial aur Besa mein celebration lawns available hain.`
+        : `In Dharampeth & Ramdaspeth, Hotel Centre Point and Chitnavis Centre are top choices. On Wardha Road, Radisson Blu, Le Méridien, and Royal Palms lawn are premier venues, while Tuli Imperial and Besa lawns are great options in Sadar and Besa.`;
+    } else if (pLower.includes('decor') || pLower.includes('haldi') || pLower.includes('mandap') || pLower.includes('stage') || pLower.includes('balloon')) {
+      friendlyReply = isHinglish
+        ? `Birthday balloon ring backdrops Nagpur mein ₹2,500–₹6,000 mein setup hote hain. Haldi/Mehendi marigold floral & jhoola setup ₹5,000–₹16,000, aur grand wedding stage backdrops ₹25,000–₹70,000 tak aate hain.`
+        : `Birthday balloon ring setups in Nagpur cost ₹2,500–₹6,000. Haldi floral marigold and jhoola setups cost ₹5,000–₹16,000, and wedding reception stage backdrops range from ₹25,000–₹70,000.`;
+    } else if (pLower.includes('photo') || pLower.includes('drone') || pLower.includes('video') || pLower.includes('camera')) {
+      friendlyReply = isHinglish
+        ? `Nagpur mein single candid photographer ₹5,000–₹8,000 mein milta hai. Complete traditional + candid package ₹10,000–₹16,000, aur cinematic 4K video with drone aerial shots ₹25,000–₹55,000 hota hai.`
+        : `In Nagpur, a single candid photographer costs ₹5,000–₹8,000. Full traditional and candid coverage is ₹10,000–₹16,000, and cinematic 4K video with drone coverage ranges from ₹25,000–₹55,000.`;
+    } else if (pLower.includes('bouncer') || pLower.includes('security') || pLower.includes('staff')) {
+      friendlyReply = isHinglish
+        ? `Nagpur mein trained, uniformed bouncers ka rate ₹1,200 se ₹1,800 per person per shift hota hai. Catering helpers ₹600–₹900 per event aate hain.`
+        : `In Nagpur, trained uniformed bouncers cost ₹1,200–₹1,800 per person per shift. Catering waitstaff and helpers cost ₹600–₹900 per event.`;
+    } else if (userPrompt) {
+      friendlyReply = isHinglish
+        ? `Theek hai! Aapke request ke mutabiq checklist update kar di hai.`
+        : `Got it! I've updated your checklist according to your request.`;
+    } else {
+      friendlyReply = isHinglish
+        ? `${activeOccasion} (${guestCount || '20-30 guests'}) ke liye zaroori setup checklist ready hai.`
+        : `I've prepared a shortlisted setup plan for your ${activeOccasion} below.`;
+    }
 
     return NextResponse.json({
       success: true,
