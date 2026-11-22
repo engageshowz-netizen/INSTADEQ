@@ -67,6 +67,29 @@ export default function OrganisePage() {
     venueAddress: location?.formattedAddress || '',
   });
 
+  // Preload plan if user originated from /chat
+  React.useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem('instadeq_chat_plan');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.requirementsText) {
+          setAiRequirementsText(parsed.requirementsText);
+        }
+        if (parsed.occasion) {
+          setFormData((prev) => ({
+            ...prev,
+            eventType: parsed.occasion,
+            guestCount: parsed.guestCount || prev.guestCount,
+            budget: parsed.budget || prev.budget,
+          }));
+          setSelectedArchetype(getEventArchetype(parsed.occasion));
+        }
+        sessionStorage.removeItem('instadeq_chat_plan');
+      }
+    } catch {}
+  }, []);
+
   // When user picks a new occasion, update specifications to trigger AI generation
   const handleSelectOccasion = (name: string, arch: EventArchetype) => {
     setFormData((prev) => ({ ...prev, eventType: name }));

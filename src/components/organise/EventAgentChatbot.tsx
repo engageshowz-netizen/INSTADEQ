@@ -88,14 +88,14 @@ export default function EventAgentChatbot({
     chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  // Stream text character-by-character into the editor
+  // Stream text character-by-character into the editor with high-speed fluid typing
   const streamText = (fullText: string) => {
     if (streamTimerRef.current) clearInterval(streamTimerRef.current);
     setIsStreaming(true);
     onChangeText('');
     let idx = 0;
     const len = fullText.length;
-    const step = Math.max(3, Math.floor(len / 35));
+    const step = Math.max(10, Math.floor(len / 15));
 
     streamTimerRef.current = setInterval(() => {
       idx += step;
@@ -107,7 +107,7 @@ export default function EventAgentChatbot({
       } else {
         onChangeText(fullText.slice(0, idx));
       }
-    }, 20);
+    }, 15);
   };
 
   // Trigger agent response and checklist update

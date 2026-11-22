@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   MapPin,
   ChevronDown,
@@ -12,6 +13,7 @@ import {
   Navigation,
   X,
   ArrowUpRight,
+  Bot,
 } from 'lucide-react';
 import { useLocation } from '@/lib/location/locationContext';
 import { useAuth } from '@/lib/auth/authContext';
@@ -177,8 +179,17 @@ export default function AppHeader({ onSelectCategory }: AppHeaderProps) {
           )}
         </div>
 
-        {/* Right: Auth Profile / Sign In (Zomato Style) */}
+        {/* Right: AI Chat + Auth Profile / Sign In (Zomato Style) */}
         <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+          <Link
+            href="/chat"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-900 text-white hover:bg-black text-xs font-semibold transition-all shadow-xs"
+          >
+            <Bot className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="hidden sm:inline">AI Planner</span>
+            <span className="sm:hidden">Chat</span>
+          </Link>
+
           {user ? (
             <div className="relative">
               <button

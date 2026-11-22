@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Compass, Sparkles, Layers, User } from 'lucide-react';
+import { Home, Compass, Sparkles, Layers, User, Bot } from 'lucide-react';
 import { useAuth } from '@/lib/auth/authContext';
 
 interface BottomNavProps {
@@ -16,9 +16,9 @@ export default function BottomNav({ onScrollToCategories }: BottomNavProps) {
 
   const navItems = [
     { label: 'Home', href: '/', icon: Home, active: pathname === '/' },
-    { label: 'Discover', href: '/discover', icon: Compass, active: pathname === '/discover' },
+    { label: 'AI Chat', href: '/chat', icon: Bot, active: pathname === '/chat' },
     { label: 'Organise', href: '/organise', icon: Sparkles, active: pathname === '/organise' },
-    { label: 'Packages', href: '/packages', icon: Layers, active: pathname === '/packages' },
+    { label: 'Discover', href: '/discover', icon: Compass, active: pathname === '/discover' },
     { label: user ? 'Account' : 'Sign In', href: '/account', icon: User, active: pathname === '/account' },
   ];
 
