@@ -23,12 +23,13 @@ interface TextOnlyAIAssistantProps {
 }
 
 const QUICK_PROMPTS = [
+  'Make it shorter & simpler',
   'Add 2 bouncers & entry security',
-  '100% Pure Veg Catering',
+  '100% Pure Veg / Jain',
   'Add Live Chaat Counter',
-  'Add Live DJ & Party Lights',
-  'Budget-Friendly Essentials',
-  'Grand Luxury VIP Setup',
+  'No Food (Decor & Sound Only)',
+  'Budget Under ₹25,000',
+  'Grand / VIP Setup',
 ];
 
 export default function TextOnlyAIAssistant({
@@ -133,18 +134,18 @@ export default function TextOnlyAIAssistant({
 
   return (
     <div className="p-5 sm:p-6 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-4">
-      {/* 1. Header with Clean AI Badge */}
+      {/* 1. Header with Clean Trained Agent Badge */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200 pb-3">
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-stone-900 text-white text-[10px] font-bold uppercase tracking-wider mb-1.5">
-            <Sparkles className="w-3 h-3 text-amber-400 fill-current" />
-            <span>AI Event Assistant</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>InstaDeq Trained Event Agent</span>
           </div>
           <h3 className="text-sm sm:text-base font-bold text-stone-900 tracking-tight">
-            Not sure what you need? AI shortlists the setup for you
+            Shortlist &amp; Setup Requirements (Trained for Nagpur Events)
           </h3>
           <p className="text-xs text-stone-500 mt-0.5 leading-relaxed">
-            The AI drafted the complete checklist below for your &ldquo;{occasion}&rdquo;. You can click anywhere in the text to edit, delete items, or type your own requirements.
+            Our trained agent formulated this concise checklist for your &ldquo;{occasion}&rdquo;. Click anywhere inside the box to edit lines, delete items, or type your own requirements.
           </p>
         </div>
 
@@ -153,10 +154,10 @@ export default function TextOnlyAIAssistant({
           onClick={handleResetToDefault}
           disabled={isGenerating}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-stone-900 bg-white hover:bg-stone-100 border border-stone-300 px-3 py-1.5 rounded-xl transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
-          title="Regenerate default AI blueprint"
+          title="Regenerate default plan"
         >
           <RotateCcw className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
-          <span>Regenerate with AI</span>
+          <span>Regenerate Plan</span>
         </button>
       </div>
 
@@ -240,23 +241,23 @@ export default function TextOnlyAIAssistant({
           </div>
         </div>
 
-        {/* Big Editable Text Area */}
+        {/* Compact Editable Text Area (Short & Punchy) */}
         <div className="relative">
           <textarea
             ref={textareaRef}
-            rows={14}
+            rows={7}
             value={requirementsText}
             onChange={(e) => onChangeText(e.target.value)}
             disabled={isGenerating}
-            placeholder="AI will generate your requirements here. You can also type directly into this box..."
-            className="w-full text-xs font-mono leading-relaxed p-4 rounded-2xl border-2 border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900 shadow-inner resize-y transition-all"
+            placeholder="Agent is formulating your setup checklist..."
+            className="w-full text-xs font-mono leading-relaxed p-3.5 rounded-2xl border-2 border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900 shadow-inner resize-y transition-all"
           />
 
           {isGenerating && (
             <div className="absolute inset-0 bg-white/70 backdrop-blur-2xs rounded-2xl flex flex-col items-center justify-center gap-2">
               <RefreshCw className="w-6 h-6 text-stone-900 animate-spin" />
               <span className="text-xs font-bold text-stone-900">
-                AI is generating your event plan...
+                Agent is generating concise event requirements...
               </span>
             </div>
           )}
