@@ -18,12 +18,14 @@ import {
   PhoneCall,
   Mail,
   User,
-  MapPin
+  MapPin,
+  Users
 } from 'lucide-react';
 import Link from 'next/link';
 import OccasionSelector from '@/components/organise/OccasionSelector';
 import DynamicEventRequirements from '@/components/organise/DynamicEventRequirements';
 import { getEventArchetype, EventArchetype } from '@/lib/data/occasionsData';
+import { generateAIBlueprint } from '@/lib/data/aiBlueprintService';
 
 const GUEST_RANGES = [
   'Under 50 guests',
@@ -42,11 +44,14 @@ export default function OrganisePage() {
   const [errorMessage, setErrorMessage] = useState('');
 
   const [selectedArchetype, setSelectedArchetype] = useState<EventArchetype>('house_party');
+
+  // Pre-fill initial dynamic requirements with recommended AI blueprint
+  const initialBlueprint = generateAIBlueprint('House Party', 'house_party', 'standard');
   const [dynamicReqs, setDynamicReqs] = useState({
-    section1: '',
-    section2: '',
-    section3: '',
-    section4: '',
+    section1: initialBlueprint.section1,
+    section2: initialBlueprint.section2,
+    section3: initialBlueprint.section3,
+    section4: initialBlueprint.section4,
     additionalNotes: '',
   });
 
@@ -63,9 +68,30 @@ export default function OrganisePage() {
     venueAddress: location?.formattedAddress || '',
   });
 
+  // When user picks a new occasion, automatically curate the AI blueprint
   const handleSelectOccasion = (name: string, arch: EventArchetype) => {
     setFormData((prev) => ({ ...prev, eventType: name }));
     setSelectedArchetype(arch);
+    const newBp = generateAIBlueprint(name, arch, 'standard', formData.guestCount);
+    setDynamicReqs((prev) => ({
+      ...prev,
+      section1: newBp.section1,
+      section2: newBp.section2,
+      section3: newBp.section3,
+      section4: newBp.section4,
+    }));
+  };
+
+  const handleGuestCountChange = (count: string) => {
+    setFormData((prev) => ({ ...prev, guestCount: count }));
+    const newBp = generateAIBlueprint(formData.eventType, selectedArchetype, 'standard', count);
+    setDynamicReqs((prev) => ({
+      ...prev,
+      section1: newBp.section1,
+      section2: newBp.section2,
+      section3: newBp.section3,
+      section4: newBp.section4,
+    }));
   };
 
   const handleDynamicChange = (key: string, value: string) => {
@@ -301,12 +327,13 @@ export default function OrganisePage() {
               />
             </div>
 
-            {/* Section 2: Date, Time & Locality */}
-            <div className="p-5 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-3">
+            {/* Section 2: Date, Scale & Location */}
+            <div className="p-5 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#E23744]" />
-                2. Date &amp; Location in Nagpur
+                2. Date, Scale &amp; Location in Nagpur
               </h3>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-stone-600 mb-1">
@@ -334,36 +361,22 @@ export default function OrganisePage() {
                   />
                 </div>
               </div>
-            </div>
 
-            {/* Section 3: CONTEXT-AWARE DYNAMIC ASKS (Tailored to selected event!) */}
-            <DynamicEventRequirements
-              archetype={selectedArchetype}
-              eventName={formData.eventType}
-              requirements={dynamicReqs}
-              onChange={handleDynamicChange}
-            />
-
-            {/* Section 4: Guests & Write Your Budget Directly (NO Range Options) */}
-            <div className="p-5 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-3.5">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
-                <IndianRupee className="w-3.5 h-3.5 text-[#E23744]" />
-                4. Scale &amp; Your Budget
-              </h3>
-
-              <div>
-                <label className="block text-[11px] font-semibold text-stone-600 mb-2">
-                  Estimated Number of Guests
+              {/* Guest Count */}
+              <div className="pt-1">
+                <label className="block text-[11px] font-semibold text-stone-600 mb-2 flex items-center gap-1">
+                  <Users className="w-3.5 h-3.5 text-stone-400" />
+                  <span>Estimated Number of Guests</span>
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   {GUEST_RANGES.map((range) => (
                     <button
                       key={range}
                       type="button"
-                      onClick={() => setFormData({ ...formData, guestCount: range })}
-                      className={`p-2.5 rounded-xl text-xs font-medium text-center transition-all cursor-pointer ${
+                      onClick={() => handleGuestCountChange(range)}
+                      className={`p-2 rounded-xl text-xs font-medium text-center transition-all cursor-pointer ${
                         formData.guestCount === range
-                          ? 'bg-stone-900 text-white shadow-xs'
+                          ? 'bg-stone-900 text-white shadow-xs font-bold'
                           : 'bg-white text-stone-700 border border-stone-200 hover:border-stone-400'
                       }`}
                     >
@@ -372,18 +385,35 @@ export default function OrganisePage() {
                   ))}
                 </div>
               </div>
+            </div>
+
+            {/* Section 3: AI CURATED SHORTLIST & CUSTOMIZABLE REQUIREMENTS */}
+            <DynamicEventRequirements
+              archetype={selectedArchetype}
+              eventName={formData.eventType}
+              guestCount={formData.guestCount}
+              requirements={dynamicReqs}
+              onChange={handleDynamicChange}
+            />
+
+            {/* Section 4: Write Your Budget Directly (NO Range Dropdowns) */}
+            <div className="p-5 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
+                <IndianRupee className="w-3.5 h-3.5 text-[#E23744]" />
+                4. Write Your Budget
+              </h3>
 
               {/* DIRECT BUDGET INPUT (Client writes exact budget figure) */}
-              <div className="pt-1">
+              <div>
                 <label className="block text-[11px] font-bold text-stone-800 mb-1">
-                  Write Your Estimated Budget (₹) *
+                  Your Estimated Budget (₹) *
                 </label>
                 <input
                   type="text"
                   required
                   value={formData.budget}
                   onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                  placeholder="e.g. ₹50,000 or ₹2,50,000 or ₹8 Lakhs (write your budget)"
+                  placeholder="Write your budget (e.g. ₹50,000 or ₹2,50,000 or ₹8 Lakhs or Flexible)"
                   className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-black font-semibold text-sm"
                 />
                 <p className="text-[10px] text-stone-500 mt-1">
