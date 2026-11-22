@@ -5,14 +5,10 @@ import {
   Bot,
   Send,
   Sparkles,
-  Key,
   Check,
   RotateCcw,
   Copy,
   Edit3,
-  X,
-  ExternalLink,
-  ShieldCheck,
   RefreshCw
 } from 'lucide-react';
 import { generateAITextPlan } from '@/lib/data/aiTextCurator';
@@ -55,30 +51,10 @@ export default function EventAgentChatbot({
   const [isTyping, setIsTyping] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [hasCopied, setHasCopied] = useState(false);
-  const [activeModel, setActiveModel] = useState<string>('Google Gemini 3.5 Flash');
-  const [isRealLLM, setIsRealLLM] = useState<boolean>(true);
-
-  // Gemini API Key Modal
-  const [showKeyModal, setShowKeyModal] = useState(false);
-  const [customKeyInput, setCustomKeyInput] = useState('');
-  const [savedKey, setSavedKey] = useState<string>('');
 
   const chatBottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const streamTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Load saved Gemini key from localStorage if present
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('instadeq_gemini_key') || '';
-      if (stored) {
-        setSavedKey(stored);
-        setCustomKeyInput(stored);
-        setActiveModel('Google Gemini 1.5 Flash');
-        setIsRealLLM(true);
-      }
-    }
-  }, []);
 
   // Clear timers on unmount
   useEffect(() => {
@@ -111,7 +87,7 @@ export default function EventAgentChatbot({
       } else {
         onChangeText(fullText.slice(0, idx));
       }
-    }, 22);
+    }, 20);
   };
 
   // Trigger agent response and checklist update
@@ -139,15 +115,11 @@ export default function EventAgentChatbot({
           venueStatus: targetVenueStatus,
           userPrompt: userMessageText,
           chatHistory: historyPayload,
-          customApiKey: savedKey || undefined,
         }),
       });
 
       const data = await res.json();
       if (data.success) {
-        setActiveModel(data.agent || 'AI Event Agent');
-        setIsRealLLM(Boolean(data.isRealLLM));
-
         // Add Agent message to chat
         const replyText =
           data.botReply ||
@@ -209,7 +181,7 @@ export default function EventAgentChatbot({
 
   // Initial welcome message and generation on load or spec switch
   useEffect(() => {
-    const initialWelcome = `Hello! I'm your InstaDeq Event Planning Agent in Nagpur. I see you're organizing a "${occasion}" for ${guestCount} (${venueStatus === 'need_venue' ? 'Need Venue' : 'Have Venue in ' + locality}). How would you like to customize your setup?`;
+    const initialWelcome = `Hello! I'm your InstaDeq Event Planning Assistant. I see you're organizing a "${occasion}" for ${guestCount} (${venueStatus === 'need_venue' ? 'Need Venue' : 'Have Venue in ' + locality}). How would you like to customize your setup?`;
 
     setMessages([
       {
@@ -241,22 +213,6 @@ export default function EventAgentChatbot({
     triggerAgent(occasion, guestCount, venueStatus, textToSend.trim());
   };
 
-  const handleSaveKey = () => {
-    if (customKeyInput.trim()) {
-      localStorage.setItem('instadeq_gemini_key', customKeyInput.trim());
-      setSavedKey(customKeyInput.trim());
-      setActiveModel('Google Gemini 1.5 Flash');
-      setIsRealLLM(true);
-      setShowKeyModal(false);
-      triggerAgent(occasion, guestCount, venueStatus, 'Connected Gemini API key. Please refresh checklist.');
-    } else {
-      localStorage.removeItem('instadeq_gemini_key');
-      setSavedKey('');
-      setIsRealLLM(false);
-      setShowKeyModal(false);
-    }
-  };
-
   const handleCopyText = async () => {
     try {
       await navigator.clipboard.writeText(requirementsText);
@@ -269,7 +225,7 @@ export default function EventAgentChatbot({
 
   return (
     <div className="p-5 sm:p-6 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 space-y-4">
-      {/* 1. Agent Header with Model Info and Key Connector */}
+      {/* 1. Agent Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200 pb-3">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-2xl bg-stone-900 text-white flex items-center justify-center flex-shrink-0 shadow-xs">
@@ -278,31 +234,27 @@ export default function EventAgentChatbot({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold text-stone-900">
-                InstaDeq Event Agent
+                InstaDeq Event Assistant
               </span>
-              <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                isRealLLM
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                  : 'bg-stone-100 text-stone-700 border border-stone-200'
-              }`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${isRealLLM ? 'bg-emerald-500' : 'bg-amber-500'} animate-pulse`} />
-                <span>{activeModel}</span>
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>AI Online</span>
               </span>
             </div>
             <p className="text-[11px] text-stone-500 mt-0.5">
-              Live conversational agent formulating requirements for {occasion}
+              Formulating setup requirements for {occasion}
             </p>
           </div>
         </div>
 
-        {/* Connect Real Gemini API Key Button */}
         <button
           type="button"
-          onClick={() => setShowKeyModal(true)}
-          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-stone-700 hover:text-black bg-white hover:bg-stone-50 border border-stone-300 px-3 py-1.5 rounded-xl transition-all cursor-pointer shadow-2xs self-start sm:self-auto"
+          onClick={() => triggerAgent(occasion, guestCount, venueStatus, '')}
+          disabled={isTyping}
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-stone-700 hover:text-black bg-white hover:bg-stone-50 border border-stone-300 px-3 py-1.5 rounded-xl transition-all cursor-pointer shadow-2xs self-start sm:self-auto disabled:opacity-50"
         >
-          <Key className="w-3.5 h-3.5 text-amber-500" />
-          <span>{savedKey ? 'Gemini Key Connected' : 'Connect Real AI Key'}</span>
+          <RotateCcw className={`w-3.5 h-3.5 ${isTyping ? 'animate-spin' : ''}`} />
+          <span>Reset Plan</span>
         </button>
       </div>
 
@@ -342,7 +294,7 @@ export default function EventAgentChatbot({
           {isTyping && (
             <div className="flex items-center gap-2 text-xs text-stone-500 italic py-1">
               <RefreshCw className="w-3.5 h-3.5 animate-spin text-stone-700" />
-              <span>Agent is thinking &amp; drafting checklist...</span>
+              <span>Assistant is formulating checklist...</span>
             </div>
           )}
           <div ref={chatBottomRef} />
@@ -376,7 +328,7 @@ export default function EventAgentChatbot({
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             disabled={isTyping}
-            placeholder={`Tell agent what to change (e.g. "pure veg with 2 bouncers", "no food")...`}
+            placeholder={`Tell assistant what to customize (e.g. "pure veg with 2 bouncers", "no food")...`}
             className="flex-1 text-xs px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-black font-medium disabled:opacity-60"
           />
           <button
@@ -438,93 +390,9 @@ export default function EventAgentChatbot({
         </div>
 
         <p className="text-[10px] text-stone-500 leading-normal">
-          Chat with the agent above to refine, or directly edit any line in this checklist. Certified organisers in Nagpur will formulate their quotations based strictly on this text.
+          Chat with the assistant above to customize, or edit any line in this checklist. Certified organisers in Nagpur will formulate their quotations based strictly on this text.
         </p>
       </div>
-
-      {/* 4. Gemini API Key Modal */}
-      {showKeyModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-2xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4">
-            <div className="flex items-center justify-between border-b border-stone-200 pb-3">
-              <div className="flex items-center gap-2">
-                <Key className="w-5 h-5 text-amber-500" />
-                <h3 className="text-sm font-bold text-stone-900">
-                  Connect Real Google Gemini API Key
-                </h3>
-              </div>
-              <button
-                onClick={() => setShowKeyModal(false)}
-                className="p-1 rounded-full text-stone-400 hover:text-black"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-xs text-stone-600 leading-relaxed">
-              To have your event checklist written by a 100% real live neural model, connect your free Google Gemini API key.
-            </p>
-
-            <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-1.5 text-[11px] text-stone-600">
-              <div className="font-semibold text-stone-800 flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>How to get your free key (10 seconds, zero credit card):</span>
-              </div>
-              <ol className="list-decimal pl-4 space-y-1 text-stone-600">
-                <li>Go to <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" className="text-[#E23744] font-bold underline inline-flex items-center gap-0.5">Google AI Studio <ExternalLink className="w-2.5 h-2.5" /></a></li>
-                <li>Sign in with any standard Google account.</li>
-                <li>Click <strong>&ldquo;Create API key&rdquo;</strong> and copy it here.</li>
-              </ol>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-stone-700 uppercase">
-                Your Gemini API Key
-              </label>
-              <input
-                type="password"
-                value={customKeyInput}
-                onChange={(e) => setCustomKeyInput(e.target.value)}
-                placeholder="AIzaSy..."
-                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-black font-mono"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              {savedKey && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    localStorage.removeItem('instadeq_gemini_key');
-                    setSavedKey('');
-                    setCustomKeyInput('');
-                    setActiveModel('InstaDeq Agent');
-                    setIsRealLLM(false);
-                    setShowKeyModal(false);
-                  }}
-                  className="text-xs font-semibold text-red-600 hover:text-red-700 px-3 py-2 cursor-pointer"
-                >
-                  Disconnect Key
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setShowKeyModal(false)}
-                className="text-xs font-semibold text-stone-600 px-3 py-2 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveKey}
-                className="text-xs font-bold bg-stone-900 hover:bg-black text-white px-4 py-2 rounded-xl transition-all shadow-xs cursor-pointer"
-              >
-                Save &amp; Connect Key
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
