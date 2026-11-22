@@ -203,8 +203,8 @@ export default function EventAgentChatbot({
   useEffect(() => {
     const initialWelcome =
       language === 'hinglish'
-        ? `Namaste! Main aapka InstaDeq Event Planning Assistant hoon Nagpur mein. Aapke "${occasion}" (${guestCount}, ${venueStatus === 'need_venue' ? 'Venue arrange karna hai' : locality + ' mein venue hai'}) ke liye plan taiyar hai. Isme kya add ya change karna chahenge?`
-        : `Hello! I'm your InstaDeq Event Planning Assistant. I see you're organizing a "${occasion}" for ${guestCount} (${venueStatus === 'need_venue' ? 'Need Venue' : 'Have Venue in ' + locality}). How would you like to customize your setup?`;
+        ? `Namaste! Main aapka InstaDeq Event Assistant hoon Nagpur mein. Aapke "${occasion}" (${guestCount}, ${venueStatus === 'need_venue' ? 'Venue arrange karna hai' : locality + ' mein venue hai'}) ke liye checklist ready hai. Kuch change ya add karna ho to batayein.`
+        : `Hello! I'm your InstaDeq Event Assistant. I've prepared your checklist for "${occasion}" (${guestCount}, ${venueStatus === 'need_venue' ? 'Need Venue' : 'Have Venue in ' + locality}). Let me know what to customize.`;
 
     setMessages([
       {
@@ -224,8 +224,8 @@ export default function EventAgentChatbot({
 
     const switchMsg =
       newLang === 'hinglish'
-        ? `Namaste! Language switch kar di gayi hai (Hinglish / हिंदी). Aap Hindi, Hinglish ya English mein batayein, main samajh jaunga. Setup mein kya badalna hai?`
-        : `Switched to English. Tell me how you'd like to refine your event checklist!`;
+        ? `Language Hinglish / हिंदी ho gayi hai. Normal Hindi ya Hinglish mein batayein, kya change karna hai?`
+        : `Switched to English. Tell me what you'd like to change or add.`;
 
     setMessages((prev) => [
       ...prev,
@@ -416,8 +416,8 @@ export default function EventAgentChatbot({
             disabled={isTyping}
             placeholder={
               language === 'hinglish'
-                ? `Assistant ko batayein kya customize karna hai (jaise "pure veg khana aur 2 bouncers", "no food")...`
-                : `Tell assistant what to customize (e.g. "pure veg with 2 bouncers", "no food")...`
+                ? `Kuch add ya change karna hai to yahan likhein (jaise "2 bouncers", "pure veg", "no food")...`
+                : `Tell assistant what you need (e.g. "pure veg with 2 bouncers", "no food")...`
             }
             className="flex-1 text-xs px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-black font-medium disabled:opacity-60"
           />
