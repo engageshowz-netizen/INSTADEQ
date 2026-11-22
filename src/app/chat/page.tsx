@@ -77,14 +77,18 @@ const QUICK_STARTERS = [
 ];
 
 const QUICK_PROMPTS_CHIPS = [
-  'Add 2 Bouncers & Security',
-  '100% Pure Veg / Jain Food',
-  'Add Live Chaat Counter',
-  'DJ & Party Lights Setup',
-  'No Food (Decor & Sound Only)',
-  'Keep Budget Under ₹25,000',
-  'Need AC Banquet Hall in Nagpur',
-  'Photographer & 4K Drone',
+  '💃 Sangeet Choreographer (Couple Dance)',
+  '📸 360 Video Booth + QR Download',
+  '🌿 Bridal & Guest Mehendi Artist',
+  '👗 Designer Lehenga & Sherwani Styling',
+  '💄 HD / Airbrush Bridal Makeup',
+  '🍸 Flair Bartender & Cocktail Bar',
+  '✨ Cold Pyro Sparks & Cloud Smoke',
+  '🥁 Nagpur Nasik Dhol Entry',
+  '🎧 DJ with Moving Heads & Subwoofers',
+  '🍽️ Pure Veg Buffet with Live Chaat',
+  '🍗 Authentic Nagpur Saoji Non-Veg',
+  '🛡️ 2 Bouncers & Security',
 ];
 
 export default function ChatScreenPage() {

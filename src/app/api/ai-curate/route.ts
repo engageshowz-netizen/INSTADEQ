@@ -116,7 +116,7 @@ If this asks to add, remove, or modify items: Confirm in [REPLY] and update [CHE
                   contents,
                   generationConfig: {
                     temperature: 0.35,
-                    maxOutputTokens: 1200,
+                    maxOutputTokens: 2048,
                   },
                 }),
               }
@@ -224,6 +224,46 @@ If this asks to add, remove, or modify items: Confirm in [REPLY] and update [CHE
       friendlyReply = isHinglish
         ? `Nagpur mein trained, uniformed bouncers ka rate ₹1,200 se ₹1,800 per person per shift hota hai. Catering helpers ₹600–₹900 per event aate hain.`
         : `In Nagpur, trained uniformed bouncers cost ₹1,200–₹1,800 per person per shift. Catering waitstaff and helpers cost ₹600–₹900 per event.`;
+    } else if (pLower.includes('choreo') || pLower.includes('dance') || pLower.includes('sangeet dance')) {
+      friendlyReply = isHinglish
+        ? `Nagpur mein sangeet couple dance choreography ₹6,000–₹12,000 mein hoti hai (3-5 songs, audio mashup editing aur 6-8 practice sessions ke sath). Full family sangeet package (8-12 songs + flashmob) ₹15,000–₹35,000 tak aata hai.`
+        : `In Nagpur, couple sangeet dance choreography ranges from ₹6,000–₹12,000 (3-5 songs with custom audio mashup and rehearsal sessions). Full family choreography (8-12 songs + flashmob) is ₹15,000–₹35,000.`;
+    } else if (pLower.includes('mehendi') || pLower.includes('mehndi') || pLower.includes('henna')) {
+      friendlyReply = isHinglish
+        ? `Bridal mehendi Nagpur mein ₹4,000–₹12,000 mein hoti hai (intricate portrait figure work, elbows aur legs included). Guest aur family mehendi ₹150–₹350 per hand aati hai organic dark-stain nilgiri henna ke sath.`
+        : `Bridal mehendi in Nagpur ranges from ₹4,000–₹12,000 (detailed bridal portraits up to elbows & calves). Guest mehendi is ₹150–₹350 per hand using 100% organic herbal henna.`;
+    } else if (pLower.includes('cloth') || pLower.includes('dress') || pLower.includes('designer') || pLower.includes('lehenga') || pLower.includes('sherwani') || pLower.includes('outfit')) {
+      friendlyReply = isHinglish
+        ? `Designer bridal lehengas rental ₹4,000–₹15,000 aur royal groom sherwanis ₹3,000–₹9,000 mein milti hain. Custom boutique tailoring Dharampeth WHC Road aur Sadar Poonam Chambers mein ₹5,000–₹25,000 mein hoti hai, aur Gandhibagh/Itwari mein fabrics wholesale milte hain.`
+        : `Bridal lehenga rentals cost ₹4,000–₹15,000 and groom sherwanis cost ₹3,000–₹9,000 in Nagpur. Designer boutiques in Dharampeth WHC Road and Sadar offer custom tailoring from ₹5,000–₹25,000+, while Gandhibagh/Itwari offer wholesale fabrics.`;
+    } else if (pLower.includes('makeup') || pLower.includes('mua') || pLower.includes('hair') || pLower.includes('bridal look')) {
+      friendlyReply = isHinglish
+        ? `HD bridal makeup (MAC/Kryolan with hairstyle, draping, lashes) ₹8,000–₹18,000 mein hota hai. Waterproof Airbrush bridal makeup ₹16,000–₹26,000, aur sangeet/cocktail party glam ₹3,500–₹6,500 per person aata hai.`
+        : `HD bridal makeup in Nagpur (MAC/Kryolan, hairstyle, draping & lashes) ranges from ₹8,000–₹18,000. Waterproof Airbrush makeup is ₹16,000–₹26,000, and sangeet/cocktail party glam is ₹3,500–₹6,500 per person.`;
+    } else if (pLower.includes('360') || pLower.includes('booth') || pLower.includes('selfie')) {
+      friendlyReply = isHinglish
+        ? `360 rotating slow-motion video booth ₹7,000–₹14,000 mein 4 hours ke liye setup hota hai (with instant QR/AirDrop video downloads for guests aur neon ring lights). Magic selfie mirror ₹12,000–₹20,000 aata hai.`
+        : `A 360 slow-motion video booth in Nagpur costs ₹7,000–₹14,000 for 3-4 hours with instant QR/AirDrop download for guests. Magic selfie mirrors range from ₹12,000–₹20,000.`;
+    } else if (pLower.includes('bartender') || pLower.includes('bar') || pLower.includes('cocktail') || pLower.includes('mocktail')) {
+      friendlyReply = isHinglish
+        ? `Professional flair bartender (bottle juggling aur signature drinks) ₹3,500–₹6,500 per shift charge karte hain. Molecular bar setup (liquid nitrogen drinks, popping boba, glassware & ice) ₹8,000–₹18,000 mein aata hai.`
+        : `Professional flair bartenders cost ₹3,500–₹6,500 per shift in Nagpur. Molecular bar setups with liquid nitrogen smoke and signature mocktails/cocktails range from ₹8,000–₹18,000.`;
+    } else if (pLower.includes('dhol') || pLower.includes('puneri') || pLower.includes('nasik dhol')) {
+      friendlyReply = isHinglish
+        ? `Nagpur Nasik Dhol aur Puneri Dhol troupe (6-10 artists Tashas ke sath) ₹5,000–₹12,000 mein high-energy baraat aur entry setup dete hain.`
+        : `A Nagpur Nasik Dhol / Puneri Dhol troupe of 6-10 percussionists with Tashas costs ₹5,000–₹12,000 for grand entries.`;
+    } else if (pLower.includes('pyro') || pLower.includes('smoke') || pLower.includes('dry ice') || pLower.includes('entry')) {
+      friendlyReply = isHinglish
+        ? `Indoor fire-safe cold pyro spark machines (4-6 shots) ₹3,000–₹6,000 mein aate hain. Dry ice heavy fog smoke (couple cloud walking first dance) ₹2,500–₹4,500 mein setup hota hai.`
+        : `Indoor fire-safe cold pyro spark machines (4-6 units) cost ₹3,000–₹6,000. Dry ice heavy fog for couple entry and first dance is ₹2,500–₹4,500.`;
+    } else if (pLower.includes('cake') || pLower.includes('dessert') || pLower.includes('waffle')) {
+      friendlyReply = isHinglish
+        ? `Custom aesthetic bento aur tier fondant cakes ₹1,000–₹1,800 per kg aate hain. Live Belgian waffle aur pancake counters ₹4,000–₹8,000 mein arrange hote hain.`
+        : `Custom bento and tier fondant cakes range from ₹1,000–₹1,800/kg in Nagpur. Live Belgian waffle and pancake counters are ₹4,000–₹8,000.`;
+    } else if (pLower.includes('tattoo') || pLower.includes('caricature') || pLower.includes('anchor') || pLower.includes('emcee') || pLower.includes('magician')) {
+      friendlyReply = isHinglish
+        ? `Live tattoo artists ₹3,500–₹7,000, caricature artists ₹3,500–₹6,500, aur bilingual event anchors ₹5,000–₹15,000 mein available hain.`
+        : `Live tattoo artists cost ₹3,500–₹7,000, live caricature artists cost ₹3,500–₹6,500, and professional bilingual anchors cost ₹5,000–₹15,000 in Nagpur.`;
     } else if (userPrompt) {
       friendlyReply = isHinglish
         ? `Theek hai! Aapke request ke mutabiq checklist update kar di hai.`

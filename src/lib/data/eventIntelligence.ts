@@ -118,6 +118,64 @@ NAGPUR REALISTIC MARKET PRICING BENCHMARKS (INR):
 - Round Tables with Banquet Cloth (5-6 seater): ₹150 – ₹250 per table.
 - Desert Air Coolers / High-Speed Misting Fans (Nagpur Heat): ₹600 – ₹1,200 per unit.
 - Waterproof German Hangar Tent / Shamiana: ₹14 – ₹22 per square foot.
+
+7. CHOREOGRAPHERS & DANCE TROUPES (SANGEET & PARTIES):
+- Sangeet Couple Dance Choreography: ₹6,000 – ₹12,000 (3-5 songs, 6-8 rehearsal sessions, custom mashup audio editing).
+- Full Sangeet Family Choreography (Bride & Groom squads, parents, grand finale flashmob): ₹15,000 – ₹35,000 (8-12 songs with audio track master).
+- Solo Performance / Sibling Act: ₹3,500 – ₹7,000.
+- Backup Dancers Troupe (4-6 professional dancers with props): ₹12,000 – ₹25,000.
+
+8. CLOTHES DESIGNERS, FASHION STYLISTS & RENTALS:
+- Bridal Lehenga Rental: ₹4,000 – ₹15,000 per event.
+- Groom Royal Sherwani, Indo-Western & Safa/Turban Rental: ₹3,000 – ₹9,000.
+- Custom Bridal & Sangeet Designer Tailoring: ₹5,000 – ₹25,000+ (Dharampeth WHC Road, Sadar Poonam Chambers, Gandhibagh fabric markets).
+- Professional Saree Draping & Dupatta Setting: ₹500 – ₹1,500 per person.
+- Personal Wardrobe Stylist for Pre-wedding & Sangeet: ₹8,000 – ₹20,000.
+
+9. MEHENDI ARTISTS (HENNA):
+- Bridal Mehendi (Full hands up to elbows, legs up to mid-calf, intricate portraits & bridal figures): ₹4,000 – ₹12,000.
+- Family & Guest Mehendi (Speed artists): ₹150 – ₹350 per hand.
+- Arabic / Indo-Western Minimalist Mehendi: ₹2,500 – ₹5,000.
+- 100% Organic Nilgiri Herbal Henna with clove smoke treatment for dark mahogany stain.
+
+10. MAKEUP & HAIR STYLISTS (MUA):
+- HD Bridal Makeup (MAC / Bobbi Brown / Kryolan): ₹8,000 – ₹18,000 (includes hair styling, saree draping, premium lashes, lenses).
+- Airbrush Bridal Makeup (High-definition, waterproof & sweatproof): ₹16,000 – ₹26,000.
+- Engagement, Sangeet & Cocktail Glam Makeup: ₹3,500 – ₹6,500 per person.
+- Groom Styling & Touch-up: ₹2,000 – ₹4,500.
+
+11. 360 ROTATING PHOTO BOOTH & VIRAL VISUALS:
+- 360 Slow-Motion Video Booth Platform: ₹7,000 – ₹14,000 (3-4 hours, pro ring lights, instant AirDrop/QR code download for guests, custom music overlay).
+- Magic Mirror Photo Booth: ₹12,000 – ₹20,000 (instant physical magnetic prints + live animated touchscreen props).
+- Custom Neon Aesthetic Photo Wall ('Better Together', 'Good Vibes Only', tropical foliage backdrop): ₹2,500 – ₹6,000.
+- 4K Aerial Drone Cinematic Operator: ₹5,000 – ₹10,000 per event.
+
+12. COCKTAIL BARTENDERS & MOLECULAR MIXOLOGY:
+- Flair Bartender (bottle juggling, fire tricks, signature mocktails/cocktails): ₹3,500 – ₹6,500 per shift.
+- Molecular & Premium Bar Setup (liquid nitrogen smoke, smoked cinnamon/rosemary, popping boba, glassware & ice tubs): ₹8,000 – ₹18,000.
+
+13. NAGPUR NASIK DHOL, BANDS & LIVE MUSICIANS:
+- Nagpur Nasik Dhol & Puneri Dhol Troupe (6-10 percussionists with Tashas): ₹5,000 – ₹12,000.
+- Acoustic Guitarist & Vocalist (Sundowner/Cocktail chill sessions): ₹6,000 – ₹12,000.
+- Sufi / Bollywood 4-Piece Live Band: ₹18,000 – ₹45,000.
+- Traditional Shehnai & Nagada for weddings/pooja: ₹4,000 – ₹8,000.
+
+14. SPECIAL EFFECTS (SFX) & GRAND ENTRIES:
+- Cold Pyro Spark Machines (indoor fire safe, smokeless, zero burn risk): ₹3,000 – ₹6,000 (4-6 shots).
+- Dry Ice Heavy Fog Smoke (Cloud walking first dance / stage reveal): ₹2,500 – ₹4,500.
+- CO2 Confetti & Streamer Cannons: ₹1,500 – ₹3,500.
+- Vintage Classic Open Car or Royal Decorated Horse Carriage Entry: ₹6,000 – ₹18,000.
+
+15. DESSERT BARS & CUSTOM BAKERY:
+- Custom Pinterest / Bento & Tier Fondant Cakes: ₹1,000 – ₹1,800 per kg.
+- Live Belgian Waffle & Churros Counter: ₹4,000 – ₹8,000.
+- Chocolate Fondue Fountain with fresh fruit & marshmallow skewers: ₹3,000 – ₹6,000.
+
+16. POP-UP ACTIVITIES & ENTERTAINMENT:
+- Live Temporary / Permanent Tattoo Artist Booth: ₹3,500 – ₹7,000.
+- Live Caricature Artist (instant guest sketches to take home): ₹3,500 – ₹6,500.
+- Standup Comedian & Interactive Game Emcee: ₹5,000 – ₹15,000.
+- Close-up Magician / Mentalist: ₹3,500 – ₹7,500.
 `;
 
 export const FORBIDDEN_WORDS = [
