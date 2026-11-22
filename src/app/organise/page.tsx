@@ -23,9 +23,9 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import OccasionSelector from '@/components/organise/OccasionSelector';
-import DynamicEventRequirements from '@/components/organise/DynamicEventRequirements';
+import TextOnlyAIAssistant from '@/components/organise/TextOnlyAIAssistant';
 import { getEventArchetype, EventArchetype } from '@/lib/data/occasionsData';
-import { generateAIBlueprint } from '@/lib/data/aiBlueprintService';
+import { generateAITextPlan } from '@/lib/data/aiTextCurator';
 
 const GUEST_RANGES = [
   'Under 50 guests',
@@ -45,15 +45,15 @@ export default function OrganisePage() {
 
   const [selectedArchetype, setSelectedArchetype] = useState<EventArchetype>('house_party');
 
-  // Pre-fill initial dynamic requirements with recommended AI blueprint
-  const initialBlueprint = generateAIBlueprint('House Party', 'house_party', 'standard');
-  const [dynamicReqs, setDynamicReqs] = useState({
-    section1: initialBlueprint.section1,
-    section2: initialBlueprint.section2,
-    section3: initialBlueprint.section3,
-    section4: initialBlueprint.section4,
-    additionalNotes: '',
-  });
+  // Pre-fill initial dynamic requirements with recommended AI text blueprint
+  const [aiRequirementsText, setAiRequirementsText] = useState(() =>
+    generateAITextPlan({
+      occasion: 'House Party',
+      archetype: 'house_party',
+      guestCount: GUEST_RANGES[1],
+      locality: 'Nagpur',
+    })
+  );
 
   const [formData, setFormData] = useState({
     customerName: user?.fullName || '',
@@ -68,37 +68,28 @@ export default function OrganisePage() {
     venueAddress: location?.formattedAddress || '',
   });
 
-  // When user picks a new occasion, automatically curate the AI blueprint
+  // When user picks a new occasion, automatically curate the AI text plan
   const handleSelectOccasion = (name: string, arch: EventArchetype) => {
     setFormData((prev) => ({ ...prev, eventType: name }));
     setSelectedArchetype(arch);
-    const newBp = generateAIBlueprint(name, arch, 'standard', formData.guestCount);
-    setDynamicReqs((prev) => ({
-      ...prev,
-      section1: newBp.section1,
-      section2: newBp.section2,
-      section3: newBp.section3,
-      section4: newBp.section4,
-    }));
+    const newText = generateAITextPlan({
+      occasion: name,
+      archetype: arch,
+      guestCount: formData.guestCount,
+      locality: location?.locality || 'Nagpur',
+    });
+    setAiRequirementsText(newText);
   };
 
   const handleGuestCountChange = (count: string) => {
     setFormData((prev) => ({ ...prev, guestCount: count }));
-    const newBp = generateAIBlueprint(formData.eventType, selectedArchetype, 'standard', count);
-    setDynamicReqs((prev) => ({
-      ...prev,
-      section1: newBp.section1,
-      section2: newBp.section2,
-      section3: newBp.section3,
-      section4: newBp.section4,
-    }));
-  };
-
-  const handleDynamicChange = (key: string, value: string) => {
-    setDynamicReqs((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
+    const newText = generateAITextPlan({
+      occasion: formData.eventType,
+      archetype: selectedArchetype,
+      guestCount: count,
+      locality: location?.locality || 'Nagpur',
+    });
+    setAiRequirementsText(newText);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -117,14 +108,11 @@ export default function OrganisePage() {
     setIsSubmitting(true);
     setErrorMessage('');
 
-    const fullCustomDetails = `
-[EVENT ASKS - ${formData.eventType}]
-- Primary Setup: ${dynamicReqs.section1 || 'Standard setup'}
-- Layout / Space: ${dynamicReqs.section2 || 'As required'}
-- Food & Catering: ${dynamicReqs.section3 || 'Standard catering'}
-- Sound & Staffing: ${dynamicReqs.section4 || 'Standard coordination'}
-- Additional Notes: ${dynamicReqs.additionalNotes || 'None'}
-`.trim();
+    const extractedBulletServices = aiRequirementsText
+      .split('\n')
+      .filter((line) => line.trim().startsWith('•') || line.trim().startsWith('-'))
+      .map((line) => line.replace(/^[•\-]\s*/, '').trim())
+      .filter(Boolean);
 
     try {
       const res = await fetch('/api/organise', {
@@ -142,14 +130,9 @@ export default function OrganisePage() {
           budget: formData.budget.trim(),
           locality: location?.locality || formData.locality || 'Nagpur',
           venueAddress: formData.venueAddress,
-          requiredServices: [
-            dynamicReqs.section1,
-            dynamicReqs.section2,
-            dynamicReqs.section3,
-            dynamicReqs.section4,
-          ].filter(Boolean),
-          eventDetails: fullCustomDetails,
-          themePreference: dynamicReqs.section1 || formData.eventType,
+          requiredServices: extractedBulletServices.length > 0 ? extractedBulletServices : [formData.eventType],
+          eventDetails: aiRequirementsText.trim(),
+          themePreference: formData.eventType,
         }),
       });
 
@@ -387,13 +370,13 @@ export default function OrganisePage() {
               </div>
             </div>
 
-            {/* Section 3: AI CURATED SHORTLIST & CUSTOMIZABLE REQUIREMENTS */}
-            <DynamicEventRequirements
-              archetype={selectedArchetype}
-              eventName={formData.eventType}
+            {/* Section 3: AI Text-Only Assistant (100% Editable Text) */}
+            <TextOnlyAIAssistant
+              occasion={formData.eventType}
               guestCount={formData.guestCount}
-              requirements={dynamicReqs}
-              onChange={handleDynamicChange}
+              locality={location?.locality || formData.locality || 'Nagpur'}
+              requirementsText={aiRequirementsText}
+              onChangeText={(newText) => setAiRequirementsText(newText)}
             />
 
             {/* Section 4: Write Your Budget Directly (NO Range Dropdowns) */}
