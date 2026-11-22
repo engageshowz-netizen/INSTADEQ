@@ -4,7 +4,15 @@ import { generateAITextPlan } from '@/lib/data/aiTextCurator';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { occasion, guestCount, locality, venueStatus, userPrompt } = body;
+    const {
+      occasion,
+      guestCount,
+      locality,
+      venueStatus,
+      userPrompt,
+      chatHistory,
+      customApiKey,
+    } = body;
 
     if (!occasion) {
       return NextResponse.json(
@@ -13,71 +21,165 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check if an external LLM / Gemini API Key is available in the environment
-    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-    if (apiKey) {
+    // Check for API key (Client provided or Server Environment)
+    const geminiKey =
+      customApiKey ||
+      process.env.GEMINI_API_KEY ||
+      process.env.GOOGLE_API_KEY;
+
+    const groqKey = process.env.GROQ_API_KEY;
+
+    // 1. If Gemini API key is available, call real Google Gemini 1.5 Flash
+    if (geminiKey) {
       try {
+        const systemPrompt = `You are InstaDeq's professional AI event planning agent in Nagpur, Maharashtra.
+You help customers plan and specify their event setup, decor, catering, sound, and staffing.
+
+Current Client Specifications:
+- Occasion: ${occasion}
+- Guest Scale: ${guestCount || '20 - 30 guests'}
+- Locality: ${locality || 'Nagpur'}
+- Venue Status: ${venueStatus === 'need_venue' ? 'Client needs venue assistance in Nagpur' : 'Client has venue'}
+
+Your Goal:
+1. Provide a short, friendly, helpful 1-2 sentence response to the client.
+2. Provide an updated, concise 4 to 6 bullet point setup checklist strictly formatted as:
+[CHECKLIST]
+• Decor: [brief setup description]
+• Seating: [seating / furniture layout for ${guestCount}]
+• Food: [catering menu tailored to client instructions, or omitted if client said 'no food']
+• Sound: [audio and lighting setup]
+• Staff: [bouncers, bartenders, or coordinators requested]
+[/CHECKLIST]
+
+STRICT RULES:
+- Exactly 4 to 6 bullet lines inside [CHECKLIST]...[/CHECKLIST].
+- Each line starts with '• Category: '.
+- If client says 'no food', omit the Food bullet.
+- If client asks for specific items (e.g. 2 bouncers, pure veg, live chaat, under 25k), include them.`;
+
+        const contents: any[] = [];
+        
+        // Include chat history if present
+        if (Array.isArray(chatHistory) && chatHistory.length > 0) {
+          for (const msg of chatHistory.slice(-6)) {
+            contents.push({
+              role: msg.role === 'user' ? 'user' : 'model',
+              parts: [{ text: msg.content }],
+            });
+          }
+        }
+
+        const userMessage = userPrompt
+          ? `Client Request: ${userPrompt}\nPlease formulate/update the checklist for ${occasion} (${guestCount}, ${venueStatus}).`
+          : `Please formulate the initial short setup checklist for ${occasion} (${guestCount}, ${venueStatus}).`;
+
+        contents.push({
+          role: 'user',
+          parts: [{ text: userMessage }],
+        });
+
         const geminiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [
-                {
-                  parts: [
-                    {
-                      text: `You are InstaDeq's expert event planning AI agent for Nagpur, Maharashtra.
-Task: Create an ultra-short, concise 4 to 6 bullet point setup checklist tailored to the client's occasion, guest scale, venue, and custom requests.
-
-Occasion: ${occasion}
-Guest Scale: ${guestCount || '20 - 30 guests'}
-Locality: ${locality || 'Nagpur'}
-Venue: ${venueStatus === 'need_venue' ? 'Client needs a venue in Nagpur' : 'Client has venue'}
-Client Custom Adjustments: ${userPrompt || 'None'}
-
-STRICT RULES:
-1. Exactly 4 to 6 short, punchy bullet points.
-2. Format:
-• Decor: [short description]
-• Seating: [short description]
-• Food: [short description]
-• Sound: [short description]
-• Staff: [short description]
-3. If the user said 'no food' or 'only decor and sound', omit the food line completely.
-4. If the user asked for specific items (e.g. '2 bouncers', 'pure veg', 'live chaat'), include them.
-5. NO headings, NO title, NO markdown bolding (**), NO conversational intros or outros. Output ONLY the short bullet lines.`
-                    }
-                  ]
-                }
-              ],
+              systemInstruction: {
+                parts: [{ text: systemPrompt }],
+              },
+              contents,
               generationConfig: {
                 temperature: 0.3,
-                maxOutputTokens: 250,
-              }
-            })
+                maxOutputTokens: 400,
+              },
+            }),
           }
         );
 
         if (geminiRes.ok) {
           const geminiData = await geminiRes.json();
-          const candidateText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (candidateText && candidateText.trim().length > 10) {
+          const rawReply = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          
+          let botReply = '';
+          let textPlan = '';
+
+          if (rawReply.includes('[CHECKLIST]') && rawReply.includes('[/CHECKLIST]')) {
+            const parts = rawReply.split('[CHECKLIST]');
+            botReply = parts[0].trim();
+            textPlan = parts[1].split('[/CHECKLIST]')[0].trim();
+          } else {
+            // Fallback parsing if tags weren't followed strictly
+            const lines = rawReply.split('\n');
+            const bulletLines = lines.filter((l: string) => l.trim().startsWith('•') || l.trim().startsWith('-'));
+            const textLines = lines.filter((l: string) => !l.trim().startsWith('•') && !l.trim().startsWith('-') && l.trim().length > 0);
+            textPlan = bulletLines.join('\n');
+            botReply = textLines.join(' ').trim();
+          }
+
+          if (textPlan && textPlan.length > 15) {
             return NextResponse.json({
               success: true,
-              textPlan: candidateText.trim(),
+              botReply: botReply || `I've updated your setup checklist for ${occasion} below.`,
+              textPlan,
               occasion,
               guestCount,
-              agent: 'gemini-1.5-flash',
+              agent: 'Google Gemini 1.5 Flash (Live LLM)',
+              isRealLLM: true,
             });
           }
         }
       } catch (geminiErr) {
-        console.warn('Gemini call failed, falling back to local trained agent:', geminiErr);
+        console.warn('Gemini call error:', geminiErr);
       }
     }
 
-    // Trained local agent fallback (fast, deterministic, high quality, 4-6 lines)
+    // 2. If Groq API key is available, call Groq (Llama 3.3 70B)
+    if (groqKey) {
+      try {
+        const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${groqKey}`,
+          },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            messages: [
+              {
+                role: 'system',
+                content: `You are InstaDeq's professional event planning AI in Nagpur. Generate an ultra-short 4 to 6 bullet checklist strictly in format:\n[CHECKLIST]\n• Decor: ...\n• Seating: ...\n• Food: ...\n• Sound: ...\n• Staff: ...\n[/CHECKLIST]`,
+              },
+              {
+                role: 'user',
+                content: `Occasion: ${occasion}, Guests: ${guestCount}, Venue: ${venueStatus}, Request: ${userPrompt || 'standard'}`,
+              },
+            ],
+            temperature: 0.3,
+            max_tokens: 300,
+          }),
+        });
+
+        if (groqRes.ok) {
+          const groqData = await groqRes.json();
+          const content = groqData.choices?.[0]?.message?.content || '';
+          if (content.includes('[CHECKLIST]')) {
+            const plan = content.split('[CHECKLIST]')[1].split('[/CHECKLIST]')[0].trim();
+            return NextResponse.json({
+              success: true,
+              botReply: `Generated custom requirements for ${occasion}.`,
+              textPlan: plan,
+              agent: 'Groq Llama 3.3 (Live LLM)',
+              isRealLLM: true,
+            });
+          }
+        }
+      } catch (groqErr) {
+        console.warn('Groq call error:', groqErr);
+      }
+    }
+
+    // 3. High-Quality Deterministic Trained Agent Fallback
     const textPlan = generateAITextPlan({
       occasion,
       guestCount: guestCount || '20 - 30 guests',
@@ -86,12 +188,18 @@ STRICT RULES:
       userPrompt: userPrompt || '',
     });
 
+    const friendlyReply = userPrompt
+      ? `Understood! I've updated your requirements checklist with "${userPrompt}" for ${occasion} (${guestCount}).`
+      : `I've prepared a shortlisted 5-point setup plan for your ${occasion} (${guestCount}) below.`;
+
     return NextResponse.json({
       success: true,
+      botReply: friendlyReply,
       textPlan,
       occasion,
       guestCount,
-      agent: 'instadeq-trained-agent',
+      agent: 'InstaDeq Trained Agent (Connect Gemini Key for Live Neural LLM)',
+      isRealLLM: false,
     });
   } catch (err: any) {
     console.error('AI Curate error:', err);

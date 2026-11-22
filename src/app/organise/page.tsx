@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import OccasionSelector from '@/components/organise/OccasionSelector';
-import TextOnlyAIAssistant from '@/components/organise/TextOnlyAIAssistant';
+import EventAgentChatbot from '@/components/organise/EventAgentChatbot';
 import { getEventArchetype, EventArchetype } from '@/lib/data/occasionsData';
 import { generateAITextPlan } from '@/lib/data/aiTextCurator';
 
@@ -483,8 +483,8 @@ export default function OrganisePage() {
               </div>
             </div>
 
-            {/* Section 3: AI Text-Only Assistant (100% Editable Text) */}
-            <TextOnlyAIAssistant
+            {/* Section 3: AI Event Agent Chatbot & Live Synchronized Checklist */}
+            <EventAgentChatbot
               occasion={formData.eventType}
               guestCount={formData.guestCount}
               locality={location?.locality || formData.locality || 'Nagpur'}
