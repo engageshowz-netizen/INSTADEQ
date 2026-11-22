@@ -61,10 +61,18 @@ export default function EventAgentChatbot({
   const [isStreaming, setIsStreaming] = useState(false);
   const [hasCopied, setHasCopied] = useState(false);
   const [language, setLanguage] = useState<'en' | 'hinglish'>('en');
+  const [mounted, setMounted] = useState(false);
 
   const chatBottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const streamTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const prevOccasionRef = useRef<string>(occasion);
+  const isInitialMountRef = useRef<boolean>(true);
+
+  // Mount detection for clean SSR hydration
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Clear timers on unmount
   useEffect(() => {
@@ -73,7 +81,7 @@ export default function EventAgentChatbot({
     };
   }, []);
 
-  // Auto-scroll chat
+  // Auto-scroll chat when messages update
   useEffect(() => {
     chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
@@ -106,13 +114,15 @@ export default function EventAgentChatbot({
     targetGuests: string,
     targetVenueStatus: 'have_venue' | 'need_venue',
     userMessageText: string = '',
-    overrideLanguage?: 'en' | 'hinglish'
+    overrideLanguage?: 'en' | 'hinglish',
+    existingHistory?: ChatMessage[]
   ) => {
     setIsTyping(true);
     const activeLang = overrideLanguage || language;
+    const historySource = existingHistory || messages;
 
     try {
-      const historyPayload = messages.map((m) => ({
+      const historyPayload = historySource.map((m) => ({
         role: m.role === 'user' ? 'user' : 'assistant',
         content: m.text,
       }));
@@ -133,7 +143,6 @@ export default function EventAgentChatbot({
 
       const data = await res.json();
       if (data.success) {
-        // Add Agent message to chat
         const replyText =
           data.botReply ||
           (activeLang === 'hinglish'
@@ -180,11 +189,11 @@ export default function EventAgentChatbot({
 
     const reply = userMessageText
       ? (activeLang === 'hinglish'
-          ? `Aapke ${targetOccasion} ke liye "${userMessageText}" add kar diya gaya hai.`
-          : `Updated your checklist with "${userMessageText}" for ${targetOccasion}.`)
+          ? `Theek hai, "${userMessageText}" add kar diya hai.`
+          : `Got it! Added "${userMessageText}" to your checklist.`)
       : (activeLang === 'hinglish'
-          ? `${targetOccasion} (${targetGuests}) ke liye 5 zaroori setup items taiyar hain.`
-          : `Shortlisted setup items for ${targetOccasion} (${targetGuests}).`);
+          ? `${targetOccasion} ke liye zaroori setup points ready hain.`
+          : `Setup checklist ready for ${targetOccasion}.`);
 
     setMessages((prev) => [
       ...prev,
@@ -199,63 +208,84 @@ export default function EventAgentChatbot({
     streamText(plan);
   };
 
-  // Initial welcome message and generation on load or spec switch
+  // Handle Initial Welcome & Occasion Switch without wiping active user conversation
   useEffect(() => {
-    const initialWelcome =
-      language === 'hinglish'
-        ? `Namaste! Main aapka InstaDeq Event Assistant hoon Nagpur mein. Aapke "${occasion}" (${guestCount}, ${venueStatus === 'need_venue' ? 'Venue arrange karna hai' : locality + ' mein venue hai'}) ke liye checklist ready hai. Kuch change ya add karna ho to batayein.`
-        : `Hello! I'm your InstaDeq Event Assistant. I've prepared your checklist for "${occasion}" (${guestCount}, ${venueStatus === 'need_venue' ? 'Need Venue' : 'Have Venue in ' + locality}). Let me know what to customize.`;
+    if (!mounted) return;
 
-    setMessages([
-      {
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false;
+      prevOccasionRef.current = occasion;
+
+      const initialWelcome =
+        language === 'hinglish'
+          ? `Namaste! Main aapka InstaDeq Event Assistant hoon Nagpur mein. Aapke "${occasion}" (${guestCount}, ${venueStatus === 'need_venue' ? 'Venue chahiye' : locality + ' mein venue hai'}) ke liye checklist ready hai. Kuch change ya add karna ho to batayein.`
+          : `Hello! I'm your InstaDeq Event Assistant. I've prepared your checklist for "${occasion}" (${guestCount}, ${venueStatus === 'need_venue' ? 'Need Venue' : 'Have Venue in ' + locality}). Let me know what to customize.`;
+
+      const welcomeMsg: ChatMessage = {
         id: `initial_welcome_${Date.now()}`,
         role: 'agent',
         text: initialWelcome,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      },
-    ]);
+      };
 
-    triggerAgent(occasion, guestCount, venueStatus, '', language);
-  }, [occasion, guestCount, venueStatus]);
+      setMessages([welcomeMsg]);
+      triggerAgent(occasion, guestCount, venueStatus, '', language, [welcomeMsg]);
+      return;
+    }
+
+    // If occasion truly changed, notify the chat and re-formulate
+    if (prevOccasionRef.current !== occasion) {
+      prevOccasionRef.current = occasion;
+      const occasionNotice: ChatMessage = {
+        id: `occ_change_${Date.now()}`,
+        role: 'agent',
+        text:
+          language === 'hinglish'
+            ? `Occasion badal kar "${occasion}" kar diya gaya hai. Iske hisaab se checklist update kar raha hoon.`
+            : `Occasion updated to "${occasion}". Formulating new checklist now.`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+
+      setMessages((prev) => [...prev, occasionNotice]);
+      triggerAgent(occasion, guestCount, venueStatus, '', language);
+    }
+  }, [mounted, occasion]);
 
   const handleLanguageSwitch = (newLang: 'en' | 'hinglish') => {
     if (newLang === language) return;
     setLanguage(newLang);
 
-    const switchMsg =
-      newLang === 'hinglish'
-        ? `Language Hinglish / हिंदी ho gayi hai. Normal Hindi ya Hinglish mein batayein, kya change karna hai?`
-        : `Switched to English. Tell me what you'd like to change or add.`;
+    const switchMsg: ChatMessage = {
+      id: `lang_switch_${Date.now()}`,
+      role: 'agent',
+      text:
+        newLang === 'hinglish'
+          ? `Language Hinglish / हिंदी ho gayi hai. Normal Hindi ya Hinglish mein batayein, kya change karna hai?`
+          : `Switched to English. Tell me what you'd like to change or add.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `lang_switch_${Date.now()}`,
-        role: 'agent',
-        text: switchMsg,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      },
-    ]);
-
+    setMessages((prev) => [...prev, switchMsg]);
     triggerAgent(occasion, guestCount, venueStatus, '', newLang);
   };
 
   const handleSendMessage = (textToSend: string) => {
-    if (!textToSend.trim() || isTyping) return;
+    const trimmed = textToSend.trim();
+    if (!trimmed || isTyping) return;
 
-    // Add user message to chat
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `msg_${Date.now()}_user`,
-        role: 'user',
-        text: textToSend.trim(),
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      },
-    ]);
+    const userMsg: ChatMessage = {
+      id: `msg_${Date.now()}_user`,
+      role: 'user',
+      text: trimmed,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
 
+    // Update messages and pass updated history directly to avoid closure lag
+    const nextHistory = [...messages, userMsg];
+    setMessages(nextHistory);
     setInputText('');
-    triggerAgent(occasion, guestCount, venueStatus, textToSend.trim(), language);
+
+    triggerAgent(occasion, guestCount, venueStatus, trimmed, language, nextHistory);
   };
 
   const handleCopyText = async () => {
@@ -290,8 +320,8 @@ export default function EventAgentChatbot({
             </div>
             <p className="text-[11px] text-stone-500 mt-0.5">
               {language === 'hinglish'
-                ? `${occasion} ke liye setup checklist taiyar ho rahi hai`
-                : `Formulating setup requirements for ${occasion}`}
+                ? `${occasion} ke liye setup checklist`
+                : `Setup requirements for ${occasion}`}
             </p>
           </div>
         </div>
@@ -362,13 +392,15 @@ export default function EventAgentChatbot({
                 }`}
               >
                 <p>{msg.text}</p>
-                <span
-                  className={`block text-[9px] mt-1 text-right ${
-                    msg.role === 'user' ? 'text-stone-300' : 'text-stone-400'
-                  }`}
-                >
-                  {msg.timestamp}
-                </span>
+                {mounted && (
+                  <span
+                    className={`block text-[9px] mt-1 text-right ${
+                      msg.role === 'user' ? 'text-stone-300' : 'text-stone-400'
+                    }`}
+                  >
+                    {msg.timestamp}
+                  </span>
+                )}
               </div>
             </div>
           ))}
@@ -393,7 +425,11 @@ export default function EventAgentChatbot({
               key={prompt}
               type="button"
               disabled={isTyping}
-              onClick={() => handleSendMessage(prompt)}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleSendMessage(prompt);
+              }}
               className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 transition-all cursor-pointer shadow-2xs disabled:opacity-50 hover:border-stone-400 whitespace-nowrap"
             >
               + {prompt}
@@ -401,35 +437,40 @@ export default function EventAgentChatbot({
           ))}
         </div>
 
-        {/* Chat Input Bar */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSendMessage(inputText);
-          }}
-          className="p-2 sm:p-2.5 bg-white border-t border-stone-200 flex items-center gap-2"
-        >
+        {/* Chat Input Bar - Uses DIV (NOT FORM) to prevent parent form submission */}
+        <div className="p-2 sm:p-2.5 bg-white border-t border-stone-200 flex items-center gap-2">
           <input
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            disabled={isTyping}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                handleSendMessage(inputText);
+              }
+            }}
             placeholder={
               language === 'hinglish'
                 ? `Kuch add ya change karna hai to yahan likhein (jaise "2 bouncers", "pure veg", "no food")...`
                 : `Tell assistant what you need (e.g. "pure veg with 2 bouncers", "no food")...`
             }
-            className="flex-1 text-xs px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-black font-medium disabled:opacity-60"
+            className="flex-1 text-xs px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:border-black font-medium"
           />
           <button
-            type="submit"
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleSendMessage(inputText);
+            }}
             disabled={isTyping || !inputText.trim()}
             className="inline-flex items-center gap-1.5 bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
           >
             <Send className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Send</span>
           </button>
-        </form>
+        </div>
       </div>
 
       {/* 3. Real-Time Synchronized Editable Checklist */}
@@ -479,7 +520,7 @@ export default function EventAgentChatbot({
 
         <p className="text-[10px] text-stone-500 leading-normal">
           {language === 'hinglish'
-            ? 'Assistant ke sath chat karke badlav karein, ya sidhe is box mein text edit karein. Nagpur ke verified organisers isi ke aadhar par quotation denge.'
+            ? 'Chat me batayein ya direct is box me edit karein. Nagpur ke verified organisers isi ke aadhar par quotation denge.'
             : 'Chat with the assistant above to customize, or edit any line in this checklist. Certified organisers in Nagpur will formulate their quotations based strictly on this text.'}
         </p>
       </div>
