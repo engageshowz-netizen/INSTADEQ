@@ -79,8 +79,8 @@ STRICT RULES:
           parts: [{ text: userMessage }],
         });
 
-        const geminiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`,
+        let geminiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -97,6 +97,27 @@ STRICT RULES:
           }
         );
 
+        // Fallback to gemini-3.8-flash if 3.5 is busy
+        if (!geminiRes.ok) {
+          geminiRes = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${geminiKey}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                systemInstruction: {
+                  parts: [{ text: systemPrompt }],
+                },
+                contents,
+                generationConfig: {
+                  temperature: 0.3,
+                  maxOutputTokens: 400,
+                },
+              }),
+            }
+          );
+        }
+
         if (geminiRes.ok) {
           const geminiData = await geminiRes.json();
           const rawReply = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || '';
@@ -106,7 +127,7 @@ STRICT RULES:
 
           if (rawReply.includes('[CHECKLIST]') && rawReply.includes('[/CHECKLIST]')) {
             const parts = rawReply.split('[CHECKLIST]');
-            botReply = parts[0].trim();
+            botReply = parts[0].replace('[REPLY]', '').replace('[/REPLY]', '').trim();
             textPlan = parts[1].split('[/CHECKLIST]')[0].trim();
           } else {
             // Fallback parsing if tags weren't followed strictly
@@ -114,7 +135,7 @@ STRICT RULES:
             const bulletLines = lines.filter((l: string) => l.trim().startsWith('•') || l.trim().startsWith('-'));
             const textLines = lines.filter((l: string) => !l.trim().startsWith('•') && !l.trim().startsWith('-') && l.trim().length > 0);
             textPlan = bulletLines.join('\n');
-            botReply = textLines.join(' ').trim();
+            botReply = textLines.join(' ').replace('[REPLY]', '').replace('[/REPLY]', '').trim();
           }
 
           if (textPlan && textPlan.length > 15) {
@@ -124,7 +145,7 @@ STRICT RULES:
               textPlan,
               occasion,
               guestCount,
-              agent: 'Google Gemini 1.5 Flash (Live LLM)',
+              agent: 'Google Gemini 3.5 Flash (Live Neural LLM)',
               isRealLLM: true,
             });
           }

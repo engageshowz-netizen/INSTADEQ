@@ -55,8 +55,8 @@ export default function EventAgentChatbot({
   const [isTyping, setIsTyping] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [hasCopied, setHasCopied] = useState(false);
-  const [activeModel, setActiveModel] = useState<string>('InstaDeq Agent');
-  const [isRealLLM, setIsRealLLM] = useState<boolean>(false);
+  const [activeModel, setActiveModel] = useState<string>('Google Gemini 3.5 Flash');
+  const [isRealLLM, setIsRealLLM] = useState<boolean>(true);
 
   // Gemini API Key Modal
   const [showKeyModal, setShowKeyModal] = useState(false);
