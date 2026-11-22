@@ -12,6 +12,7 @@ export async function POST(request: Request) {
       userPrompt,
       chatHistory,
       customApiKey,
+      language = 'en',
     } = body;
 
     if (!occasion) {
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
       );
     }
 
+    const isHinglish = language === 'hinglish' || language === 'hi';
+
     // Check for API key (Client provided or Server Environment)
     const geminiKey =
       customApiKey ||
@@ -29,25 +32,27 @@ export async function POST(request: Request) {
 
     const groqKey = process.env.GROQ_API_KEY;
 
-    // 1. If Gemini API key is available, call real Google Gemini 1.5 Flash
+    // 1. If Gemini API key is available, call real Google Gemini
     if (geminiKey) {
       try {
-        const systemPrompt = `You are InstaDeq's professional AI event planning agent in Nagpur, Maharashtra.
-You help customers plan and specify their event setup, decor, catering, sound, and staffing.
+        const systemPrompt = `You are InstaDeq's professional AI event planning assistant in Nagpur, Maharashtra.
+You help clients plan and specify their event setup, decor, catering, sound, and staffing.
 
 Current Client Specifications:
 - Occasion: ${occasion}
 - Guest Scale: ${guestCount || '20 - 30 guests'}
 - Locality: ${locality || 'Nagpur'}
 - Venue Status: ${venueStatus === 'need_venue' ? 'Client needs venue assistance in Nagpur' : 'Client has venue'}
+- Language Mode: ${isHinglish ? 'Hinglish (Natural conversational Hindi written in Latin/English alphabet with common event terms, as spoken casually in Nagpur)' : 'English'}
 
 Your Goal:
 1. Provide a short, friendly, helpful 1-2 sentence response to the client.
+${isHinglish ? '- Write your response in natural, warm Hinglish (e.g. "Bilkul! Aapke birthday party ke liye pure veg catering aur 2 security bouncers checklist mein add kar diye hain.").' : '- Write your response in clear, warm English.'}
 2. Provide an updated, concise 4 to 6 bullet point setup checklist strictly formatted as:
 [CHECKLIST]
 • Decor: [brief setup description]
 • Seating: [seating / furniture layout for ${guestCount}]
-• Food: [catering menu tailored to client instructions, or omitted if client said 'no food']
+• Food: [catering menu tailored to client instructions, or omitted if client said 'no food' or 'khana nahi']
 • Sound: [audio and lighting setup]
 • Staff: [bouncers, bartenders, or coordinators requested]
 [/CHECKLIST]
@@ -55,8 +60,10 @@ Your Goal:
 STRICT RULES:
 - Exactly 4 to 6 bullet lines inside [CHECKLIST]...[/CHECKLIST].
 - Each line starts with '• Category: '.
-- If client says 'no food', omit the Food bullet.
-- If client asks for specific items (e.g. 2 bouncers, pure veg, live chaat, under 25k), include them.`;
+- ALWAYS understand both English, Hinglish (e.g. 'bhai 2 bouncer chahiye aur live chaat counter'), and Hindi prompts equally well.
+- If client says 'no food' or 'khana nahi chahiye', omit the Food bullet.
+- If client asks for specific items (e.g. 2 bouncers, pure veg, live chaat, under 25k), include them.
+- Do NOT use emojis.`;
 
         const contents: any[] = [];
         
@@ -71,8 +78,8 @@ STRICT RULES:
         }
 
         const userMessage = userPrompt
-          ? `Client Request: ${userPrompt}\nPlease formulate/update the checklist for ${occasion} (${guestCount}, ${venueStatus}).`
-          : `Please formulate the initial short setup checklist for ${occasion} (${guestCount}, ${venueStatus}).`;
+          ? `Client Request: ${userPrompt}\nPlease formulate/update the checklist for ${occasion} (${guestCount}, ${venueStatus}) in ${isHinglish ? 'Hinglish' : 'English'}.`
+          : `Please formulate the initial short setup checklist for ${occasion} (${guestCount}, ${venueStatus}) in ${isHinglish ? 'Hinglish' : 'English'}.`;
 
         contents.push({
           role: 'user',
@@ -210,8 +217,12 @@ STRICT RULES:
     });
 
     const friendlyReply = userPrompt
-      ? `Understood! I've updated your requirements checklist with "${userPrompt}" for ${occasion} (${guestCount}).`
-      : `I've prepared a shortlisted 5-point setup plan for your ${occasion} (${guestCount}) below.`;
+      ? (isHinglish
+          ? `Samajh gaya! Aapki checklist ko "${userPrompt}" ke hisab se update kar diya hai.`
+          : `Understood! I've updated your requirements checklist with "${userPrompt}" for ${occasion} (${guestCount}).`)
+      : (isHinglish
+          ? `Aapke ${occasion} (${guestCount}) ke liye 5-point setup plan niche taiyar hai.`
+          : `I've prepared a shortlisted 5-point setup plan for your ${occasion} (${guestCount}) below.`);
 
     return NextResponse.json({
       success: true,
@@ -219,7 +230,7 @@ STRICT RULES:
       textPlan,
       occasion,
       guestCount,
-      agent: 'InstaDeq Trained Agent (Connect Gemini Key for Live Neural LLM)',
+      agent: 'InstaDeq Event Assistant',
       isRealLLM: false,
     });
   } catch (err: any) {
