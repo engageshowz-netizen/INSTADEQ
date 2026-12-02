@@ -64,9 +64,16 @@ export default function OrganisePage() {
 
   const formTopRef = useRef<HTMLDivElement>(null);
 
-  // Preload plan if user originated from /chat
+  // Preload plan if user originated from /chat or ?occasion= query param
   useEffect(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      const occParam = params.get('occasion');
+      if (occParam) {
+        setFormData((prev) => ({ ...prev, eventType: occParam }));
+        setSelectedArchetype(getEventArchetype(occParam));
+      }
+
       const saved = sessionStorage.getItem('instadeq_chat_plan');
       if (saved) {
         const parsed = JSON.parse(saved);

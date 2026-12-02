@@ -7,9 +7,9 @@ import {
   ChevronDown,
   Navigation,
   User,
+  Bell,
   ShieldCheck,
   LogOut,
-  Sparkles,
   Bot,
 } from 'lucide-react';
 import { useLocation } from '@/lib/location/locationContext';
@@ -29,159 +29,127 @@ export default function WireframeHeader() {
     rawLocality.toLowerCase().trim() === 'current location';
 
   const areaName = isLocating
-    ? 'DETECTING AREA...'
-    : (isGeneric ? 'SADAR' : rawLocality).toUpperCase();
-
-  const cityName = location?.city || 'Nagpur';
-  const areaPincode = location?.pincode ? `• ${location.pincode}` : '';
+    ? 'Detecting...'
+    : isGeneric
+    ? 'Jaripatka'
+    : rawLocality;
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs">
-      <div className="max-w-2xl sm:max-w-4xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between">
-        {/* Top-Left: Clean auto-detected locality display */}
-        <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-40 bg-[#0A0306]/95 backdrop-blur-md border-b border-white/[0.07]">
+      <div className="max-w-2xl sm:max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        {/* Left: InstaDeq. wordmark + Location Pill underneath */}
+        <div className="flex flex-col items-start min-w-0">
+          <Link href="/" className="inline-flex items-baseline group">
+            <span className="text-2xl sm:text-[26px] font-black tracking-tight text-white leading-none">
+              InstaDeq
+            </span>
+            <span className="text-2xl sm:text-[26px] font-black text-[#EE136B] leading-none">
+              .
+            </span>
+          </Link>
+
           <button
+            type="button"
             onClick={openSelector}
-            className="text-left group focus:outline-none cursor-pointer flex items-center gap-2 p-1 rounded-xl hover:bg-stone-50 transition-colors"
-            title="Change setup location (Click to switch or detect GPS)"
+            className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1C0E16] hover:bg-[#28131F] border border-white/10 text-xs font-semibold text-white/90 transition-colors cursor-pointer max-w-[200px]"
+            title="Change location"
           >
             {isLocating ? (
-              <Navigation className="w-5 h-5 animate-spin text-[#E23744] flex-shrink-0" />
+              <Navigation className="w-3 h-3 animate-spin text-[#EE136B] flex-shrink-0" />
             ) : (
-              <MapPin className="w-5 h-5 fill-[#E23744] text-[#E23744] flex-shrink-0" />
+              <MapPin className="w-3 h-3 text-[#EE136B] fill-[#EE136B]/20 flex-shrink-0" />
             )}
-            <div className="flex flex-col text-left min-w-0">
-              <div className="flex items-center gap-1">
-                <span className="text-base sm:text-lg font-black text-stone-900 tracking-tight leading-none group-hover:text-[#E23744] transition-colors truncate">
-                  {areaName}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 text-stone-400 group-hover:text-stone-700 transition-colors flex-shrink-0" />
-              </div>
-              {!isLocating && (
-                <span className="text-[10px] sm:text-[11px] font-medium text-stone-400 leading-tight mt-0.5 truncate">
-                  {cityName} {areaPincode}
-                </span>
-              )}
-            </div>
+            <span className="truncate">{areaName}</span>
+            <ChevronDown className="w-3 h-3 text-white/50 flex-shrink-0" />
           </button>
         </div>
 
-        {/* Center/Brand: InstaDeq */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-xl sm:text-2xl font-black tracking-tight text-[#1C1C1C]">
-            Insta<span className="text-[#E23744]">Deq</span>
-          </span>
-        </div>
-
-        {/* Top-Right: AI Chat + Auth Profile / Sign In */}
-        <div className="flex items-center gap-2">
+        {/* Right: Notification Bell & User Profile */}
+        <div className="flex items-center gap-2.5 flex-shrink-0">
           <Link
             href="/chat"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-900 text-white hover:bg-black text-xs font-semibold transition-all shadow-xs"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1C0E16] hover:bg-[#2A1420] border border-white/10 text-xs font-semibold text-white/90 transition-all"
+            title="AI Event Planner"
           >
-            <Bot className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden sm:inline">AI Planner</span>
-            <span className="sm:hidden">Chat</span>
+            <Bot className="w-3.5 h-3.5 text-[#EE136B]" />
+            <span>AI Chat</span>
+          </Link>
+
+          <Link
+            href="/account"
+            className="relative w-10 h-10 rounded-full bg-[#1C0E16] hover:bg-[#2A1420] border border-white/10 flex items-center justify-center text-white/90 transition-colors"
+            title="Updates & Inquiries"
+          >
+            <Bell className="w-4.5 h-4.5" />
+            <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#EE136B] ring-2 ring-[#1C0E16]" />
           </Link>
 
           {user ? (
             <div className="relative">
               <button
+                type="button"
                 onClick={() => setShowUserMenu(!showUserMenu)}
-                className="flex items-center gap-2 p-1 pl-2 sm:pr-3 rounded-full border border-[#E8E8E8] hover:border-[#D0D0D0] bg-white transition-all shadow-xs cursor-pointer"
+                className="w-10 h-10 rounded-full bg-[#1C0E16] hover:bg-[#2A1420] border border-white/15 flex items-center justify-center overflow-hidden transition-colors cursor-pointer"
+                title={user.fullName || 'Account'}
               >
                 {user.avatarUrl ? (
                   <img
                     src={user.avatarUrl}
                     alt={user.fullName || 'User'}
-                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover ring-1 ring-[#E8E8E8]"
+                    className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FCE8E9] text-[#E23744] font-bold flex items-center justify-center text-xs">
+                  <span className="text-xs font-bold text-[#EE136B]">
                     {user.fullName ? user.fullName[0].toUpperCase() : 'U'}
-                  </div>
+                  </span>
                 )}
-                <span className="text-xs sm:text-sm font-semibold text-[#1C1C1C] hidden sm:inline max-w-[120px] truncate">
-                  {user.fullName?.split(' ')[0] || 'My Account'}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 text-[#828282] hidden sm:inline" />
               </button>
 
-              {/* User Dropdown */}
               {showUserMenu && (
                 <>
                   <div
                     className="fixed inset-0 z-40"
                     onClick={() => setShowUserMenu(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#E8E8E8] p-2 z-50 animate-fade-in">
-                    <div className="px-3 py-2.5 border-b border-[#E8E8E8]">
-                      <p className="text-[11px] text-[#828282]">Signed in with Google</p>
-                      <p className="text-sm font-bold text-[#1C1C1C] truncate mt-0.5">{user.fullName}</p>
-                      <p className="text-xs text-[#828282] truncate">{user.email}</p>
+                  <div className="absolute right-0 mt-2 w-60 bg-[#180B12] rounded-2xl shadow-2xl border border-white/10 p-2 z-50 text-white">
+                    <div className="px-3 py-2 border-b border-white/10">
+                      <p className="text-[10px] text-white/50">Signed in</p>
+                      <p className="text-sm font-bold text-white truncate mt-0.5">
+                        {user.fullName}
+                      </p>
+                      <p className="text-[11px] text-white/60 truncate">{user.email}</p>
                     </div>
-
-                    <div className="py-1 space-y-0.5">
-                      <Link
-                        href="/account"
-                        onClick={() => setShowUserMenu(false)}
-                        className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100 rounded-xl transition-colors"
-                      >
-                        <span>My Account &amp; Bookings</span>
-                        <span className="text-[10px] bg-stone-100 px-2 py-0.5 rounded-full font-bold">Dashboard</span>
-                      </Link>
-
-                      <Link
-                        href="/organise"
-                        onClick={() => setShowUserMenu(false)}
-                        className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100 rounded-xl transition-colors"
-                      >
-                        <span>Organise an Event</span>
-                        <span className="text-[10px] text-stone-400">Custom</span>
-                      </Link>
-
-                      <Link
-                        href="/discover"
-                        onClick={() => setShowUserMenu(false)}
-                        className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100 rounded-xl transition-colors"
-                      >
-                        <span>Discover Marketplace</span>
-                        <span className="text-[10px] text-stone-400">9 Categories</span>
-                      </Link>
-
-                      <Link
-                        href="/packages"
-                        onClick={() => setShowUserMenu(false)}
-                        className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-100 rounded-xl transition-colors"
-                      >
-                        <span>Event Packages</span>
-                        <span className="text-[10px] text-stone-400">Bundles</span>
-                      </Link>
-                    </div>
-
-                    <div className="pt-1 border-t border-[#E8E8E8]">
-                      <button
-                        onClick={() => {
-                          setShowUserMenu(false);
-                          signOut();
-                        }}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[#E23744] hover:bg-[#FCE8E9] rounded-xl transition-colors cursor-pointer"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        <span>Sign Out</span>
-                      </button>
-                    </div>
+                    <Link
+                      href="/account"
+                      onClick={() => setShowUserMenu(false)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-white/90 hover:bg-white/10 mt-1"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-[#EE136B]" />
+                      <span>My Bookings &amp; Account</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        signOut();
+                        setShowUserMenu(false);
+                      }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-white/10 cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Sign Out</span>
+                    </button>
                   </div>
                 </>
               )}
             </div>
           ) : (
             <button
+              type="button"
               onClick={openAuthModal}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-bold text-[#E23744] bg-[#FCE8E9] hover:bg-[#E23744] hover:text-white rounded-full transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-full bg-[#1C0E16] hover:bg-[#2A1420] border border-white/10 flex items-center justify-center text-white/90 transition-colors cursor-pointer"
+              title="Sign In"
             >
-              <User className="w-4 h-4" />
-              <span>Sign In</span>
+              <User className="w-4.5 h-4.5" />
             </button>
           )}
         </div>

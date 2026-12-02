@@ -29,8 +29,16 @@ export default function DiscoverMarketplaceView({ onBackToHome }: DiscoverMarket
   const [isLoading, setIsLoading] = useState(false);
   const [activeServiceModal, setActiveServiceModal] = useState<ServiceListing | null>(null);
 
-  // Fetch live services & vendors (including newly onboarded admin listings)
+  // Fetch live services & vendors (including newly onboarded admin listings) + URL filters
   useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const catParam = params.get('category') as MarketplaceCategory | null;
+      const searchParam = params.get('search');
+      if (catParam) setSelectedCategory(catParam);
+      if (searchParam) setSearchQuery(searchParam);
+    } catch {}
+
     let active = true;
     fetch('/api/services')
       .then((res) => res.json())
