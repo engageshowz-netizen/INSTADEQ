@@ -328,85 +328,76 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 5. TOP RATED MERCHANTS */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-1.5">
-              <Star className="w-4 h-4 text-[#EE136B]" />
-              <span>Top Rated Merchants</span>
-            </h3>
-            <Link
-              href="/discover"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#EE136B] hover:text-[#FF3D8B] transition-colors"
-            >
-              <span>View All</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {vendors.length === 0 ? (
-            <div className="p-6 rounded-2xl bg-[#160810] border border-white/10 text-center space-y-1.5">
-              <p className="text-xs font-semibold text-white/80">
-                No partners onboarded yet
-              </p>
-              <p className="text-[11px] text-white/50">
-                Verified partners onboarded in the Admin Portal will appear here live.
-              </p>
+        {/* 5. TOP RATED MERCHANTS (Only shown once real partners are onboarded) */}
+        {vendors.length > 0 && (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-1.5">
+                <Star className="w-4 h-4 text-[#EE136B]" />
+                <span>Top Rated Merchants</span>
+              </h3>
+              <Link
+                href="/discover"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#EE136B] hover:text-[#FF3D8B] transition-colors"
+              >
+                <span>View All</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
-          ) : (
+
             <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
               {vendors.slice(0, 8).map((vendor) => {
-              const isSaved = savedIds.includes(vendor.id);
-              const thumb =
-                vendor.portfolioImages?.[0] ||
-                'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&q=80';
-              return (
-                <Link
-                  key={vendor.id}
-                  href={`/discover?search=${encodeURIComponent(vendor.businessName)}`}
-                  className="w-[172px] sm:w-[210px] flex-shrink-0 rounded-2xl bg-[#160810] border border-white/10 hover:border-[#EE136B]/50 overflow-hidden group transition-all"
-                >
-                  <div className="relative h-28 sm:h-32 bg-stone-900 overflow-hidden">
-                    <img
-                      src={thumb}
-                      alt={vendor.businessName}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
-                    />
-                    <div className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-xs text-[10px] font-bold text-white border border-white/10">
-                      <Star className="w-2.5 h-2.5 text-[#EE136B] fill-[#EE136B]" />
-                      <span>{vendor.rating.toFixed(1)}</span>
-                    </div>
-                  </div>
-
-                  <div className="p-2.5 sm:p-3 flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h4 className="text-xs sm:text-sm font-bold text-white truncate">
-                        {vendor.businessName}
-                      </h4>
-                      <p className="text-[10px] sm:text-[11px] text-white/55 truncate mt-0.5">
-                        {vendor.categoryTitle}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={(e) => toggleSave(e, vendor.id)}
-                      className="p-1 text-white/60 hover:text-[#EE136B] transition-colors cursor-pointer flex-shrink-0"
-                      aria-label="Save merchant"
-                    >
-                      <Heart
-                        className={`w-4 h-4 ${
-                          isSaved ? 'fill-[#EE136B] text-[#EE136B]' : ''
-                        }`}
+                const isSaved = savedIds.includes(vendor.id);
+                const thumb =
+                  vendor.portfolioImages?.[0] ||
+                  'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&q=80';
+                return (
+                  <Link
+                    key={vendor.id}
+                    href={`/discover?search=${encodeURIComponent(vendor.businessName)}`}
+                    className="w-[172px] sm:w-[210px] flex-shrink-0 rounded-2xl bg-[#160810] border border-white/10 hover:border-[#EE136B]/50 overflow-hidden group transition-all"
+                  >
+                    <div className="relative h-28 sm:h-32 bg-stone-900 overflow-hidden">
+                      <img
+                        src={thumb}
+                        alt={vendor.businessName}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
                       />
-                    </button>
-                  </div>
-                </Link>
-              );
-            })}
+                      <div className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/75 backdrop-blur-xs text-[10px] font-bold text-white border border-white/10">
+                        <Star className="w-2.5 h-2.5 text-[#EE136B] fill-[#EE136B]" />
+                        <span>{vendor.rating.toFixed(1)}</span>
+                      </div>
+                    </div>
+
+                    <div className="p-2.5 sm:p-3 flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h4 className="text-xs sm:text-sm font-bold text-white truncate">
+                          {vendor.businessName}
+                        </h4>
+                        <p className="text-[10px] sm:text-[11px] text-white/55 truncate mt-0.5">
+                          {vendor.categoryTitle}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => toggleSave(e, vendor.id)}
+                        className="p-1 text-white/60 hover:text-[#EE136B] transition-colors cursor-pointer flex-shrink-0"
+                        aria-label="Save merchant"
+                      >
+                        <Heart
+                          className={`w-4 h-4 ${
+                            isSaved ? 'fill-[#EE136B] text-[#EE136B]' : ''
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
-          )}
-        </section>
+          </section>
+        )}
       </main>
 
       <BottomNav />
