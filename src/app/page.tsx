@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import WireframeHeader from '@/components/header/WireframeHeader';
 import BottomNav from '@/components/navigation/BottomNav';
-import { INITIAL_VENDORS, Vendor } from '@/lib/data/marketplaceData';
+import { Vendor } from '@/lib/data/marketplaceData';
 
 const EVENT_TILES = [
   {
@@ -68,7 +68,7 @@ const SERVICE_TILES = [
 ];
 
 export default function HomePage() {
-  const [vendors, setVendors] = useState<Vendor[]>(INITIAL_VENDORS);
+  const [vendors, setVendors] = useState<Vendor[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
 
   useEffect(() => {
@@ -344,8 +344,18 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-            {vendors.slice(0, 8).map((vendor) => {
+          {vendors.length === 0 ? (
+            <div className="p-6 rounded-2xl bg-[#160810] border border-white/10 text-center space-y-1.5">
+              <p className="text-xs font-semibold text-white/80">
+                No partners onboarded yet
+              </p>
+              <p className="text-[11px] text-white/50">
+                Verified partners onboarded in the Admin Portal will appear here live.
+              </p>
+            </div>
+          ) : (
+            <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+              {vendors.slice(0, 8).map((vendor) => {
               const isSaved = savedIds.includes(vendor.id);
               const thumb =
                 vendor.portfolioImages?.[0] ||
@@ -394,7 +404,8 @@ export default function HomePage() {
                 </Link>
               );
             })}
-          </div>
+            </div>
+          )}
         </section>
       </main>
 

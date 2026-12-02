@@ -136,8 +136,8 @@ function getDatabase(): LocalDatabase {
 
     if (!fs.existsSync(DB_FILE_PATH)) {
       const initialDb: LocalDatabase = {
-        vendors: INITIAL_VENDORS,
-        services: INITIAL_SERVICES,
+        vendors: [],
+        services: [],
         customVendors: [],
         customServices: [],
         packages: INITIAL_PACKAGES,
@@ -156,8 +156,8 @@ function getDatabase(): LocalDatabase {
     const customVendors: Vendor[] = parsed.customVendors || [];
     const customServices: ServiceListing[] = parsed.customServices || [];
     return {
-      vendors: [...customVendors, ...INITIAL_VENDORS],
-      services: [...customServices, ...INITIAL_SERVICES],
+      vendors: customVendors,
+      services: customServices,
       customVendors,
       customServices,
       packages: INITIAL_PACKAGES,
@@ -170,8 +170,8 @@ function getDatabase(): LocalDatabase {
   } catch (err) {
     console.error('Error reading local database file:', err);
     return {
-      vendors: INITIAL_VENDORS,
-      services: INITIAL_SERVICES,
+      vendors: [],
+      services: [],
       customVendors: [],
       customServices: [],
       packages: INITIAL_PACKAGES,

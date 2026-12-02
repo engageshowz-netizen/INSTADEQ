@@ -8,8 +8,6 @@ import {
   MarketplaceCategory,
   ServiceListing,
   Vendor,
-  INITIAL_SERVICES,
-  INITIAL_VENDORS
 } from '@/lib/data/marketplaceData';
 import ServiceDetailModal from './ServiceDetailModal';
 import Link from 'next/link';
@@ -23,13 +21,13 @@ export default function DiscoverMarketplaceView({ onBackToHome }: DiscoverMarket
 
   const [selectedCategory, setSelectedCategory] = useState<MarketplaceCategory | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [allServices, setAllServices] = useState<ServiceListing[]>(INITIAL_SERVICES);
-  const [allVendors, setAllVendors] = useState<Vendor[]>(INITIAL_VENDORS);
-  const [services, setServices] = useState<ServiceListing[]>(INITIAL_SERVICES);
-  const [isLoading, setIsLoading] = useState(false);
+  const [allServices, setAllServices] = useState<ServiceListing[]>([]);
+  const [allVendors, setAllVendors] = useState<Vendor[]>([]);
+  const [services, setServices] = useState<ServiceListing[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [activeServiceModal, setActiveServiceModal] = useState<ServiceListing | null>(null);
 
-  // Fetch live services & vendors (including newly onboarded admin listings) + URL filters
+  // Fetch live services & vendors (ONLY real onboarded partners & products)
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -48,7 +46,10 @@ export default function DiscoverMarketplaceView({ onBackToHome }: DiscoverMarket
           if (Array.isArray(data.vendors)) setAllVendors(data.vendors);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
     return () => {
       active = false;
     };
