@@ -35,18 +35,17 @@ interface EventAgentChatbotProps {
 }
 
 const QUICK_PROMPTS = [
-  '💃 Sangeet Choreographer (Couple Dance)',
-  '📸 360 Video Booth + QR Download',
-  '🌿 Bridal & Guest Mehendi Artist',
-  '👗 Designer Lehenga & Sherwani Styling',
-  '💄 HD / Airbrush Bridal Makeup',
-  '🍸 Flair Bartender & Cocktail Bar',
-  '✨ Cold Pyro Sparks & Cloud Smoke',
-  '🥁 Nagpur Nasik Dhol Entry',
-  '🎧 DJ with Moving Heads & Subwoofers',
-  '🍽️ Pure Veg Buffet with Live Chaat',
-  '🍗 Authentic Nagpur Saoji Non-Veg',
-  '🛡️ 2 Bouncers & Security',
+  'Add Sangeet Choreographer',
+  'Add 360 Video Booth',
+  'Add Bridal & Guest Mehendi Artist',
+  'Designer Lehenga & Sherwani Styling',
+  'HD / Airbrush Bridal Makeup',
+  'Flair Bartender & Cocktail Bar',
+  'Cold Pyro & Dry Ice Smoke FX',
+  'DJ, Sound & Moving Heads',
+  'Pure Veg Buffet + Live Chaat',
+  'Nagpur Saoji Non-Veg Buffet',
+  'Add 2 Bouncers & Security',
 ];
 
 export default function EventAgentChatbot({

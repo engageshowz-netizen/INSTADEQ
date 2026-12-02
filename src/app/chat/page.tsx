@@ -77,18 +77,17 @@ const QUICK_STARTERS = [
 ];
 
 const QUICK_PROMPTS_CHIPS = [
-  '💃 Sangeet Choreographer (Couple Dance)',
-  '📸 360 Video Booth + QR Download',
-  '🌿 Bridal & Guest Mehendi Artist',
-  '👗 Designer Lehenga & Sherwani Styling',
-  '💄 HD / Airbrush Bridal Makeup',
-  '🍸 Flair Bartender & Cocktail Bar',
-  '✨ Cold Pyro Sparks & Cloud Smoke',
-  '🥁 Nagpur Nasik Dhol Entry',
-  '🎧 DJ with Moving Heads & Subwoofers',
-  '🍽️ Pure Veg Buffet with Live Chaat',
-  '🍗 Authentic Nagpur Saoji Non-Veg',
-  '🛡️ 2 Bouncers & Security',
+  'Sangeet Choreographer Rates',
+  '360 Video Booth & Neon Wall',
+  'Bridal & Guest Mehendi Artist',
+  'Designer Lehenga & Sherwani Rental',
+  'HD / Airbrush Bridal Makeup',
+  'Cocktail Bartender & Flair Bar',
+  'Cold Pyro & Cloud Smoke Entry',
+  'DJ with Moving Heads & Subwoofers',
+  'Pure Veg Buffet + Live Chaat',
+  'Nagpur Saoji Non-Veg Catering',
+  '2 Bouncers & Security',
 ];
 
 export default function ChatScreenPage() {
