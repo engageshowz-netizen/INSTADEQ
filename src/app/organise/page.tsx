@@ -44,7 +44,7 @@ export default function OrganisePage() {
   const [submittedRequest, setSubmittedRequest] = useState<any | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const [selectedArchetype, setSelectedArchetype] = useState<EventArchetype>('house_party');
+  const [selectedArchetype, setSelectedArchetype] = useState<EventArchetype>('general');
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [aiRequirementsText, setAiRequirementsText] = useState('');
 
@@ -52,10 +52,10 @@ export default function OrganisePage() {
     customerName: user?.fullName || '',
     customerPhone: '',
     customerEmail: user?.email || '',
-    eventType: 'House Party',
+    eventType: '',
     eventDate: '',
     eventTime: 'Evening (6 PM - 11 PM)',
-    guestCount: '25 guests',
+    guestCount: '',
     budget: '',
     locality: location?.locality || 'Sadar',
     venueStatus: 'have_venue' as 'have_venue' | 'need_venue',

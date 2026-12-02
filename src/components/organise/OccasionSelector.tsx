@@ -97,6 +97,7 @@ export default function OccasionSelector({
               type="button"
               onClick={() => {
                 setInputValue('');
+                onSelectOccasion('', 'general');
                 setIsOpen(true);
               }}
               className="p-0.5 rounded-full text-stone-400 hover:text-stone-700 cursor-pointer"
