@@ -75,9 +75,9 @@ export async function POST(request: Request) {
 
         const userInstruction = userPrompt.trim()
           ? `Client request / question: "${userPrompt.trim()}"
-If this is a consultative question or request for advice, pricing, or recommendations: Answer thoroughly and warmly in [REPLY] with specific Nagpur rates and venues. Preserve the current checklist in [CHECKLIST].
-If this asks to add, remove, or modify items: Confirm in [REPLY] and update [CHECKLIST] accordingly.`
-          : `Create the initial recommended setup checklist for ${activeOccasion} (${guestCount || '20-30 guests'}, ${venueStatus === 'need_venue' ? 'Needs venue in Nagpur' : 'Has venue in ' + locality}).`;
+If this asks to add, remove, or modify items: Confirm in [REPLY], update [CHECKLIST] without writing per-service ₹ budgets/prices, and ask the client to tell their overall budget if not yet provided.
+If the client explicitly asks for market rates or venue recommendations: Answer helpfully in [REPLY], preserve [CHECKLIST] (with NO ₹ prices in [CHECKLIST]), and ask for their budget.`
+          : `Create the initial recommended setup checklist for ${activeOccasion} (${guestCount || '20-30 guests'}, ${venueStatus === 'need_venue' ? 'Needs venue in Nagpur' : 'Has venue in ' + locality}). Do NOT write separate ₹ budgets/prices per service. Just present the clean list in [CHECKLIST] and in [REPLY] ask the client to now tell their overall budget.`;
 
         if (contents.length > 0 && contents[contents.length - 1].role === 'user') {
           contents[contents.length - 1].parts[0].text += `\n(${userInstruction})`;
@@ -266,12 +266,12 @@ If this asks to add, remove, or modify items: Confirm in [REPLY] and update [CHE
         : `Live tattoo artists cost ₹3,500–₹7,000, live caricature artists cost ₹3,500–₹6,500, and professional bilingual anchors cost ₹5,000–₹15,000 in Nagpur.`;
     } else if (userPrompt) {
       friendlyReply = isHinglish
-        ? `Theek hai! Aapke request ke mutabiq checklist update kar di hai.`
-        : `Got it! I've updated your checklist according to your request.`;
+        ? `Theek hai! Aapke request ke mutabiq checklist update kar di hai. Ab aap apna overall budget bataiye taaki hamare organisers uske hisaab se best quote de sakein.`
+        : `Got it! I've updated your requirements list. Now please tell me your overall budget so our Nagpur organisers can quote within it.`;
     } else {
       friendlyReply = isHinglish
-        ? `${activeOccasion} (${guestCount || '20-30 guests'}) ke liye zaroori setup checklist ready hai.`
-        : `I've prepared a shortlisted setup plan for your ${activeOccasion} below.`;
+        ? `${activeOccasion} (${guestCount || '20-30 guests'}) ke liye zaroori setup checklist ready hai. Ab aap apna budget bataiye.`
+        : `I've prepared your requirements list for ${activeOccasion} below. Now please tell me your budget.`;
     }
 
     return NextResponse.json({

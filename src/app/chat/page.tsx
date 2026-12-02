@@ -20,12 +20,10 @@ import {
   Zap,
   Mic,
   MicOff,
-  PhoneCall,
 } from 'lucide-react';
 import { useLocation } from '@/lib/location/locationContext';
 import { useAuth } from '@/lib/auth/authContext';
 import BottomNav from '@/components/navigation/BottomNav';
-import LiveVoiceCallModal from '@/components/chat/LiveVoiceCallModal';
 
 interface Message {
   id: string;
@@ -104,7 +102,6 @@ export default function ChatScreenPage() {
 
   // Voice state
   const [isListening, setIsListening] = useState(false);
-  const [isVoiceCallOpen, setIsVoiceCallOpen] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -349,20 +346,8 @@ export default function ChatScreenPage() {
             </div>
           </div>
 
-          {/* Right: Live AI Voice Call + Clear Chat (NO language dropdown) */}
+          {/* Right: Clear Chat */}
           <div className="flex items-center gap-2 flex-shrink-0">
-            {/* Live AI Voice Call Button */}
-            <button
-              type="button"
-              onClick={() => setIsVoiceCallOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
-              title="Start hands-free voice call with AI"
-            >
-              <PhoneCall className="w-3.5 h-3.5 animate-pulse" />
-              <span className="hidden sm:inline">Live AI Call</span>
-              <span className="sm:hidden">Call</span>
-            </button>
-
             <button
               onClick={handleReset}
               className="p-2 rounded-full hover:bg-stone-100 text-stone-400 hover:text-stone-700 transition-colors cursor-pointer"
@@ -587,25 +572,6 @@ export default function ChatScreenPage() {
           </div>
         </div>
       </main>
-
-      {/* Live AI Voice Call Modal */}
-      <LiveVoiceCallModal
-        isOpen={isVoiceCallOpen}
-        onClose={() => setIsVoiceCallOpen(false)}
-        occasion={currentOccasion}
-        guestCount={currentGuests}
-        onNewMessage={(role, text) => {
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `voice_${Date.now()}_${role}`,
-              role: role === 'user' ? 'user' : 'assistant',
-              text,
-              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            },
-          ]);
-        }}
-      />
 
       {/* Mobile Bottom Navigation */}
       <BottomNav />

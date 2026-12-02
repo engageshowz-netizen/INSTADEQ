@@ -12,10 +12,8 @@ import {
   Sparkles,
   Mic,
   MicOff,
-  PhoneCall,
 } from 'lucide-react';
 import { generateAITextPlan } from '@/lib/data/aiTextCurator';
-import LiveVoiceCallModal from '@/components/chat/LiveVoiceCallModal';
 
 interface ChatMessage {
   id: string;
@@ -66,7 +64,6 @@ export default function EventAgentChatbot({
 
   // Voice features state
   const [isListening, setIsListening] = useState(false);
-  const [isVoiceCallOpen, setIsVoiceCallOpen] = useState(false);
 
   const chatMessagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -356,19 +353,8 @@ export default function EventAgentChatbot({
           </div>
         </div>
 
-        {/* Header Actions: Live AI Call & Regenerate (NO language dropdown) */}
+        {/* Header Actions: Regenerate */}
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          {/* Live AI Voice Call Button */}
-          <button
-            type="button"
-            onClick={() => setIsVoiceCallOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
-            title="Start hands-free voice call with AI"
-          >
-            <PhoneCall className="w-3.5 h-3.5 animate-pulse" />
-            <span>Live AI Call</span>
-          </button>
-
           <button
             type="button"
             onClick={() => triggerAgent(occasion, guestCount, venueStatus, '')}
@@ -560,28 +546,6 @@ export default function EventAgentChatbot({
           </button>
         </div>
       </div>
-
-      {/* Live AI Voice Call Modal */}
-      <LiveVoiceCallModal
-        isOpen={isVoiceCallOpen}
-        onClose={() => setIsVoiceCallOpen(false)}
-        occasion={occasion}
-        guestCount={guestCount}
-        budget={budget}
-        currentQuotation={requirementsText}
-        onUpdateChecklist={(newChecklist) => onChangeText(newChecklist)}
-        onNewMessage={(role, text) => {
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `voice_${Date.now()}_${role}`,
-              role: role === 'user' ? 'user' : 'agent',
-              text,
-              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            },
-          ]);
-        }}
-      />
     </div>
   );
 }
