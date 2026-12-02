@@ -83,8 +83,9 @@ export default function VendorPartnerPage() {
     setLoginError('');
 
     const cleanPhone = phone.replace(/\D/g, '');
-    if (cleanPhone.length < 10 || !pin.trim()) {
-      setLoginError('Please enter your registered 10-digit mobile number and 4-digit PIN.');
+    const cleanPin = pin.replace(/\D/g, '');
+    if (cleanPhone.length < 10 || cleanPin.length !== 5) {
+      setLoginError('Please enter your registered 10-digit mobile number and 5-digit Partner PIN.');
       return;
     }
 
@@ -93,7 +94,7 @@ export default function VendorPartnerPage() {
       const res = await fetch('/api/vendor/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: cleanPhone, pin: pin.trim() }),
+        body: JSON.stringify({ phone: cleanPhone, pin: cleanPin }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -248,18 +249,18 @@ export default function VendorPartnerPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/70 mb-1.5">
-                  Partner PIN *
+                  5-Digit Partner PIN *
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-[#EE136B] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="password"
                     required
-                    maxLength={6}
+                    maxLength={5}
                     value={pin}
-                    onChange={(e) => setPin(e.target.value)}
-                    placeholder="Enter 4-digit PIN (default: 1234)"
-                    className="w-full text-sm pl-10 pr-4 py-3 rounded-xl border border-white/15 bg-[#11060C] text-white placeholder-white/35 focus:outline-none focus:border-[#EE136B] font-medium"
+                    onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Enter 5-digit Partner PIN"
+                    className="w-full text-sm pl-10 pr-4 py-3 rounded-xl border border-white/15 bg-[#11060C] text-white placeholder-white/35 focus:outline-none focus:border-[#EE136B] font-medium tracking-widest"
                   />
                 </div>
               </div>
@@ -282,19 +283,10 @@ export default function VendorPartnerPage() {
                 )}
               </button>
 
-              <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPhone('9823011221');
-                    setPin('1234');
-                  }}
-                  className="text-[#FF4F93] hover:underline font-semibold cursor-pointer"
-                >
-                  Fill Demo Partner (9823011221 / 1234)
-                </button>
-                <Link href="/admin" className="text-white/55 hover:text-white underline">
-                  New vendor? Onboard in Admin &rarr;
+              <div className="pt-3 border-t border-white/10 text-center text-[11px] text-white/55">
+                Not onboarded yet?{' '}
+                <Link href="/admin" className="text-[#FF4F93] hover:underline font-semibold">
+                  Onboard Vendor in Admin Portal &rarr;
                 </Link>
               </div>
             </form>
@@ -319,6 +311,7 @@ export default function VendorPartnerPage() {
                 </h1>
                 <p className="text-xs text-white/65">
                   Category: <strong className="text-white/90">{vendor.categoryTitle}</strong> • {vendor.phone}
+                  {vendor.email ? ` • ${vendor.email}` : ''}
                 </p>
               </div>
 

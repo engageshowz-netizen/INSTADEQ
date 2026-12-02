@@ -74,6 +74,8 @@ export default function AdminDashboardPage() {
   const [vendorForm, setVendorForm] = useState({
     businessName: '',
     phone: '',
+    email: '',
+    partnerPin: '',
     locality: 'Dharampeth',
     categoryId: ADMIN_LISTING_CATEGORIES[0].id,
     yearsInBusiness: '3',
@@ -127,13 +129,18 @@ export default function AdminDashboardPage() {
     e.preventDefault();
     setStatusMessage(null);
 
-    if (!vendorForm.businessName.trim() || !vendorForm.phone.trim() || !vendorForm.locality.trim()) {
-      setStatusMessage({ type: 'error', text: 'Please fill in Business Name, Phone, and Locality.' });
+    if (!vendorForm.businessName.trim() || !vendorForm.phone.trim() || !vendorForm.email.trim() || !vendorForm.locality.trim()) {
+      setStatusMessage({ type: 'error', text: 'Please fill in Business Name, Phone, Email, and Locality.' });
       return;
     }
 
     if (vendorForm.phone.replace(/\D/g, '').length < 10) {
       setStatusMessage({ type: 'error', text: 'Please enter a valid 10-digit phone number.' });
+      return;
+    }
+
+    if (vendorForm.partnerPin.replace(/\D/g, '').length !== 5) {
+      setStatusMessage({ type: 'error', text: 'Please set a 5-digit Partner Login PIN.' });
       return;
     }
 
@@ -183,6 +190,8 @@ export default function AdminDashboardPage() {
         setVendorForm({
           businessName: '',
           phone: '',
+          email: '',
+          partnerPin: '',
           locality: 'Dharampeth',
           categoryId: ADMIN_LISTING_CATEGORIES[0].id,
           yearsInBusiness: '3',
@@ -427,6 +436,37 @@ export default function AdminDashboardPage() {
                   }
                   placeholder="10-digit mobile number"
                   className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
+                  Email Address *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={vendorForm.email}
+                  onChange={(e) => setVendorForm({ ...vendorForm, email: e.target.value })}
+                  placeholder="e.g. partner@business.com"
+                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
+                  5-Digit Partner Login PIN *
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={5}
+                  value={vendorForm.partnerPin}
+                  onChange={(e) =>
+                    setVendorForm({ ...vendorForm, partnerPin: e.target.value.replace(/\D/g, '') })
+                  }
+                  placeholder="Set 5-digit PIN (e.g. 54321)"
+                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium tracking-widest"
                 />
               </div>
 

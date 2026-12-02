@@ -25,6 +25,8 @@ export async function POST(request: Request) {
       const {
         businessName,
         phone,
+        email,
+        partnerPin,
         locality,
         city = 'Nagpur',
         categoryId,
@@ -38,9 +40,19 @@ export async function POST(request: Request) {
         fssaiNumber,
       } = body;
 
-      if (!businessName?.trim() || !phone?.trim() || !locality?.trim() || !categoryId) {
+      const cleanPhone = (phone || '').replace(/\D/g, '');
+      const cleanPin = (partnerPin || '').replace(/\D/g, '');
+
+      if (!businessName?.trim() || cleanPhone.length < 10 || !email?.trim() || !locality?.trim() || !categoryId) {
         return NextResponse.json(
-          { success: false, error: 'Business name, phone, locality, and category are required.' },
+          { success: false, error: 'Business name, 10-digit phone, email, locality, and category are required.' },
+          { status: 400 }
+        );
+      }
+
+      if (cleanPin.length !== 5) {
+        return NextResponse.json(
+          { success: false, error: 'Please set a valid 5-digit Partner Login PIN.' },
           { status: 400 }
         );
       }
@@ -85,7 +97,9 @@ export async function POST(request: Request) {
 
       const vendor = await dbRepository.createVendor({
         businessName: businessName.trim(),
-        phone: phone.replace(/\D/g, ''),
+        phone: cleanPhone,
+        email: email.trim(),
+        partnerPin: cleanPin,
         locality: locality.trim(),
         city,
         category: catDef.parentCategory,

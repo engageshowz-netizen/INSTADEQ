@@ -37,6 +37,7 @@ export interface Vendor {
   city: string;
   locality: string;
   phone: string;
+  email?: string;
   rating: number;
   reviewCount: number;
   verified: boolean;

@@ -7,11 +7,14 @@ export async function POST(request: Request) {
     const { phone, pin } = body;
 
     const cleanPhone = (phone || '').replace(/\D/g, '');
-    const cleanPin = (pin || '').trim();
+    const cleanPin = (pin || '').replace(/\D/g, '');
 
-    if (cleanPhone.length < 10 || !cleanPin) {
+    if (cleanPhone.length < 10 || cleanPin.length !== 5) {
       return NextResponse.json(
-        { success: false, error: 'Please enter your registered 10-digit mobile number and 4-digit PIN.' },
+        {
+          success: false,
+          error: 'Please enter your registered 10-digit mobile number and 5-digit Partner PIN.',
+        },
         { status: 400 }
       );
     }
@@ -23,16 +26,18 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: 'No registered vendor found with this phone number. Please onboard via /admin first.',
+          error: 'Mobile number is not registered. Please ask InstaDeq Admin to onboard your business first.',
         },
         { status: 401 }
       );
     }
 
-    const expectedPin = matched.partnerPin || '1234';
-    if (cleanPin !== expectedPin) {
+    if (!matched.partnerPin || matched.partnerPin !== cleanPin) {
       return NextResponse.json(
-        { success: false, error: 'Incorrect Partner PIN. Please try again.' },
+        {
+          success: false,
+          error: 'Incorrect 5-digit Partner PIN. Please check the PIN set during Admin onboarding.',
+        },
         { status: 401 }
       );
     }
