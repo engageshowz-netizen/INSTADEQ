@@ -194,7 +194,16 @@ NAGPUR REALISTIC MARKET PRICING BENCHMARKS (INR):
 - Live Temporary / Permanent Tattoo Artist Booth: ₹3,500 – ₹7,000.
 - Live Caricature Artist (instant guest sketches to take home): ₹3,500 – ₹6,500.
 - Standup Comedian & Interactive Game Emcee: ₹5,000 – ₹15,000.
-- Close-up Magician / Mentalist: ₹3,500 – ₹7,500.
+- Close-up Magician / Mentalist / Puppet Show: ₹3,500 – ₹7,500.
+
+17. POOJA AT HOME & POOJA OUTSIDE (TEMPLE / LAWN / HALL):
+- Pandit Ji / Vedic Purohit (Satyanarayan, Griha Pravesh, Vastu Shanti, Hawan, Wedding): ₹2,100 – ₹11,000 (depending on ritual duration & mantras).
+- Complete Pooja Samagri Kit (Kalash, Nariyal, Mango leaves, Cow Ghee, Samidha, Haldi/Kumkum, Dhoop/Kapoor, Supari, Panchamrit items): ₹800 – ₹3,500.
+- Hawan Kund & Samidha Setup: ₹1,000 – ₹2,500.
+- Prasad, Bhog & Bhandara Catering (Puri, Sabji, Boondi/Halwa, Kheer, Sattvic Thali without onion/garlic): ₹160 – ₹380 per plate.
+- Shehnai & Nagada / Bhajan Mandali: ₹4,000 – ₹12,000.
+- Pooja Sound & Cordless Mic for Mantra/Katha: ₹1,800 – ₹4,000.
+- Valet Parking & Traffic Helpers (per driver/helper): ₹700 – ₹1,000.
 `;
 
 export const FORBIDDEN_WORDS = [

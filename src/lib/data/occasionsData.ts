@@ -37,6 +37,8 @@ export const ALL_EVENT_OCCASIONS: EventOccasionItem[] = [
   // ==========================================
   { id: 'gen-house-party', name: 'House Party', category: 'House Parties & Social', archetype: 'house_party', keywords: 'house party home indoor terrace flat apartment friends drinks music chill gathering', popular: true },
   { id: 'gen-pooja', name: 'Pooja', category: 'Pooja & Religious', archetype: 'pooja', keywords: 'pooja puja hawan religious ritual satyanarayan panditji prayer', popular: true },
+  { id: 'gen-pooja-home', name: 'Pooja at Home', category: 'Pooja & Religious', archetype: 'pooja', keywords: 'pooja at home ghar puja panditji samagri griha pravesh satyanarayan hawan', popular: true },
+  { id: 'gen-pooja-outside', name: 'Pooja Outside (Temple / Lawn / Hall)', category: 'Pooja & Religious', archetype: 'pooja', keywords: 'pooja outside temple lawn hall bhandara pandal tent panditji samagri bouncers', popular: true },
   { id: 'gen-wedding', name: 'Wedding', category: 'Weddings & Pre-Wedding', archetype: 'wedding', keywords: 'wedding marriage shaadi lagna vivah reception mandap banquet', popular: true },
   { id: 'gen-birthday', name: 'Birthday Party', category: 'Birthdays & Milestones', archetype: 'birthday', keywords: 'birthday party bday cake balloons celebration kids adult', popular: true },
   { id: 'gen-corporate', name: 'Corporate Event', category: 'Corporate & Business', archetype: 'corporate', keywords: 'corporate business company office conference meeting gala seminar annual', popular: true },
