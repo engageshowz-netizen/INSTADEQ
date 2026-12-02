@@ -154,7 +154,14 @@ NAGPUR REALISTIC MARKET PRICING BENCHMARKS (INR):
 - Flair Bartender (bottle juggling, fire tricks, signature mocktails/cocktails): ₹3,500 – ₹6,500 per shift.
 - Molecular & Premium Bar Setup (liquid nitrogen smoke, smoked cinnamon/rosemary, popping boba, glassware & ice tubs): ₹8,000 – ₹18,000.
 
-13. NAGPUR NASIK DHOL, BANDS & LIVE MUSICIANS:
+13. NAGPUR NASIK DHOL, BANDS, CONSOLES & GENRE ARTISTS:
+- DJ Player & Console Table Setup (Pioneer CDJ/Controller + Acrylic/Mirror DJ Console Table): ₹3,500 – ₹9,000.
+- Genre-Specific DJs & Live Artists (Nagpur & On-Demand):
+  * Afro Artist / Afro House DJ: ₹10,000 – ₹28,000 (sundowner, cocktail & private club vibe).
+  * Afro Bollywood Artist (Afro-percussion + Bollywood fusion): ₹12,000 – ₹32,000.
+  * Bollywood Artist (Live DJ / Singer): ₹8,000 – ₹25,000.
+  * Bollytech / Bollytect Artist (Bollywood + Techno electronic set): ₹12,000 – ₹35,000.
+  * On-Demand Local Nagpur Artists (acoustic singers, rappers, percussionists, dancers): ₹4,000 – ₹15,000.
 - Nagpur Nasik Dhol & Puneri Dhol Troupe (6-10 percussionists with Tashas): ₹5,000 – ₹12,000.
 - Acoustic Guitarist & Vocalist (Sundowner/Cocktail chill sessions): ₹6,000 – ₹12,000.
 - Sufi / Bollywood 4-Piece Live Band: ₹18,000 – ₹45,000.
