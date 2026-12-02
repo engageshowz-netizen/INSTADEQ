@@ -47,6 +47,82 @@ export interface Vendor {
   badges: string[];
 }
 
+export interface AdminListingCategoryDef {
+  id: string;
+  label: string;
+  parentCategory: MarketplaceCategory;
+  defaultImage: string;
+}
+
+export const ADMIN_LISTING_CATEGORIES: AdminListingCategoryDef[] = [
+  {
+    id: 'home_birthday_decoration',
+    label: 'Home Birthday Decoration',
+    parentCategory: 'decor',
+    defaultImage: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    id: 'party_hall_birthday_decoration',
+    label: 'Party Hall Birthday Decoration',
+    parentCategory: 'decor',
+    defaultImage: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    id: 'home_baby_welcome_decoration',
+    label: 'Home Baby Welcome Decoration',
+    parentCategory: 'decor',
+    defaultImage: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    id: 'catering',
+    label: 'Catering',
+    parentCategory: 'cater',
+    defaultImage: 'https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    id: 'catering_pure_veg',
+    label: 'Catering Pure Veg',
+    parentCategory: 'cater',
+    defaultImage: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    id: 'catering_jain',
+    label: 'Catering Jain',
+    parentCategory: 'cater',
+    defaultImage: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    id: 'photo_videography',
+    label: 'Photo + Videography',
+    parentCategory: 'photo',
+    defaultImage: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    id: 'manpower_security',
+    label: 'Manpower & Security',
+    parentCategory: 'security',
+    defaultImage: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    id: 'venue',
+    label: 'Venue',
+    parentCategory: 'venues',
+    defaultImage: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    id: 'anchor',
+    label: 'Anchor',
+    parentCategory: 'host',
+    defaultImage: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1200&q=85',
+  },
+  {
+    id: 'tents',
+    label: 'Tents',
+    parentCategory: 'tents',
+    defaultImage: 'https://images.unsplash.com/photo-1478146896981-b80fe463b330?auto=format&fit=crop&w=1200&q=85',
+  },
+];
+
 export interface ServiceListing {
   id: string;
   vendorId: string;
@@ -54,8 +130,10 @@ export interface ServiceListing {
   title: string;
   category: MarketplaceCategory;
   categoryTitle: string;
+  subCategory?: string;
   tagline: string;
   description: string;
+  mrp?: number;
   price: number;
   priceUnit: string;
   locality: string;

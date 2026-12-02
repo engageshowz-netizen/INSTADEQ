@@ -117,6 +117,8 @@ const DB_FILE_PATH = path.join(process.cwd(), 'data', 'db.json');
 interface LocalDatabase {
   vendors: Vendor[];
   services: ServiceListing[];
+  customVendors?: Vendor[];
+  customServices?: ServiceListing[];
   packages: EventPackage[];
   organiseRequests: OrganiseRequest[];
   bookings: CustomerBooking[];
@@ -136,6 +138,8 @@ function getDatabase(): LocalDatabase {
       const initialDb: LocalDatabase = {
         vendors: INITIAL_VENDORS,
         services: INITIAL_SERVICES,
+        customVendors: [],
+        customServices: [],
         packages: INITIAL_PACKAGES,
         organiseRequests: [],
         bookings: [],
@@ -149,9 +153,13 @@ function getDatabase(): LocalDatabase {
 
     const content = fs.readFileSync(DB_FILE_PATH, 'utf-8');
     const parsed = JSON.parse(content);
+    const customVendors: Vendor[] = parsed.customVendors || [];
+    const customServices: ServiceListing[] = parsed.customServices || [];
     return {
-      vendors: INITIAL_VENDORS,
-      services: INITIAL_SERVICES,
+      vendors: [...customVendors, ...INITIAL_VENDORS],
+      services: [...customServices, ...INITIAL_SERVICES],
+      customVendors,
+      customServices,
       packages: INITIAL_PACKAGES,
       organiseRequests: parsed.organiseRequests || [],
       bookings: parsed.bookings || [],
@@ -164,6 +172,8 @@ function getDatabase(): LocalDatabase {
     return {
       vendors: INITIAL_VENDORS,
       services: INITIAL_SERVICES,
+      customVendors: [],
+      customServices: [],
       packages: INITIAL_PACKAGES,
       organiseRequests: [],
       bookings: [],
@@ -198,6 +208,156 @@ function getSupabaseServerClient() {
 }
 
 export const dbRepository = {
+  async getAllVendorsAsync(): Promise<Vendor[]> {
+    const db = getDatabase();
+    const map = new Map<string, Vendor>();
+    for (const v of db.vendors) {
+      map.set(v.id, v);
+    }
+
+    const supabase = getSupabaseServerClient();
+    if (supabase) {
+      try {
+        const { data } = await supabase
+          .from('inquiries')
+          .select('notes')
+          .eq('category_id', 'admin_vendor')
+          .order('created_at', { ascending: false });
+        if (Array.isArray(data)) {
+          for (const row of data) {
+            try {
+              const v = JSON.parse(row.notes || '{}') as Vendor;
+              if (v?.id && !map.has(v.id)) {
+                map.set(v.id, v);
+              }
+            } catch {}
+          }
+        }
+      } catch (err) {
+        console.warn('Supabase fetch vendors notice:', err);
+      }
+    }
+
+    return Array.from(map.values());
+  },
+
+  async getAllServicesAsync(): Promise<ServiceListing[]> {
+    const db = getDatabase();
+    const map = new Map<string, ServiceListing>();
+    for (const s of db.services) {
+      map.set(s.id, s);
+    }
+
+    const supabase = getSupabaseServerClient();
+    if (supabase) {
+      try {
+        const { data } = await supabase
+          .from('inquiries')
+          .select('notes')
+          .eq('category_id', 'admin_service')
+          .order('created_at', { ascending: false });
+        if (Array.isArray(data)) {
+          for (const row of data) {
+            try {
+              const s = JSON.parse(row.notes || '{}') as ServiceListing;
+              if (s?.id && !map.has(s.id)) {
+                map.set(s.id, s);
+              }
+            } catch {}
+          }
+        }
+      } catch (err) {
+        console.warn('Supabase fetch services notice:', err);
+      }
+    }
+
+    return Array.from(map.values());
+  },
+
+  async createVendor(vendorInput: Omit<Vendor, 'id' | 'rating' | 'reviewCount' | 'verified' | 'badges' | 'portfolioImages'> & { portfolioImages?: string[]; badges?: string[] }): Promise<Vendor> {
+    const db = getDatabase();
+    const newVendor: Vendor = {
+      ...vendorInput,
+      id: `v_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      rating: 5.0,
+      reviewCount: 1,
+      verified: true,
+      portfolioImages: vendorInput.portfolioImages && vendorInput.portfolioImages.length > 0
+        ? vendorInput.portfolioImages
+        : ['/images/decor-mandap-4k.jpg'],
+      badges: vendorInput.badges && vendorInput.badges.length > 0
+        ? vendorInput.badges
+        : ['Verified Partner', 'Nagpur Local'],
+    };
+
+    const customVendors = [newVendor, ...(db.customVendors || [])];
+    db.customVendors = customVendors;
+    db.vendors = [newVendor, ...db.vendors];
+    saveDatabase(db);
+
+    const supabase = getSupabaseServerClient();
+    if (supabase) {
+      try {
+        await supabase.from('inquiries').insert([
+          {
+            category_id: 'admin_vendor',
+            category_title: newVendor.businessName,
+            customer_name: newVendor.businessName,
+            customer_phone: newVendor.phone,
+            venue_locality: newVendor.locality,
+            venue_city: newVendor.city || 'Nagpur',
+            notes: JSON.stringify(newVendor),
+            status: 'approved',
+          },
+        ]);
+      } catch (err) {
+        console.warn('Supabase save vendor notice:', err);
+      }
+    }
+
+    return newVendor;
+  },
+
+  async createServiceListing(serviceInput: Omit<ServiceListing, 'id' | 'rating' | 'reviewsCount' | 'verified' | 'leadTime'> & { leadTime?: string }): Promise<ServiceListing> {
+    const db = getDatabase();
+    const newService: ServiceListing = {
+      ...serviceInput,
+      id: `srv_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      rating: 5.0,
+      reviewsCount: 1,
+      leadTime: serviceInput.leadTime || '24 hrs',
+      verified: true,
+      isPopular: true,
+    };
+
+    const customServices = [newService, ...(db.customServices || [])];
+    db.customServices = customServices;
+    db.services = [newService, ...db.services];
+    saveDatabase(db);
+
+    const supabase = getSupabaseServerClient();
+    if (supabase) {
+      try {
+        await supabase.from('inquiries').insert([
+          {
+            category_id: 'admin_service',
+            category_title: newService.categoryTitle,
+            customer_name: newService.vendorName,
+            customer_phone: '9999999999',
+            venue_locality: newService.locality,
+            venue_city: 'Nagpur',
+            notes: JSON.stringify(newService),
+            status: 'approved',
+          },
+        ]);
+      } catch (err) {
+        console.warn('Supabase save service notice:', err);
+      }
+    }
+
+    return newService;
+  },
+
   getVendors(locality?: string, category?: string): Vendor[] {
     const db = getDatabase();
     return db.vendors.filter((v) => {

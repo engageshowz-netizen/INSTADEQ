@@ -7,6 +7,7 @@ import {
   MARKETPLACE_CATEGORIES,
   MarketplaceCategory,
   ServiceListing,
+  Vendor,
   INITIAL_SERVICES,
   INITIAL_VENDORS
 } from '@/lib/data/marketplaceData';
@@ -22,9 +23,28 @@ export default function DiscoverMarketplaceView({ onBackToHome }: DiscoverMarket
 
   const [selectedCategory, setSelectedCategory] = useState<MarketplaceCategory | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [allServices, setAllServices] = useState<ServiceListing[]>(INITIAL_SERVICES);
+  const [allVendors, setAllVendors] = useState<Vendor[]>(INITIAL_VENDORS);
   const [services, setServices] = useState<ServiceListing[]>(INITIAL_SERVICES);
   const [isLoading, setIsLoading] = useState(false);
   const [activeServiceModal, setActiveServiceModal] = useState<ServiceListing | null>(null);
+
+  // Fetch live services & vendors (including newly onboarded admin listings)
+  useEffect(() => {
+    let active = true;
+    fetch('/api/services')
+      .then((res) => res.json())
+      .then((data) => {
+        if (active && data.success) {
+          if (Array.isArray(data.services)) setAllServices(data.services);
+          if (Array.isArray(data.vendors)) setAllVendors(data.vendors);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Raw Locality computation
   const rawLocality = location?.locality || '';
@@ -40,7 +60,7 @@ export default function DiscoverMarketplaceView({ onBackToHome }: DiscoverMarket
 
   // Fetch or filter services based on selected category, locality, and search query
   useEffect(() => {
-    let filtered = INITIAL_SERVICES;
+    let filtered = allServices;
 
     if (selectedCategory) {
       filtered = filtered.filter((s) => s.category === selectedCategory);
@@ -53,12 +73,14 @@ export default function DiscoverMarketplaceView({ onBackToHome }: DiscoverMarket
           s.title.toLowerCase().includes(q) ||
           s.tagline.toLowerCase().includes(q) ||
           s.vendorName.toLowerCase().includes(q) ||
-          s.description.toLowerCase().includes(q)
+          s.description.toLowerCase().includes(q) ||
+          s.categoryTitle.toLowerCase().includes(q) ||
+          (s.subCategory && s.subCategory.toLowerCase().includes(q))
       );
     }
 
     setServices(filtered);
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, searchQuery, allServices]);
 
   const handleCategoryClick = (catId: MarketplaceCategory) => {
     if (selectedCategory === catId) {
@@ -69,7 +91,7 @@ export default function DiscoverMarketplaceView({ onBackToHome }: DiscoverMarket
   };
 
   const activeVendor = activeServiceModal
-    ? INITIAL_VENDORS.find((v) => v.id === activeServiceModal.vendorId)
+    ? allVendors.find((v) => v.id === activeServiceModal.vendorId)
     : undefined;
 
   return (
@@ -229,9 +251,16 @@ export default function DiscoverMarketplaceView({ onBackToHome }: DiscoverMarket
                   <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
                     <div>
                       <span className="text-xs text-stone-400 block -mb-0.5">Starting from</span>
-                      <span className="text-lg font-black text-stone-900">
-                        ₹{item.price.toLocaleString('en-IN')}
-                      </span>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-lg font-black text-stone-900">
+                          ₹{item.price.toLocaleString('en-IN')}
+                        </span>
+                        {item.mrp && item.mrp > item.price && (
+                          <span className="text-xs text-stone-400 line-through font-medium">
+                            ₹{item.mrp.toLocaleString('en-IN')}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="inline-flex items-center gap-1 text-xs font-bold px-4 py-2 rounded-xl bg-stone-900 text-white group-hover:bg-black transition-colors">
