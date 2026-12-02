@@ -45,6 +45,11 @@ export interface Vendor {
   priceUnit: string;
   portfolioImages: string[];
   badges: string[];
+  shopPhoto?: string;
+  licenceType?: 'ghumasta' | 'event_licence';
+  licenceNumber?: string;
+  licencePhoto?: string;
+  fssaiNumber?: string;
 }
 
 export interface AdminListingCategoryDef {

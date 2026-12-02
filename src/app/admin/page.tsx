@@ -22,7 +22,43 @@ import {
   MapPin,
   Phone,
   Tag,
+  Upload,
+  ShieldCheck,
+  FileCheck,
 } from 'lucide-react';
+
+function compressImageFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 800;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return reject(new Error('Canvas not supported'));
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.src = ev.target?.result as string;
+    };
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<'onboard' | 'product'>('onboard');
@@ -41,7 +77,14 @@ export default function AdminDashboardPage() {
     categoryId: ADMIN_LISTING_CATEGORIES[0].id,
     yearsInBusiness: '3',
     bio: '',
+    shopPhoto: '',
+    licenceType: 'ghumasta' as 'ghumasta' | 'event_licence',
+    licenceNumber: '',
+    licencePhoto: '',
+    fssaiNumber: '',
   });
+
+  const isCateringVendor = vendorForm.categoryId.startsWith('catering');
 
   // Step 2: List Product State
   const [selectedVendorId, setSelectedVendorId] = useState('');
@@ -93,6 +136,28 @@ export default function AdminDashboardPage() {
       return;
     }
 
+    if (!vendorForm.shopPhoto.trim()) {
+      setStatusMessage({ type: 'error', text: 'Shop photo is required to onboard a vendor.' });
+      return;
+    }
+
+    if (!vendorForm.licenceNumber.trim()) {
+      setStatusMessage({
+        type: 'error',
+        text: `Please enter the ${vendorForm.licenceType === 'ghumasta' ? 'Ghumasta' : 'Event Licence'} number.`,
+      });
+      return;
+    }
+
+    const cleanFssai = vendorForm.fssaiNumber.replace(/\D/g, '');
+    if (isCateringVendor && cleanFssai.length !== 14) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Catering vendors cannot be registered without a valid 14-digit FSSAI number.',
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const res = await fetch('/api/admin/vendors', {
@@ -121,6 +186,11 @@ export default function AdminDashboardPage() {
           categoryId: ADMIN_LISTING_CATEGORIES[0].id,
           yearsInBusiness: '3',
           bio: '',
+          shopPhoto: '',
+          licenceType: 'ghumasta',
+          licenceNumber: '',
+          licencePhoto: '',
+          fssaiNumber: '',
         });
         setStatusMessage({
           type: 'success',
@@ -386,6 +456,161 @@ export default function AdminDashboardPage() {
                   ))}
                 </select>
               </div>
+            </div>
+
+            {/* Verification & Compliance Documents */}
+            <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 space-y-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-stone-800">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <span>Business Verification &amp; Licences</span>
+              </div>
+
+              {/* Shop Photo Upload */}
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600">
+                  Shop / Storefront Photo *
+                </label>
+                <div className="flex items-center gap-3">
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer transition-colors">
+                    <Upload className="w-3.5 h-3.5 text-stone-600" />
+                    <span>{vendorForm.shopPhoto ? 'Change Shop Photo' : 'Upload Shop Photo'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
+                        try {
+                          const dataUrl = await compressImageFile(f);
+                          setVendorForm((prev) => ({ ...prev, shopPhoto: dataUrl }));
+                        } catch {
+                          setStatusMessage({ type: 'error', text: 'Failed to process shop photo.' });
+                        }
+                      }}
+                    />
+                  </label>
+                  {vendorForm.shopPhoto ? (
+                    <div className="flex items-center gap-2">
+                      <img
+                        src={vendorForm.shopPhoto}
+                        alt="Shop preview"
+                        className="w-10 h-10 rounded-lg object-cover border border-stone-300"
+                      />
+                      <span className="text-[11px] font-semibold text-emerald-700">Uploaded</span>
+                    </div>
+                  ) : (
+                    <span className="text-[11px] text-stone-400">Required</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Ghumasta or Event Licence */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                    Licence Type *
+                  </label>
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-stone-200/70">
+                    <button
+                      type="button"
+                      onClick={() => setVendorForm({ ...vendorForm, licenceType: 'ghumasta' })}
+                      className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                        vendorForm.licenceType === 'ghumasta'
+                          ? 'bg-stone-900 text-white'
+                          : 'text-stone-600 hover:text-stone-900'
+                      }`}
+                    >
+                      Ghumasta
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVendorForm({ ...vendorForm, licenceType: 'event_licence' })}
+                      className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                        vendorForm.licenceType === 'event_licence'
+                          ? 'bg-stone-900 text-white'
+                          : 'text-stone-600 hover:text-stone-900'
+                      }`}
+                    >
+                      Event Licence
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                    {vendorForm.licenceType === 'ghumasta' ? 'Ghumasta Number *' : 'Event Licence Number *'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={vendorForm.licenceNumber}
+                    onChange={(e) => setVendorForm({ ...vendorForm, licenceNumber: e.target.value })}
+                    placeholder={
+                      vendorForm.licenceType === 'ghumasta'
+                        ? 'e.g. MH-NGP-123456'
+                        : 'e.g. EVT-LIC-98765'
+                    }
+                    className="w-full text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                  />
+                </div>
+              </div>
+
+              {/* Licence Document Photo Upload */}
+              <div className="flex items-center gap-3">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-[11px] font-semibold text-stone-700 cursor-pointer transition-colors">
+                  <FileCheck className="w-3.5 h-3.5 text-stone-500" />
+                  <span>
+                    {vendorForm.licencePhoto
+                      ? 'Change Licence Copy'
+                      : `Upload ${vendorForm.licenceType === 'ghumasta' ? 'Ghumasta' : 'Event Licence'} Copy`}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      try {
+                        const dataUrl = await compressImageFile(f);
+                        setVendorForm((prev) => ({ ...prev, licencePhoto: dataUrl }));
+                      } catch {
+                        setStatusMessage({ type: 'error', text: 'Failed to process licence image.' });
+                      }
+                    }}
+                  />
+                </label>
+                {vendorForm.licencePhoto && (
+                  <span className="text-[11px] font-semibold text-emerald-700">Copy attached</span>
+                )}
+              </div>
+
+              {/* Mandatory FSSAI for Catering */}
+              {isCateringVendor && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-amber-900">
+                    FSSAI Licence Number (14-Digit Mandatory for Catering) *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={14}
+                    value={vendorForm.fssaiNumber}
+                    onChange={(e) =>
+                      setVendorForm({
+                        ...vendorForm,
+                        fssaiNumber: e.target.value.replace(/\D/g, ''),
+                      })
+                    }
+                    placeholder="Enter 14-digit FSSAI Number (e.g. 11524001000123)"
+                    className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:border-amber-900 font-semibold text-stone-900"
+                  />
+                  <p className="text-[10px] text-amber-800">
+                    Catering vendors cannot be registered without a valid 14-digit FSSAI number.
+                  </p>
+                </div>
+              )}
             </div>
 
             <div>

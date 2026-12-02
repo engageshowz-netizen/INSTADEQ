@@ -31,6 +31,11 @@ export async function POST(request: Request) {
         bio,
         yearsInBusiness = 3,
         startingPrice = 5000,
+        shopPhoto,
+        licenceType,
+        licenceNumber,
+        licencePhoto,
+        fssaiNumber,
       } = body;
 
       if (!businessName?.trim() || !phone?.trim() || !locality?.trim() || !categoryId) {
@@ -40,9 +45,43 @@ export async function POST(request: Request) {
         );
       }
 
+      if (!shopPhoto?.trim()) {
+        return NextResponse.json(
+          { success: false, error: 'Shop photo is required to onboard a vendor.' },
+          { status: 400 }
+        );
+      }
+
+      if (!licenceType || !licenceNumber?.trim()) {
+        return NextResponse.json(
+          { success: false, error: 'Ghumasta or Event Licence number is required.' },
+          { status: 400 }
+        );
+      }
+
+      const isCatering = categoryId.startsWith('catering');
+      const cleanFssai = (fssaiNumber || '').replace(/\s+/g, '');
+      if (isCatering && cleanFssai.length < 14) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Catering vendors cannot be registered without a valid 14-digit FSSAI number.',
+          },
+          { status: 400 }
+        );
+      }
+
       const catDef =
         ADMIN_LISTING_CATEGORIES.find((c) => c.id === categoryId) ||
         ADMIN_LISTING_CATEGORIES[0];
+
+      const badges = [
+        'Verified Partner',
+        licenceType === 'ghumasta' ? 'Ghumasta Verified' : 'Event Licence Verified',
+      ];
+      if (isCatering && cleanFssai) {
+        badges.push('FSSAI Certified');
+      }
 
       const vendor = await dbRepository.createVendor({
         businessName: businessName.trim(),
@@ -55,7 +94,13 @@ export async function POST(request: Request) {
         yearsInBusiness: Number(yearsInBusiness) || 3,
         startingPrice: Number(startingPrice) || 5000,
         priceUnit: 'per booking',
-        portfolioImages: [catDef.defaultImage],
+        portfolioImages: [shopPhoto.trim(), catDef.defaultImage],
+        badges,
+        shopPhoto: shopPhoto.trim(),
+        licenceType,
+        licenceNumber: licenceNumber.trim(),
+        licencePhoto: licencePhoto?.trim() || undefined,
+        fssaiNumber: isCatering ? cleanFssai : undefined,
       });
 
       return NextResponse.json({
