@@ -50,6 +50,7 @@ export interface Vendor {
   licenceNumber?: string;
   licencePhoto?: string;
   fssaiNumber?: string;
+  partnerPin?: string;
 }
 
 export interface AdminListingCategoryDef {

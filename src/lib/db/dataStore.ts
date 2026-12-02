@@ -476,6 +476,74 @@ export const dbRepository = {
     return db.organiseRequests.filter((r) => (userId && r.userId === userId) || (phone && r.customerPhone === phone));
   },
 
+  async getAllVendorLeadsAsync(): Promise<OrganiseRequest[]> {
+    const db = getDatabase();
+    const map = new Map<string, OrganiseRequest>();
+    for (const r of db.organiseRequests) {
+      map.set(r.id, r);
+    }
+
+    // Also pull from data/inquiries.json if present
+    try {
+      const inqPath = path.join(process.cwd(), 'data', 'inquiries.json');
+      if (fs.existsSync(inqPath)) {
+        const list = JSON.parse(fs.readFileSync(inqPath, 'utf-8'));
+        if (Array.isArray(list)) {
+          for (const item of list) {
+            if (item?.id && !map.has(item.id) && item.categoryId !== 'admin_vendor' && item.categoryId !== 'admin_service') {
+              map.set(item.id, {
+                id: item.id,
+                trackingNumber: `INQ-${String(item.id).slice(-6).toUpperCase()}`,
+                customerName: item.name || 'Customer',
+                customerPhone: item.phone || '',
+                eventType: item.categoryTitle || item.categoryId || 'Event Inquiry',
+                eventDate: item.eventDate || 'Flexible',
+                guestCount: 'Custom',
+                budget: 'On Request',
+                locality: item.location?.locality || 'Nagpur',
+                venueStatus: 'have_venue',
+                venueAddress: item.location?.formattedAddress || '',
+                requiredServices: [item.categoryTitle || 'Event Service'],
+                eventDetails: item.notes || '',
+                status: 'pending',
+                quotes: [],
+                createdAt: item.createdAt || new Date().toISOString(),
+              });
+            }
+          }
+        }
+      }
+    } catch {}
+
+    return Array.from(map.values());
+  },
+
+  addQuoteToOrganiseRequest(
+    leadId: string,
+    quote: { organiserName: string; proposedBudget: string; message: string }
+  ): OrganiseRequest | null {
+    const db = getDatabase();
+    const idx = db.organiseRequests.findIndex((r) => r.id === leadId);
+    if (idx === -1) return null;
+
+    const req = db.organiseRequests[idx];
+    const updatedQuotes = [
+      ...(req.quotes || []),
+      {
+        ...quote,
+        quotedAt: new Date().toISOString(),
+      },
+    ];
+    const updated: OrganiseRequest = {
+      ...req,
+      status: 'quoted',
+      quotes: updatedQuotes,
+    };
+    db.organiseRequests[idx] = updated;
+    saveDatabase(db);
+    return updated;
+  },
+
   async createBooking(data: Omit<CustomerBooking, 'id' | 'bookingNumber' | 'createdAt' | 'status'>): Promise<CustomerBooking> {
     const db = getDatabase();
     const bookingNumber = `BK-NAG-${Date.now().toString().slice(-6)}`;
