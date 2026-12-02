@@ -44,7 +44,7 @@ export default function ZomatoFooter() {
               <li><Link href="/packages" className="hover:text-[#FF4F93] transition-colors">Curated Packages</Link></li>
               <li><Link href="/organise" className="hover:text-[#FF4F93] transition-colors">Organise Event</Link></li>
               <li><Link href="/account" className="hover:text-[#FF4F93] transition-colors">My Account &amp; Saved</Link></li>
-              <li><Link href="/vendor" className="hover:text-[#FF4F93] transition-colors font-semibold text-[#FF4F93]">Vendor Partner Login</Link></li>
+              <li><Link href="/partner" className="hover:text-[#FF4F93] transition-colors font-semibold text-[#FF4F93]">Partner Login</Link></li>
             </ul>
           </div>
 

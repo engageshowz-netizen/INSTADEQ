@@ -241,7 +241,7 @@ export default function VendorPartnerPage() {
                     maxLength={10}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                    placeholder="e.g. 9823011221"
+                    placeholder="Enter your registered 10-digit mobile number"
                     className="w-full text-sm pl-10 pr-4 py-3 rounded-xl border border-white/15 bg-[#11060C] text-white placeholder-white/35 focus:outline-none focus:border-[#EE136B] font-medium"
                   />
                 </div>
@@ -286,7 +286,7 @@ export default function VendorPartnerPage() {
               <div className="pt-3 border-t border-white/10 text-center text-[11px] text-white/55">
                 Not onboarded yet?{' '}
                 <Link href="/admin" className="text-[#FF4F93] hover:underline font-semibold">
-                  Onboard Vendor in Admin Portal &rarr;
+                  Onboard Partner in Admin Portal &rarr;
                 </Link>
               </div>
             </form>

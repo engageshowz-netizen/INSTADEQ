@@ -70,7 +70,7 @@ export default function AdminDashboardPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  // Step 1: Onboard Vendor State
+  // Step 1: Onboard Partner State
   const [vendorForm, setVendorForm] = useState({
     businessName: '',
     phone: '',
@@ -322,10 +322,10 @@ export default function AdminDashboardPage() {
               InstaDeq Admin Portal
             </span>
             <h1 className="text-xl font-bold tracking-tight mt-0.5">
-              Vendor Onboarding &amp; Product Listing
+              Partner Onboarding &amp; Product Listing
             </h1>
             <p className="text-xs text-white/70 mt-0.5">
-              1. Onboard Vendor &rarr; 2. List Products directly to Discover
+              1. Onboard Partner &rarr; 2. List Products directly to Discover
             </p>
           </div>
 
@@ -343,7 +343,7 @@ export default function AdminDashboardPage() {
               }`}
             >
               <Store className="w-3.5 h-3.5" />
-              <span>1. Onboard Vendor</span>
+              <span>1. Onboard Partner</span>
             </button>
             <button
               type="button"
@@ -397,20 +397,20 @@ export default function AdminDashboardPage() {
           >
             <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
               <div>
-                <h2 className="text-sm font-bold text-white">Step 1: Onboard Vendor</h2>
+                <h2 className="text-sm font-bold text-white">Step 1: Onboard Partner</h2>
                 <p className="text-xs text-white/55">
-                  Register the vendor profile first, then add their products &amp; pricing.
+                  Register the partner profile first, then add their products &amp; pricing.
                 </p>
               </div>
               <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white/10 text-white/65">
-                {vendors.length} Vendors
+                {vendors.length} Partners
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
-                  Vendor / Business Name *
+                  Partner / Business Name *
                 </label>
                 <input
                   type="text"
@@ -662,7 +662,7 @@ export default function AdminDashboardPage() {
 
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
-                Vendor Bio / Specialty <span className="text-white/45 font-normal">(Optional)</span>
+                Partner Bio / Specialty <span className="text-white/45 font-normal">(Optional)</span>
               </label>
               <textarea
                 rows={2}
@@ -681,11 +681,11 @@ export default function AdminDashboardPage() {
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Onboarding Vendor...</span>
+                  <span>Onboarding Partner...</span>
                 </>
               ) : (
                 <>
-                  <span>Onboard Vendor &amp; List Products</span>
+                  <span>Onboard Partner &amp; List Products</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -700,7 +700,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
               <div>
                 <h2 className="text-sm font-bold text-white">
-                  Step 2: List Vendor Product to Discover
+                  Step 2: List Partner Product to Discover
                 </h2>
                 <p className="text-xs text-white/55">
                   Add product title, MRP, selling price, description, and category.
@@ -711,14 +711,14 @@ export default function AdminDashboardPage() {
                 onClick={() => setActiveTab('onboard')}
                 className="text-[11px] font-semibold text-white/65 hover:text-white underline cursor-pointer"
               >
-                + New Vendor
+                + New Partner
               </button>
             </div>
 
             {/* Select Vendor */}
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
-                Select Onboarded Vendor *
+                Select Onboarded Partner *
               </label>
               <select
                 required
@@ -727,7 +727,7 @@ export default function AdminDashboardPage() {
                 className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
               >
                 <option value="" disabled>
-                  Select a vendor...
+                  Select a partner...
                 </option>
                 {vendors.map((v) => (
                   <option key={v.id} value={v.id}>
