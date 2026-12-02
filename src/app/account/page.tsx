@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import WireframeHeader from '@/components/header/WireframeHeader';
 import ZomatoFooter from '@/components/footer/ZomatoFooter';
+import BottomNav from '@/components/navigation/BottomNav';
 import { useAuth } from '@/lib/auth/authContext';
 import { useLocation } from '@/lib/location/locationContext';
 import {
@@ -116,7 +117,7 @@ export default function AccountPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-[#090205] text-white">
       <WireframeHeader />
 
       <main className="flex-1 max-w-md sm:max-w-xl md:max-w-3xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
@@ -125,18 +126,18 @@ export default function AccountPage() {
         <div className="flex items-center justify-between mb-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-black transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/65 hover:text-white transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Home</span>
           </Link>
-          <span className="text-[11px] font-bold tracking-wider text-stone-400 uppercase">
+          <span className="text-[11px] font-bold tracking-wider text-white/45 uppercase">
             Customer Dashboard
           </span>
         </div>
 
         {/* Profile Header */}
-        <div className="p-5 sm:p-6 rounded-3xl bg-[#F8F9FA] border border-stone-200/90 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 rounded-3xl bg-[#160810] border border-white/10/90 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             {user?.avatarUrl ? (
               <img
@@ -151,14 +152,14 @@ export default function AccountPage() {
             )}
             <div>
               <div className="flex items-center gap-1.5">
-                <h2 className="text-lg sm:text-xl font-bold text-stone-900">
+                <h2 className="text-lg sm:text-xl font-bold text-white">
                   {user?.fullName || 'InstaDeq Customer'}
                 </h2>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                   Active
                 </span>
               </div>
-              <p className="text-xs text-stone-500 mt-0.5">
+              <p className="text-xs text-white/55 mt-0.5">
                 {user?.email || 'Logged in via secure session'} • Nagpur, MH
               </p>
             </div>
@@ -185,7 +186,7 @@ export default function AccountPage() {
         </div>
 
         {/* Tabs Bar */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-6 border-b border-stone-100">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-6 border-b border-white/[0.06]">
           {[
             { id: 'bookings', label: 'My Bookings', icon: Calendar },
             { id: 'organise', label: 'Organise Requests', icon: Sparkles },
@@ -204,7 +205,7 @@ export default function AccountPage() {
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer flex-shrink-0 ${
                   isActive
                     ? 'bg-stone-900 text-white shadow-xs'
-                    : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                    : 'bg-white/10 text-white/65 hover:bg-white/15'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -223,7 +224,7 @@ export default function AccountPage() {
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
                   bookingFilter === 'upcoming'
                     ? 'bg-stone-900 text-white'
-                    : 'bg-stone-100 text-stone-600'
+                    : 'bg-white/10 text-white/65'
                 }`}
               >
                 Upcoming Events (1)
@@ -233,7 +234,7 @@ export default function AccountPage() {
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
                   bookingFilter === 'past'
                     ? 'bg-stone-900 text-white'
-                    : 'bg-stone-100 text-stone-600'
+                    : 'bg-white/10 text-white/65'
                 }`}
               >
                 Past Bookings (0)
@@ -241,41 +242,41 @@ export default function AccountPage() {
             </div>
 
             {bookingFilter === 'upcoming' ? (
-              <div className="p-5 rounded-3xl bg-white border border-stone-200/90 shadow-xs space-y-3">
+              <div className="p-5 rounded-3xl bg-[#160810] border border-white/10/90 shadow-xs space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="text-[10px] font-bold px-2.5 py-0.8 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
                       Pending Vendor Review
                     </span>
-                    <h3 className="text-base font-bold text-stone-900 mt-2">
+                    <h3 className="text-base font-bold text-white mt-2">
                       Royal Wedding Mandap &amp; Floral Dome
                     </h3>
-                    <p className="text-xs text-stone-500 mt-0.5">
+                    <p className="text-xs text-white/55 mt-0.5">
                       Vendor: Royal Mandap Art &amp; Florals • Dharampeth, Nagpur
                     </p>
                   </div>
-                  <span className="text-base font-black text-stone-900">
+                  <span className="text-base font-black text-white">
                     ₹35,000
                   </span>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-stone-50 text-xs text-stone-600 space-y-1">
+                <div className="p-3 rounded-2xl bg-[#11060C] text-xs text-white/65 space-y-1">
                   <div className="flex justify-between">
                     <span>Event Date:</span>
-                    <strong className="text-stone-900">Dec 25, 2026</strong>
+                    <strong className="text-white">Dec 25, 2026</strong>
                   </div>
                   <div className="flex justify-between">
                     <span>Venue Location:</span>
-                    <span className="text-stone-900">Dharampeth Lawn, Nagpur</span>
+                    <span className="text-white">Dharampeth Lawn, Nagpur</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Booking Number:</span>
-                    <span className="font-mono text-stone-700">BK-NAG-984210</span>
+                    <span className="font-mono text-white/80">BK-NAG-984210</span>
                   </div>
                 </div>
 
                 <div className="pt-2 flex items-center justify-between text-xs">
-                  <span className="text-stone-400 text-[11px]">
+                  <span className="text-white/45 text-[11px]">
                     Status updates reflect real vendor verification.
                   </span>
                   <button
@@ -287,7 +288,7 @@ export default function AccountPage() {
                 </div>
               </div>
             ) : (
-              <div className="p-8 text-center bg-stone-50 rounded-3xl border border-stone-200 text-stone-500 text-xs">
+              <div className="p-8 text-center bg-[#11060C] rounded-3xl border border-white/10 text-white/55 text-xs">
                 No past bookings on record.
               </div>
             )}
@@ -298,10 +299,10 @@ export default function AccountPage() {
         {activeTab === 'organise' && (
           <div className="space-y-4">
             {organiseRequests.length === 0 ? (
-              <div className="p-8 text-center bg-stone-50 rounded-3xl border border-stone-200 space-y-3">
-                <Sparkles className="w-8 h-8 text-stone-400 mx-auto" />
-                <p className="text-sm font-bold text-stone-800">No event requests yet</p>
-                <p className="text-xs text-stone-500">
+              <div className="p-8 text-center bg-[#11060C] rounded-3xl border border-white/10 space-y-3">
+                <Sparkles className="w-8 h-8 text-white/45 mx-auto" />
+                <p className="text-sm font-bold text-white/90">No event requests yet</p>
+                <p className="text-xs text-white/55">
                   Plan a celebration with our certified organisers within your budget.
                 </p>
                 <Link
@@ -315,33 +316,33 @@ export default function AccountPage() {
               organiseRequests.map((req) => (
                 <div
                   key={req.id}
-                  className="p-5 rounded-3xl bg-white border border-stone-200/90 shadow-xs space-y-3"
+                  className="p-5 rounded-3xl bg-[#160810] border border-white/10/90 shadow-xs space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <span className="text-[10px] font-bold px-2.5 py-0.8 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
                         {req.status === 'pending' ? 'Pending Organiser Quotation' : req.status}
                       </span>
-                      <h3 className="text-base font-bold text-stone-900 mt-2">
+                      <h3 className="text-base font-bold text-white mt-2">
                         {req.eventType}
                       </h3>
-                      <p className="text-xs text-stone-500 mt-0.5">
+                      <p className="text-xs text-white/55 mt-0.5">
                         Date: {req.eventDate} • {req.guestCount}
                       </p>
                     </div>
-                    <span className="text-sm font-bold text-stone-900">
+                    <span className="text-sm font-bold text-white">
                       Budget: {req.budget}
                     </span>
                   </div>
 
-                  <div className="p-3 rounded-2xl bg-stone-50 text-xs text-stone-600 space-y-1">
+                  <div className="p-3 rounded-2xl bg-[#11060C] text-xs text-white/65 space-y-1">
                     <div className="flex justify-between">
                       <span>Tracking ID:</span>
-                      <strong className="font-mono text-stone-900">{req.trackingNumber}</strong>
+                      <strong className="font-mono text-white">{req.trackingNumber}</strong>
                     </div>
                     <div className="flex justify-between">
                       <span>Required Services:</span>
-                      <span className="text-stone-900 text-right max-w-[60%] truncate">
+                      <span className="text-white text-right max-w-[60%] truncate">
                         {req.requiredServices.join(', ')}
                       </span>
                     </div>
@@ -354,9 +355,9 @@ export default function AccountPage() {
 
         {/* TAB 3: ENQUIRIES */}
         {activeTab === 'enquiries' && (
-          <div className="p-8 text-center bg-stone-50 rounded-3xl border border-stone-200 space-y-2 text-xs text-stone-500">
-            <FileText className="w-8 h-8 text-stone-400 mx-auto" />
-            <p className="font-bold text-stone-800">Your Enquiries</p>
+          <div className="p-8 text-center bg-[#11060C] rounded-3xl border border-white/10 space-y-2 text-xs text-white/55">
+            <FileText className="w-8 h-8 text-white/45 mx-auto" />
+            <p className="font-bold text-white/90">Your Enquiries</p>
             <p>
               When you submit enquiries to decorators, caterers, or DJ vendors on Discover, their answers will appear here.
             </p>
@@ -371,9 +372,9 @@ export default function AccountPage() {
 
         {/* TAB 4: SAVED ITEMS */}
         {activeTab === 'saved' && (
-          <div className="p-8 text-center bg-stone-50 rounded-3xl border border-stone-200 space-y-2 text-xs text-stone-500">
-            <Bookmark className="w-8 h-8 text-stone-400 mx-auto" />
-            <p className="font-bold text-stone-800">Saved Services &amp; Packages</p>
+          <div className="p-8 text-center bg-[#11060C] rounded-3xl border border-white/10 space-y-2 text-xs text-white/55">
+            <Bookmark className="w-8 h-8 text-white/45 mx-auto" />
+            <p className="font-bold text-white/90">Saved Services &amp; Packages</p>
             <p>Bookmark your favorite mandap styles, catering spreads, or DJ setups to view them later.</p>
             <Link
               href="/discover"
@@ -388,7 +389,7 @@ export default function AccountPage() {
         {activeTab === 'addresses' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-white/80">
                 Saved Event Addresses ({addresses.length})
               </h3>
               <button
@@ -404,25 +405,25 @@ export default function AccountPage() {
               {addresses.map((addr) => (
                 <div
                   key={addr.id}
-                  className="p-4 rounded-2xl bg-white border border-stone-200/90 shadow-2xs flex items-start justify-between gap-3"
+                  className="p-4 rounded-2xl bg-[#160810] border border-white/10/90 shadow-2xs flex items-start justify-between gap-3"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-stone-900">{addr.label}</span>
+                      <span className="text-xs font-bold text-white">{addr.label}</span>
                       {addr.isDefault && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-white/80">
                           Default
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-stone-700 font-medium">{addr.fullAddress}</p>
-                    <p className="text-[11px] text-stone-500">
+                    <p className="text-xs text-white/80 font-medium">{addr.fullAddress}</p>
+                    <p className="text-[11px] text-white/55">
                       Contact: {addr.recipientName} ({addr.phone})
                     </p>
                   </div>
                   <button
                     onClick={() => handleDeleteAddress(addr.id)}
-                    className="p-1.5 text-stone-400 hover:text-rose-600 transition-colors"
+                    className="p-1.5 text-white/45 hover:text-rose-600 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -433,9 +434,9 @@ export default function AccountPage() {
             {newAddressModal && (
               <form
                 onSubmit={handleAddAddress}
-                className="p-5 rounded-3xl bg-stone-50 border border-stone-200 space-y-3"
+                className="p-5 rounded-3xl bg-[#11060C] border border-white/10 space-y-3"
               >
-                <h4 className="text-xs font-bold text-stone-900">Add New Event Location / Lawn</h4>
+                <h4 className="text-xs font-bold text-white">Add New Event Location / Lawn</h4>
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
@@ -443,7 +444,7 @@ export default function AccountPage() {
                     placeholder="Label (e.g. Wedding Lawn)"
                     value={newAddr.label}
                     onChange={(e) => setNewAddr({ ...newAddr, label: e.target.value })}
-                    className="text-xs px-3 py-2 rounded-xl border border-stone-300 bg-white"
+                    className="text-xs px-3 py-2 rounded-xl border border-white/15 bg-[#11060C] text-white"
                   />
                   <input
                     type="text"
@@ -451,7 +452,7 @@ export default function AccountPage() {
                     placeholder="Locality (e.g. Sadar)"
                     value={newAddr.locality}
                     onChange={(e) => setNewAddr({ ...newAddr, locality: e.target.value })}
-                    className="text-xs px-3 py-2 rounded-xl border border-stone-300 bg-white"
+                    className="text-xs px-3 py-2 rounded-xl border border-white/15 bg-[#11060C] text-white"
                   />
                 </div>
                 <input
@@ -460,7 +461,7 @@ export default function AccountPage() {
                   placeholder="Full Address / Landmark"
                   value={newAddr.fullAddress}
                   onChange={(e) => setNewAddr({ ...newAddr, fullAddress: e.target.value })}
-                  className="w-full text-xs px-3 py-2 rounded-xl border border-stone-300 bg-white"
+                  className="w-full text-xs px-3 py-2 rounded-xl border border-white/15 bg-[#11060C] text-white"
                 />
                 <div className="flex gap-2 pt-1">
                   <button
@@ -472,7 +473,7 @@ export default function AccountPage() {
                   <button
                     type="button"
                     onClick={() => setNewAddressModal(false)}
-                    className="px-4 py-2 bg-stone-200 text-stone-700 rounded-xl text-xs font-bold"
+                    className="px-4 py-2 bg-stone-200 text-white/80 rounded-xl text-xs font-bold"
                   >
                     Cancel
                   </button>
@@ -484,14 +485,14 @@ export default function AccountPage() {
 
         {/* TAB 6: NOTIFICATIONS */}
         {activeTab === 'notifications' && (
-          <div className="p-5 rounded-3xl bg-white border border-stone-200/90 shadow-xs space-y-3">
+          <div className="p-5 rounded-3xl bg-[#160810] border border-white/10/90 shadow-xs space-y-3">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
               <div className="text-xs">
-                <p className="font-bold text-stone-900">Welcome to InstaDeq Nagpur!</p>
-                <p className="text-stone-500 text-[11px]">
+                <p className="font-bold text-white">Welcome to InstaDeq Nagpur!</p>
+                <p className="text-white/55 text-[11px]">
                   Explore 25+ verified decorators, German hangars, and royal caterers across Sadar, Dharampeth, and Wardha Road.
                 </p>
               </div>
@@ -501,18 +502,18 @@ export default function AccountPage() {
 
         {/* TAB 7: SETTINGS */}
         {activeTab === 'settings' && (
-          <div className="p-5 rounded-3xl bg-white border border-stone-200/90 shadow-xs space-y-4">
+          <div className="p-5 rounded-3xl bg-[#160810] border border-white/10/90 shadow-xs space-y-4">
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white/80 mb-1">
                 City &amp; Region
               </h4>
-              <p className="text-xs text-stone-600">Nagpur, Maharashtra (Active)</p>
+              <p className="text-xs text-white/65">Nagpur, Maharashtra (Active)</p>
             </div>
-            <div className="pt-3 border-t border-stone-100">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">
+            <div className="pt-3 border-t border-white/[0.06]">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white/80 mb-1">
                 Data &amp; Privacy
               </h4>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-white/55">
                 Your private bookings and enquiries are securely stored in Supabase with user-level row security.
               </p>
             </div>
@@ -521,6 +522,7 @@ export default function AccountPage() {
       </main>
 
       <ZomatoFooter />
+      <BottomNav />
     </div>
   );
 }

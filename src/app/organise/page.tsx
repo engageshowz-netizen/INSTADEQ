@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import Link from 'next/link';
+import BottomNav from '@/components/navigation/BottomNav';
 import OccasionSelector from '@/components/organise/OccasionSelector';
 import ServiceSearchSelector, {
   ALL_EVENT_SERVICES,
@@ -214,7 +215,13 @@ export default function OrganisePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA]">
+    <div
+      className="min-h-screen flex flex-col bg-[#090205] text-white"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 90% 35% at 50% 0%, rgba(190, 12, 85, 0.2), transparent 65%)',
+      }}
+    >
       <WireframeHeader />
 
       <main className="flex-1 max-w-xl md:max-w-2xl mx-auto w-full px-3.5 sm:px-6 py-4 sm:py-6">
@@ -224,36 +231,36 @@ export default function OrganisePage() {
         <div className="flex items-center justify-between mb-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-white/60 hover:text-white transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back</span>
           </Link>
-          <span className="text-[11px] font-medium text-stone-500 flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <span className="text-[11px] font-medium text-white/65 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#EE136B]" />
             Nagpur Verified Organisers
           </span>
         </div>
 
         {/* Sleek Smart Header */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#0B0F17] text-white shadow-sm mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-stone-800">
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#3D0720] via-[#1B0711] to-[#11040A] text-white shadow-lg mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-[#EE136B]/30">
           <div>
-            <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-white">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">
               Organise Your Event
             </h1>
-            <p className="text-[11px] text-stone-400 mt-0.5">
+            <p className="text-[11px] text-white/70 mt-0.5">
               Smart AI checklist &amp; direct Nagpur organiser callbacks in 5–10 mins.
             </p>
           </div>
 
-          <div className="flex items-center bg-white/10 p-1 rounded-xl border border-white/10 self-start sm:self-auto flex-shrink-0">
+          <div className="flex items-center bg-black/35 p-1 rounded-xl border border-white/10 self-start sm:self-auto flex-shrink-0">
             <button
               type="button"
               onClick={() => setCurrentStep(1)}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 currentStep === 1
-                  ? 'bg-white text-stone-900 shadow-xs'
-                  : 'text-stone-400 hover:text-white'
+                  ? 'bg-white text-[#090205] shadow-xs'
+                  : 'text-white/65 hover:text-white'
               }`}
             >
               1. Brief
@@ -263,10 +270,10 @@ export default function OrganisePage() {
               onClick={() => {
                 if (formData.eventType && formData.eventDate) setCurrentStep(2);
               }}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 currentStep === 2
-                  ? 'bg-emerald-500 text-stone-950 font-semibold shadow-xs'
-                  : 'text-stone-400 hover:text-white'
+                  ? 'bg-[#EE136B] text-white shadow-xs'
+                  : 'text-white/65 hover:text-white'
               }`}
             >
               2. AI Plan
@@ -336,19 +343,19 @@ export default function OrganisePage() {
              ======================================================== */
           <div className="space-y-3.5">
             {errorMessage && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs font-medium">
                 {errorMessage}
               </div>
             )}
 
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-4">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#160810] border border-white/10 shadow-sm space-y-4">
               {/* 1. Occasion Search Bar */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-stone-600">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-white/75">
                     Event Occasion *
                   </label>
-                  <span className="text-[10px] text-stone-400">200+ occasions</span>
+                  <span className="text-[10px] text-white/45">200+ occasions</span>
                 </div>
                 <OccasionSelector
                   selectedOccasion={formData.eventType}
@@ -359,10 +366,10 @@ export default function OrganisePage() {
               {/* 2. Services Search Bar (Optional) */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-stone-600">
-                    Services Needed <span className="text-stone-400 font-normal normal-case">(Optional)</span>
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-white/75">
+                    Services Needed <span className="text-white/40 font-normal normal-case">(Optional)</span>
                   </label>
-                  <span className="text-[10px] text-stone-400">
+                  <span className="text-[10px] text-[#FF4F93]">
                     {selectedServices.length > 0 ? `${selectedServices.length} added` : 'Search & add'}
                   </span>
                 </div>
@@ -378,8 +385,8 @@ export default function OrganisePage() {
               {/* 3. Date & Guest Count (Compact 2-Column Row) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-stone-400" />
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/75 flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-[#EE136B]" />
                     <span>Event Date *</span>
                   </label>
                   <input
@@ -388,13 +395,13 @@ export default function OrganisePage() {
                     min={new Date().toISOString().split('T')[0]}
                     value={formData.eventDate}
                     onChange={(e) => setFormData({ ...formData, eventDate: e.target.value })}
-                    className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium text-stone-900"
+                    className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] focus:outline-none focus:border-[#EE136B] font-medium text-white [color-scheme:dark]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 flex items-center gap-1">
-                    <Users className="w-3 h-3 text-stone-400" />
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/75 flex items-center gap-1">
+                    <Users className="w-3 h-3 text-[#EE136B]" />
                     <span>Guests (Number) *</span>
                   </label>
                   <input
@@ -411,7 +418,7 @@ export default function OrganisePage() {
                       });
                     }}
                     placeholder="e.g. 50"
-                    className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium text-stone-900"
+                    className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] focus:outline-none focus:border-[#EE136B] font-medium text-white placeholder-white/35"
                   />
                 </div>
               </div>
@@ -419,17 +426,17 @@ export default function OrganisePage() {
               {/* 4. Venue Status & Pincode (Compact) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/75">
                     Venue *
                   </label>
-                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-stone-100 border border-stone-200/80">
+                  <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#11060C] border border-white/15">
                     <button
                       type="button"
                       onClick={() => handleVenueStatusChange('have_venue')}
                       className={`py-2 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all cursor-pointer ${
                         formData.venueStatus === 'have_venue'
-                          ? 'bg-stone-900 text-white shadow-2xs'
-                          : 'text-stone-600 hover:text-stone-900'
+                          ? 'bg-[#EE136B] text-white shadow-2xs'
+                          : 'text-white/60 hover:text-white'
                       }`}
                     >
                       <Home className="w-3 h-3" />
@@ -441,8 +448,8 @@ export default function OrganisePage() {
                       onClick={() => handleVenueStatusChange('need_venue')}
                       className={`py-2 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all cursor-pointer ${
                         formData.venueStatus === 'need_venue'
-                          ? 'bg-stone-900 text-white shadow-2xs'
-                          : 'text-stone-600 hover:text-stone-900'
+                          ? 'bg-[#EE136B] text-white shadow-2xs'
+                          : 'text-white/60 hover:text-white'
                       }`}
                     >
                       <Building2 className="w-3 h-3" />
@@ -452,8 +459,8 @@ export default function OrganisePage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-stone-400" />
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/75 flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-[#EE136B]" />
                     <span>Pincode *</span>
                   </label>
                   <input
@@ -463,7 +470,7 @@ export default function OrganisePage() {
                     value={formData.pincode}
                     onChange={(e) => setFormData({ ...formData, pincode: e.target.value.replace(/\D/g, '') })}
                     placeholder="e.g. 440010"
-                    className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium text-stone-900"
+                    className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] focus:outline-none focus:border-[#EE136B] font-medium text-white placeholder-white/35"
                   />
                 </div>
               </div>
@@ -473,36 +480,36 @@ export default function OrganisePage() {
             <button
               type="button"
               onClick={handleProceedToAI}
-              className="w-full py-3.5 px-5 rounded-xl bg-stone-900 hover:bg-black text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer group"
+              className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#F31670] to-[#C80D58] hover:brightness-110 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#EE136B]/25 transition-all cursor-pointer group"
             >
-              <Sparkles className="w-4 h-4 text-emerald-400" />
+              <Sparkles className="w-4 h-4 text-white" />
               <span>Go to AI Planner</span>
-              <ArrowRight className="w-4 h-4 text-stone-400 group-hover:translate-x-0.5 transition-transform" />
+              <ArrowRight className="w-4 h-4 text-white/80 group-hover:translate-x-0.5 transition-transform" />
             </button>
 
             {/* SHORTLISTED SERVICES LIST (Below AI Planner Button) */}
             {selectedServices.length > 0 && (
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-2">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#160810] border border-white/10 shadow-sm space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-600">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-white/75">
                     Shortlisted Services ({selectedServices.length})
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelectedServices([])}
-                    className="text-[11px] font-medium text-stone-400 hover:text-stone-700 cursor-pointer"
+                    className="text-[11px] font-medium text-[#FF4F93] hover:underline cursor-pointer"
                   >
                     Clear all
                   </button>
                 </div>
-                <div className="divide-y divide-stone-100">
+                <div className="divide-y divide-white/[0.06]">
                   {selectedServices.map((svc, idx) => (
                     <div
                       key={svc}
-                      className="py-2 flex items-center justify-between text-xs text-stone-800"
+                      className="py-2 flex items-center justify-between text-xs text-white/90"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-[11px] font-mono text-stone-400 w-4">
+                        <span className="text-[11px] font-mono text-[#EE136B] w-4">
                           {idx + 1}.
                         </span>
                         <span className="font-medium truncate">{svc}</span>
@@ -512,7 +519,7 @@ export default function OrganisePage() {
                         onClick={() =>
                           setSelectedServices(selectedServices.filter((s) => s !== svc))
                         }
-                        className="p-1 rounded-md text-stone-400 hover:text-stone-900 hover:bg-stone-100 cursor-pointer flex-shrink-0"
+                        className="p-1 rounded-md text-white/45 hover:text-white hover:bg-white/10 cursor-pointer flex-shrink-0"
                         aria-label={`Remove ${svc}`}
                       >
                         <X className="w-3.5 h-3.5" />
@@ -529,28 +536,28 @@ export default function OrganisePage() {
              ======================================================== */
           <form onSubmit={handleSubmit} className="space-y-4 animate-fade-in">
             {errorMessage && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs font-medium">
                 {errorMessage}
               </div>
             )}
 
             {/* Event Specs Summary Bar */}
-            <div className="p-3.5 rounded-xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="p-3.5 rounded-xl bg-[#160810] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-bold text-stone-900">
+                  <span className="text-xs font-bold text-white">
                     {formData.eventType}
                   </span>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-stone-100 text-stone-700">
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white/10 text-white/85">
                     {formData.guestCount}
                   </span>
                   {formData.budget && (
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#EE136B]/20 text-[#FF4F93] border border-[#EE136B]/30">
                       {formData.budget}
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-stone-500 flex items-center gap-1.5 flex-wrap">
+                <p className="text-[11px] text-white/55 flex items-center gap-1.5 flex-wrap">
                   <span>{formData.eventDate}</span>
                   <span>•</span>
                   <span>{formData.venueStatus === 'have_venue' ? 'Has Venue' : 'Needs Venue'}</span>
@@ -562,9 +569,9 @@ export default function OrganisePage() {
               <button
                 type="button"
                 onClick={() => setCurrentStep(1)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-xs font-medium text-stone-700 transition-colors self-start sm:self-auto cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-medium text-white/85 transition-colors self-start sm:self-auto cursor-pointer"
               >
-                <Edit2 className="w-3 h-3 text-stone-500" />
+                <Edit2 className="w-3 h-3 text-white/60" />
                 <span>Edit</span>
               </button>
             </div>
@@ -581,41 +588,41 @@ export default function OrganisePage() {
             />
 
             {/* Contact Details & Budget for Organiser Callbacks */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-stone-200 space-y-3.5">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#160810] border border-white/10 space-y-3.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-700 flex items-center gap-1.5">
-                  <PhoneCall className="w-3.5 h-3.5 text-stone-500" />
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-white/80 flex items-center gap-1.5">
+                  <PhoneCall className="w-3.5 h-3.5 text-[#EE136B]" />
                   <span>Contact Details &amp; Budget</span>
                 </h3>
-                <span className="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                <span className="text-[10px] font-medium text-[#FF4F93] bg-[#EE136B]/15 px-2 py-0.5 rounded-md border border-[#EE136B]/30">
                   Callback in 5–10 mins
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-stone-600 mb-1">
+                  <label className="block text-[11px] font-medium text-white/65 mb-1">
                     Full Name *
                   </label>
                   <div className="relative">
-                    <User className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <User className="w-3.5 h-3.5 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       required
                       value={formData.customerName}
                       onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
                       placeholder="e.g. Rahul Sharma"
-                      className="w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                      className="w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white placeholder-white/35 focus:outline-none focus:border-[#EE136B] font-medium"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-stone-600 mb-1">
+                  <label className="block text-[11px] font-medium text-white/65 mb-1">
                     10-Digit Mobile *
                   </label>
                   <div className="relative">
-                    <PhoneCall className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <PhoneCall className="w-3.5 h-3.5 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="tel"
                       required
@@ -623,41 +630,41 @@ export default function OrganisePage() {
                       value={formData.customerPhone}
                       onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value.replace(/\D/g, '') })}
                       placeholder="e.g. 9823099999"
-                      className="w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                      className="w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white placeholder-white/35 focus:outline-none focus:border-[#EE136B] font-medium"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-stone-600 mb-1">
+                  <label className="block text-[11px] font-medium text-white/65 mb-1">
                     Email Address *
                   </label>
                   <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-3.5 h-3.5 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="email"
                       required
                       value={formData.customerEmail}
                       onChange={(e) => setFormData({ ...formData, customerEmail: e.target.value })}
                       placeholder="e.g. rahul@example.com"
-                      className="w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                      className="w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white placeholder-white/35 focus:outline-none focus:border-[#EE136B] font-medium"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-medium text-stone-600 mb-1">
+                  <label className="block text-[11px] font-medium text-white/65 mb-1">
                     Estimated Budget (₹) *
                   </label>
                   <div className="relative">
-                    <IndianRupee className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <IndianRupee className="w-3.5 h-3.5 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       required
                       value={formData.budget}
                       onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
                       placeholder="e.g. ₹35,000 or Flexible"
-                      className="w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                      className="w-full text-xs pl-8 pr-3 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white placeholder-white/35 focus:outline-none focus:border-[#EE136B] font-medium"
                     />
                   </div>
                 </div>
@@ -668,7 +675,7 @@ export default function OrganisePage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 rounded-xl bg-stone-900 hover:bg-black text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer disabled:opacity-50"
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#F31670] to-[#C80D58] hover:brightness-110 text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#EE136B]/25 cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
@@ -687,6 +694,7 @@ export default function OrganisePage() {
       </main>
 
       <ZomatoFooter />
+      <BottomNav />
     </div>
   );
 }

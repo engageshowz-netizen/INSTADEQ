@@ -454,8 +454,8 @@ export default function ServiceSearchSelector({
   return (
     <div ref={containerRef} className="relative w-full space-y-2">
       <div className="relative">
-        <div className="flex items-center gap-2.5 w-full rounded-xl px-3.5 py-2.5 bg-white border border-stone-300 focus-within:border-stone-900 focus-within:ring-2 focus-within:ring-stone-900/5 transition-all">
-          <Search className="w-4 h-4 text-stone-400 flex-shrink-0" />
+        <div className="flex items-center gap-2.5 w-full rounded-xl px-3.5 py-2.5 bg-[#11060C] border border-white/15 focus-within:border-[#EE136B] focus-within:ring-2 focus-within:ring-[#EE136B]/20 transition-all">
+          <Search className="w-4 h-4 text-[#EE136B] flex-shrink-0" />
           <input
             type="text"
             value={query}
@@ -466,13 +466,13 @@ export default function ServiceSearchSelector({
             onFocus={() => setIsOpen(true)}
             onKeyDown={handleKeyDown}
             placeholder={`Search services for ${selectedOccasion || 'your event'}...`}
-            className="w-full bg-transparent text-xs sm:text-sm text-stone-900 placeholder-stone-400 focus:outline-none font-medium"
+            className="w-full bg-transparent text-xs sm:text-sm text-white placeholder-white/35 focus:outline-none font-medium"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="p-0.5 rounded-full text-stone-400 hover:text-stone-700 cursor-pointer"
+              className="p-0.5 rounded-full text-white/45 hover:text-white cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -481,7 +481,7 @@ export default function ServiceSearchSelector({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 hover:bg-stone-200 cursor-pointer flex-shrink-0"
+              className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer flex-shrink-0"
             >
               Done
             </button>
@@ -489,7 +489,7 @@ export default function ServiceSearchSelector({
         </div>
 
         {isOpen && (
-          <div className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-xl border border-stone-200 shadow-xl z-40 max-h-64 overflow-y-auto no-scrollbar py-1 divide-y divide-stone-100">
+          <div className="absolute left-0 right-0 top-full mt-1.5 bg-[#180A12] rounded-xl border border-white/15 shadow-2xl z-40 max-h-64 overflow-y-auto no-scrollbar py-1 divide-y divide-white/[0.06]">
             {filtered.map((item) => {
               const isAdded = selectedServices.includes(item.name);
               return (
@@ -497,14 +497,14 @@ export default function ServiceSearchSelector({
                   key={item.id}
                   onClick={() => toggleService(item.name)}
                   className={`w-full px-3.5 py-2 text-left flex items-center justify-between transition-colors cursor-pointer ${
-                    isAdded ? 'bg-emerald-50/40 text-stone-900' : 'hover:bg-stone-50 text-stone-800'
+                    isAdded ? 'bg-[#EE136B]/10 text-white' : 'hover:bg-white/[0.05] text-white/90'
                   }`}
                 >
                   <div className="min-w-0 pr-2 flex items-center gap-2">
-                    <span className="text-xs sm:text-sm font-medium text-stone-900 truncate">
+                    <span className="text-xs sm:text-sm font-medium text-white truncate">
                       {item.name}
                     </span>
-                    <span className="text-[10px] font-medium text-stone-400 bg-stone-100 px-1.5 py-0.5 rounded hidden sm:inline">
+                    <span className="text-[10px] font-medium text-white/55 bg-white/10 px-1.5 py-0.5 rounded hidden sm:inline">
                       {item.category}
                     </span>
                   </div>
@@ -516,8 +516,8 @@ export default function ServiceSearchSelector({
                     }}
                     className={
                       isAdded
-                        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold flex-shrink-0 cursor-pointer'
-                        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-black text-white text-[11px] font-semibold flex-shrink-0 cursor-pointer'
+                        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EE136B]/20 text-[#FF4F93] border border-[#EE136B]/40 text-[11px] font-semibold flex-shrink-0 cursor-pointer'
+                        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EE136B] hover:bg-[#FF2A7D] text-white text-[11px] font-semibold flex-shrink-0 cursor-pointer'
                     }
                   >
                     {isAdded ? (
@@ -540,7 +540,7 @@ export default function ServiceSearchSelector({
               !filtered.some((f) => f.name.toLowerCase() === query.trim().toLowerCase()) && (
                 <div
                   onClick={() => toggleService(query.trim())}
-                  className="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-800 hover:bg-stone-50 flex items-center justify-between cursor-pointer bg-stone-50/50"
+                  className="w-full px-3.5 py-2 text-left text-xs font-semibold text-white hover:bg-white/[0.06] flex items-center justify-between cursor-pointer bg-white/[0.03]"
                 >
                   <span>Custom: &ldquo;{query.trim()}&rdquo;</span>
                   <button
@@ -549,7 +549,7 @@ export default function ServiceSearchSelector({
                       e.stopPropagation();
                       toggleService(query.trim());
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-black text-white text-[11px] font-semibold flex-shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EE136B] hover:bg-[#FF2A7D] text-white text-[11px] font-semibold flex-shrink-0 cursor-pointer"
                   >
                     <Plus className="w-3 h-3 stroke-[2.5]" />
                     <span>Add</span>

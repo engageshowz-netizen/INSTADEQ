@@ -308,15 +308,15 @@ export default function ChatScreenPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] pb-16 sm:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#160810] pb-16 sm:pb-0">
       {/* 1. TOP STICKY CHAT HEADER */}
-      <header className="sticky top-0 z-30 bg-white border-b border-stone-200/90 shadow-2xs">
+      <header className="sticky top-0 z-30 bg-white border-b border-white/10/90 shadow-2xs">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
           {/* Left: Back to Home + AI Bot identity */}
           <div className="flex items-center gap-2.5 min-w-0">
             <Link
               href="/"
-              className="p-1.5 -ml-1.5 rounded-full hover:bg-stone-100 text-stone-600 hover:text-stone-900 transition-colors"
+              className="p-1.5 -ml-1.5 rounded-full hover:bg-white/10 text-white/65 hover:text-white transition-colors"
               title="Back to Home"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -331,15 +331,15 @@ export default function ChatScreenPage() {
 
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h1 className="text-sm font-bold text-stone-900 truncate">
+                <h1 className="text-sm font-bold text-white truncate">
                   InstaDeq Event AI
                 </h1>
                 <span className="px-1.5 py-0.2 rounded-md bg-emerald-50 text-emerald-700 font-bold text-[9px] uppercase tracking-wider border border-emerald-200">
                   Multilingual
                 </span>
               </div>
-              <p className="text-[11px] text-stone-500 truncate flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-[#E23744]" />
+              <p className="text-[11px] text-white/55 truncate flex items-center gap-1">
+                <MapPin className="w-3 h-3 text-[#EE136B]" />
                 <span>{location?.locality || 'Nagpur'}</span>
                 <span>• Live Planner</span>
               </p>
@@ -350,7 +350,7 @@ export default function ChatScreenPage() {
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={handleReset}
-              className="p-2 rounded-full hover:bg-stone-100 text-stone-400 hover:text-stone-700 transition-colors cursor-pointer"
+              className="p-2 rounded-full hover:bg-white/10 text-white/45 hover:text-white/80 transition-colors cursor-pointer"
               title="Start New Chat"
             >
               <RotateCcw className="w-4 h-4" />
@@ -366,12 +366,12 @@ export default function ChatScreenPage() {
           {/* Quick starter cards only when chat has 1 message */}
           {messages.length <= 1 && (
             <div className="py-2 space-y-3">
-              <div className="p-4 rounded-2xl bg-white border border-stone-200/80 shadow-2xs">
-                <div className="flex items-center gap-2 text-xs font-bold text-stone-900 mb-1">
-                  <Sparkles className="w-4 h-4 text-[#E23744]" />
+              <div className="p-4 rounded-2xl bg-[#160810] border border-white/10/80 shadow-2xs">
+                <div className="flex items-center gap-2 text-xs font-bold text-white mb-1">
+                  <Sparkles className="w-4 h-4 text-[#EE136B]" />
                   <span>Ask or speak in any language about planning your event in Nagpur</span>
                 </div>
-                <p className="text-xs text-stone-600 leading-relaxed">
+                <p className="text-xs text-white/65 leading-relaxed">
                   Type or talk in English, Hindi, Hinglish, or Marathi. I calculate realistic budgets, suggest decor packages, veg/non-veg catering, sound &amp; DJ setups, and venues across Nagpur.
                 </p>
               </div>
@@ -382,15 +382,15 @@ export default function ChatScreenPage() {
                   <button
                     key={starter.title}
                     onClick={() => handleSendMessage(starter.prompt, starter.occasion)}
-                    className="p-3 rounded-2xl bg-white hover:bg-stone-50 border border-stone-200 text-left transition-all hover:border-stone-400 shadow-2xs group cursor-pointer"
+                    className="p-3 rounded-2xl bg-white hover:bg-[#11060C] border border-white/10 text-left transition-all hover:border-stone-400 shadow-2xs group cursor-pointer"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-stone-900 group-hover:text-[#E23744] transition-colors">
+                      <span className="text-xs font-bold text-white group-hover:text-[#EE136B] transition-colors">
                         {starter.title}
                       </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-stone-400 group-hover:translate-x-0.5 transition-transform" />
+                      <ArrowRight className="w-3.5 h-3.5 text-white/45 group-hover:translate-x-0.5 transition-transform" />
                     </div>
-                    <p className="text-[11px] text-stone-500 mt-1 line-clamp-1">
+                    <p className="text-[11px] text-white/55 mt-1 line-clamp-1">
                       {starter.desc}
                     </p>
                   </button>
@@ -415,22 +415,22 @@ export default function ChatScreenPage() {
                 className={`max-w-[85%] sm:max-w-[78%] rounded-2xl p-4 text-xs sm:text-sm leading-relaxed space-y-2.5 shadow-2xs ${
                   msg.role === 'user'
                     ? 'bg-[#111827] text-white rounded-tr-none'
-                    : 'bg-white border border-stone-200/90 text-stone-800 rounded-tl-none'
+                    : 'bg-[#160810] border border-white/10/90 text-white/90 rounded-tl-none'
                 }`}
               >
                 <p className="whitespace-pre-line">{msg.text}</p>
 
                 {/* Formatted Checklist Box (If generated) */}
                 {msg.checklist && (
-                  <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-800 space-y-2 mt-2">
-                    <div className="flex items-center justify-between border-b border-stone-200 pb-1.5">
-                      <div className="flex items-center gap-1.5 font-bold text-stone-900">
-                        <FileText className="w-3.5 h-3.5 text-[#E23744]" />
+                  <div className="p-3.5 rounded-xl bg-[#11060C] border border-white/10 text-xs text-white/90 space-y-2 mt-2">
+                    <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
+                      <div className="flex items-center gap-1.5 font-bold text-white">
+                        <FileText className="w-3.5 h-3.5 text-[#EE136B]" />
                         <span>Curated Setup Checklist</span>
                       </div>
                       <button
                         onClick={() => handleCopy(msg.id, msg.checklist || '')}
-                        className="inline-flex items-center gap-1 text-[11px] text-stone-500 hover:text-stone-900 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[11px] text-white/55 hover:text-white transition-colors cursor-pointer"
                         title="Copy checklist"
                       >
                         {copiedId === msg.id ? (
@@ -447,20 +447,20 @@ export default function ChatScreenPage() {
                       </button>
                     </div>
 
-                    <pre className="whitespace-pre-wrap font-sans text-xs text-stone-700 leading-relaxed">
+                    <pre className="whitespace-pre-wrap font-sans text-xs text-white/80 leading-relaxed">
                       {msg.checklist}
                     </pre>
 
                     {/* Direct Call to Action to Post to Organisers */}
-                    <div className="pt-2 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-2">
-                      <span className="text-[10px] text-stone-500 flex items-center gap-1">
+                    <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2">
+                      <span className="text-[10px] text-white/55 flex items-center gap-1">
                         <Zap className="w-3 h-3 text-emerald-600 fill-current" />
                         <span>Organisers call back in 5–10 mins</span>
                       </span>
 
                       <button
                         onClick={() => handleUseInOrganise(msg)}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-black text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EE136B] hover:bg-[#FF2A7D] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
                       >
                         <span>Use in Organise Form</span>
                         <ArrowRight className="w-3.5 h-3.5 text-emerald-400" />
@@ -471,7 +471,7 @@ export default function ChatScreenPage() {
 
                 <div
                   className={`text-[10px] text-right ${
-                    msg.role === 'user' ? 'text-stone-400' : 'text-stone-400'
+                    msg.role === 'user' ? 'text-white/45' : 'text-white/45'
                   }`}
                 >
                   {msg.timestamp}
@@ -486,11 +486,11 @@ export default function ChatScreenPage() {
               <div className="w-8 h-8 rounded-full bg-[#111827] text-white flex items-center justify-center flex-shrink-0 mt-0.5">
                 <Bot className="w-4 h-4 text-emerald-400" />
               </div>
-              <div className="bg-white border border-stone-200/90 rounded-2xl rounded-tl-none p-3.5 shadow-2xs flex items-center gap-2">
+              <div className="bg-[#160810] border border-white/10/90 rounded-2xl rounded-tl-none p-3.5 shadow-2xs flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#E23744] animate-bounce" />
                 <span className="w-2 h-2 rounded-full bg-stone-400 animate-bounce [animation-delay:0.2s]" />
                 <span className="w-2 h-2 rounded-full bg-stone-400 animate-bounce [animation-delay:0.4s]" />
-                <span className="text-xs text-stone-500 font-medium ml-1">
+                <span className="text-xs text-white/55 font-medium ml-1">
                   AI is crafting your plan...
                 </span>
               </div>
@@ -501,7 +501,7 @@ export default function ChatScreenPage() {
         </div>
 
         {/* 3. QUICK CHIPS & STICKY BOTTOM INPUT */}
-        <div className="sticky bottom-0 bg-[#F8F9FA]/90 backdrop-blur-md pt-3 pb-2 space-y-2.5 mt-4">
+        <div className="sticky bottom-0 bg-[#160810]/90 backdrop-blur-md pt-3 pb-2 space-y-2.5 mt-4">
           {/* Quick Prompt Chips */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 text-xs">
             {QUICK_PROMPTS_CHIPS.map((chip) => (
@@ -509,7 +509,7 @@ export default function ChatScreenPage() {
                 key={chip}
                 disabled={isTyping}
                 onClick={() => handleSendMessage(chip)}
-                className="whitespace-nowrap px-3 py-1.5 rounded-full bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 text-[11px] font-medium transition-colors cursor-pointer shadow-2xs hover:border-stone-400 disabled:opacity-50"
+                className="whitespace-nowrap px-3 py-1.5 rounded-full bg-white hover:bg-white/10 border border-white/10 text-white/80 text-[11px] font-medium transition-colors cursor-pointer shadow-2xs hover:border-stone-400 disabled:opacity-50"
               >
                 + {chip}
               </button>
@@ -525,7 +525,7 @@ export default function ChatScreenPage() {
               className={`p-2 rounded-xl border transition-all cursor-pointer flex items-center justify-center flex-shrink-0 ${
                 isListening
                   ? 'bg-rose-500 text-white border-rose-600 animate-pulse ring-2 ring-rose-300 shadow-sm'
-                  : 'bg-stone-100 hover:bg-stone-200 text-stone-700 border-stone-200'
+                  : 'bg-white/10 hover:bg-white/15 text-white/80 border-white/10'
               }`}
               title={isListening ? 'Listening... click to stop' : 'Click to speak via Mic'}
             >
@@ -549,7 +549,7 @@ export default function ChatScreenPage() {
                   ? 'Listening... Speak in any language now'
                   : 'Type or speak in any language (e.g. 50 guests dinner in Sadar)...'
               }
-              className="flex-1 text-xs sm:text-sm px-2 py-1.5 bg-transparent resize-none focus:outline-none text-stone-900 placeholder-stone-400 max-h-24 font-normal"
+              className="flex-1 text-xs sm:text-sm px-2 py-1.5 bg-transparent resize-none focus:outline-none text-white placeholder-white/35 max-h-24 font-normal"
             />
 
             <button
@@ -558,7 +558,7 @@ export default function ChatScreenPage() {
               className={`p-2.5 rounded-xl transition-all flex items-center justify-center flex-shrink-0 cursor-pointer ${
                 inputText.trim() && !isTyping
                   ? 'bg-stone-900 text-white hover:bg-black shadow-xs'
-                  : 'bg-stone-100 text-stone-400 cursor-not-allowed'
+                  : 'bg-white/10 text-white/45 cursor-not-allowed'
               }`}
               title="Send message (Enter)"
             >
@@ -566,8 +566,8 @@ export default function ChatScreenPage() {
             </button>
           </div>
 
-          <div className="flex items-center justify-between text-[10px] text-stone-400 px-1">
-            <span>Press <kbd className="px-1 py-0.5 rounded bg-stone-200 text-stone-600 font-mono">Enter</kbd> to send</span>
+          <div className="flex items-center justify-between text-[10px] text-white/45 px-1">
+            <span>Press <kbd className="px-1 py-0.5 rounded bg-stone-200 text-white/65 font-mono">Enter</kbd> to send</span>
             <span>Multilingual AI • English, Hindi, Hinglish, Marathi</span>
           </div>
         </div>

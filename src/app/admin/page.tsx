@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import WireframeHeader from '@/components/header/WireframeHeader';
 import ZomatoFooter from '@/components/footer/ZomatoFooter';
+import BottomNav from '@/components/navigation/BottomNav';
 import {
   ADMIN_LISTING_CATEGORIES,
   Vendor,
@@ -277,7 +278,13 @@ export default function AdminDashboardPage() {
       : 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAFA]">
+    <div
+      className="min-h-screen flex flex-col bg-[#090205] text-white"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 90% 35% at 50% 0%, rgba(190, 12, 85, 0.2), transparent 65%)',
+      }}
+    >
       <WireframeHeader />
 
       <main className="flex-1 max-w-2xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-8 space-y-5">
@@ -285,14 +292,14 @@ export default function AdminDashboardPage() {
         <div className="flex items-center justify-between">
           <Link
             href="/discover"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-white/60 hover:text-white transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Discover</span>
           </Link>
           <Link
             href="/discover"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-stone-900 hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#FF4F93] hover:underline"
           >
             <span>View Live Marketplace</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -300,20 +307,20 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Admin Header & Step Switcher */}
-        <div className="p-5 rounded-2xl bg-[#0B0F17] text-white border border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#3D0720] via-[#1B0711] to-[#11040A] text-white border border-[#EE136B]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF4F93]">
               InstaDeq Admin Portal
             </span>
             <h1 className="text-xl font-bold tracking-tight mt-0.5">
               Vendor Onboarding &amp; Product Listing
             </h1>
-            <p className="text-xs text-stone-400 mt-0.5">
+            <p className="text-xs text-white/70 mt-0.5">
               1. Onboard Vendor &rarr; 2. List Products directly to Discover
             </p>
           </div>
 
-          <div className="flex items-center bg-white/10 p-1 rounded-xl border border-white/10 self-start sm:self-auto flex-shrink-0">
+          <div className="flex items-center bg-black/35 p-1 rounded-xl border border-white/10 self-start sm:self-auto flex-shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -322,8 +329,8 @@ export default function AdminDashboardPage() {
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'onboard'
-                  ? 'bg-white text-stone-900 shadow-xs'
-                  : 'text-stone-300 hover:text-white'
+                  ? 'bg-white text-[#090205] shadow-xs'
+                  : 'text-white/70 hover:text-white'
               }`}
             >
               <Store className="w-3.5 h-3.5" />
@@ -337,8 +344,8 @@ export default function AdminDashboardPage() {
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'product'
-                  ? 'bg-emerald-500 text-stone-950 shadow-xs'
-                  : 'text-stone-300 hover:text-white'
+                  ? 'bg-[#EE136B] text-white shadow-xs'
+                  : 'text-white/70 hover:text-white'
               }`}
             >
               <PackagePlus className="w-3.5 h-3.5" />
@@ -377,23 +384,23 @@ export default function AdminDashboardPage() {
         {activeTab === 'onboard' ? (
           <form
             onSubmit={handleOnboardVendor}
-            className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-4"
+            className="p-5 sm:p-6 rounded-2xl bg-[#160810] border border-white/10 shadow-2xs space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+            <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
               <div>
-                <h2 className="text-sm font-bold text-stone-900">Step 1: Onboard Vendor</h2>
-                <p className="text-xs text-stone-500">
+                <h2 className="text-sm font-bold text-white">Step 1: Onboard Vendor</h2>
+                <p className="text-xs text-white/55">
                   Register the vendor profile first, then add their products &amp; pricing.
                 </p>
               </div>
-              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-stone-100 text-stone-600">
+              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white/10 text-white/65">
                 {vendors.length} Vendors
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
                   Vendor / Business Name *
                 </label>
                 <input
@@ -402,12 +409,12 @@ export default function AdminDashboardPage() {
                   value={vendorForm.businessName}
                   onChange={(e) => setVendorForm({ ...vendorForm, businessName: e.target.value })}
                   placeholder="e.g. Celebrations Decor Nagpur"
-                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
                   Phone Number *
                 </label>
                 <input
@@ -419,18 +426,18 @@ export default function AdminDashboardPage() {
                     setVendorForm({ ...vendorForm, phone: e.target.value.replace(/\D/g, '') })
                   }
                   placeholder="10-digit mobile number"
-                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
                   Primary Category *
                 </label>
                 <select
                   value={vendorForm.categoryId}
                   onChange={(e) => setVendorForm({ ...vendorForm, categoryId: e.target.value })}
-                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
                 >
                   {ADMIN_LISTING_CATEGORIES.map((cat) => (
                     <option key={cat.id} value={cat.id}>
@@ -441,13 +448,13 @@ export default function AdminDashboardPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
                   Nagpur Locality *
                 </label>
                 <select
                   value={vendorForm.locality}
                   onChange={(e) => setVendorForm({ ...vendorForm, locality: e.target.value })}
-                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
                 >
                   {NAGPUR_LOCALITIES.map((loc) => (
                     <option key={loc} value={loc}>
@@ -459,20 +466,20 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Verification & Compliance Documents */}
-            <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 space-y-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-stone-800">
+            <div className="p-3.5 rounded-xl bg-[#11060C] border border-white/10/80 space-y-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-white/90">
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
                 <span>Business Verification &amp; Licences</span>
               </div>
 
               {/* Shop Photo Upload */}
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65">
                   Shop / Storefront Photo *
                 </label>
                 <div className="flex items-center gap-3">
-                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer transition-colors">
-                    <Upload className="w-3.5 h-3.5 text-stone-600" />
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 bg-[#11060C] text-white hover:bg-white/10 text-xs font-semibold text-white/90 cursor-pointer transition-colors">
+                    <Upload className="w-3.5 h-3.5 text-white/65" />
                     <span>{vendorForm.shopPhoto ? 'Change Shop Photo' : 'Upload Shop Photo'}</span>
                     <input
                       type="file"
@@ -500,7 +507,7 @@ export default function AdminDashboardPage() {
                       <span className="text-[11px] font-semibold text-emerald-700">Uploaded</span>
                     </div>
                   ) : (
-                    <span className="text-[11px] text-stone-400">Required</span>
+                    <span className="text-[11px] text-white/45">Required</span>
                   )}
                 </div>
               </div>
@@ -508,7 +515,7 @@ export default function AdminDashboardPage() {
               {/* Ghumasta or Event Licence */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
                     Licence Type *
                   </label>
                   <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-stone-200/70">
@@ -518,7 +525,7 @@ export default function AdminDashboardPage() {
                       className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                         vendorForm.licenceType === 'ghumasta'
                           ? 'bg-stone-900 text-white'
-                          : 'text-stone-600 hover:text-stone-900'
+                          : 'text-white/65 hover:text-white'
                       }`}
                     >
                       Ghumasta
@@ -529,7 +536,7 @@ export default function AdminDashboardPage() {
                       className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                         vendorForm.licenceType === 'event_licence'
                           ? 'bg-stone-900 text-white'
-                          : 'text-stone-600 hover:text-stone-900'
+                          : 'text-white/65 hover:text-white'
                       }`}
                     >
                       Event Licence
@@ -538,7 +545,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
                     {vendorForm.licenceType === 'ghumasta' ? 'Ghumasta Number *' : 'Event Licence Number *'}
                   </label>
                   <input
@@ -551,15 +558,15 @@ export default function AdminDashboardPage() {
                         ? 'e.g. MH-NGP-123456'
                         : 'e.g. EVT-LIC-98765'
                     }
-                    className="w-full text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                    className="w-full text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
                   />
                 </div>
               </div>
 
               {/* Licence Document Photo Upload */}
               <div className="flex items-center gap-3">
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-[11px] font-semibold text-stone-700 cursor-pointer transition-colors">
-                  <FileCheck className="w-3.5 h-3.5 text-stone-500" />
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 bg-[#11060C] text-white hover:bg-white/10 text-[11px] font-semibold text-white/80 cursor-pointer transition-colors">
+                  <FileCheck className="w-3.5 h-3.5 text-white/55" />
                   <span>
                     {vendorForm.licencePhoto
                       ? 'Change Licence Copy'
@@ -604,7 +611,7 @@ export default function AdminDashboardPage() {
                       })
                     }
                     placeholder="Enter 14-digit FSSAI Number (e.g. 11524001000123)"
-                    className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:border-amber-900 font-semibold text-stone-900"
+                    className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-amber-300 bg-white focus:outline-none focus:border-amber-900 font-semibold text-white"
                   />
                   <p className="text-[10px] text-amber-800">
                     Catering vendors cannot be registered without a valid 14-digit FSSAI number.
@@ -614,22 +621,22 @@ export default function AdminDashboardPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
-                Vendor Bio / Specialty <span className="text-stone-400 font-normal">(Optional)</span>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
+                Vendor Bio / Specialty <span className="text-white/45 font-normal">(Optional)</span>
               </label>
               <textarea
                 rows={2}
                 value={vendorForm.bio}
                 onChange={(e) => setVendorForm({ ...vendorForm, bio: e.target.value })}
                 placeholder="Brief overview of vendor experience and specialty..."
-                className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium resize-none"
+                className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium resize-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 px-5 rounded-xl bg-stone-900 hover:bg-black text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              className="w-full py-3.5 px-5 rounded-xl bg-[#EE136B] hover:bg-[#FF2A7D] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
@@ -648,21 +655,21 @@ export default function AdminDashboardPage() {
           /* TAB 2: LIST PRODUCT */
           <form
             onSubmit={handleAddProduct}
-            className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-4"
+            className="p-5 sm:p-6 rounded-2xl bg-[#160810] border border-white/10 shadow-2xs space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+            <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
               <div>
-                <h2 className="text-sm font-bold text-stone-900">
+                <h2 className="text-sm font-bold text-white">
                   Step 2: List Vendor Product to Discover
                 </h2>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-white/55">
                   Add product title, MRP, selling price, description, and category.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTab('onboard')}
-                className="text-[11px] font-semibold text-stone-600 hover:text-stone-900 underline cursor-pointer"
+                className="text-[11px] font-semibold text-white/65 hover:text-white underline cursor-pointer"
               >
                 + New Vendor
               </button>
@@ -670,14 +677,14 @@ export default function AdminDashboardPage() {
 
             {/* Select Vendor */}
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
                 Select Onboarded Vendor *
               </label>
               <select
                 required
                 value={selectedVendorId}
                 onChange={(e) => setSelectedVendorId(e.target.value)}
-                className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
               >
                 <option value="" disabled>
                   Select a vendor...
@@ -692,7 +699,7 @@ export default function AdminDashboardPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
                   Product / Service Title *
                 </label>
                 <input
@@ -701,19 +708,19 @@ export default function AdminDashboardPage() {
                   value={productForm.title}
                   onChange={(e) => setProductForm({ ...productForm, title: e.target.value })}
                   placeholder="e.g. Pastel Ring Home Birthday Setup"
-                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
                   Category *
                 </label>
                 <select
                   required
                   value={productForm.categoryId}
                   onChange={(e) => setProductForm({ ...productForm, categoryId: e.target.value })}
-                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
                 >
                   {ADMIN_LISTING_CATEGORIES.map((cat) => (
                     <option key={cat.id} value={cat.id}>
@@ -724,24 +731,24 @@ export default function AdminDashboardPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
                   Product MRP (₹)
                 </label>
                 <div className="relative">
-                  <IndianRupee className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <IndianRupee className="w-3.5 h-3.5 text-white/45 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="number"
                     min={0}
                     value={productForm.mrp}
                     onChange={(e) => setProductForm({ ...productForm, mrp: e.target.value })}
                     placeholder="e.g. 6500"
-                    className="w-full text-xs sm:text-sm pl-8 pr-3 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                    className="w-full text-xs sm:text-sm pl-8 pr-3 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1 flex items-center justify-between">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1 flex items-center justify-between">
                   <span>Selling Price (₹) *</span>
                   {discountPercent > 0 && (
                     <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
@@ -750,7 +757,7 @@ export default function AdminDashboardPage() {
                   )}
                 </label>
                 <div className="relative">
-                  <IndianRupee className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <IndianRupee className="w-3.5 h-3.5 text-white/45 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="number"
                     required
@@ -760,13 +767,13 @@ export default function AdminDashboardPage() {
                       setProductForm({ ...productForm, sellingPrice: e.target.value })
                     }
                     placeholder="e.g. 4999"
-                    className="w-full text-xs sm:text-sm pl-8 pr-3 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                    className="w-full text-xs sm:text-sm pl-8 pr-3 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
                   Price Unit
                 </label>
                 <input
@@ -774,26 +781,26 @@ export default function AdminDashboardPage() {
                   value={productForm.priceUnit}
                   onChange={(e) => setProductForm({ ...productForm, priceUnit: e.target.value })}
                   placeholder="per setup / per plate / per event"
-                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
-                  Product Image URL <span className="text-stone-400 font-normal">(Optional)</span>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
+                  Product Image URL <span className="text-white/45 font-normal">(Optional)</span>
                 </label>
                 <input
                   type="url"
                   value={productForm.imageUrl}
                   onChange={(e) => setProductForm({ ...productForm, imageUrl: e.target.value })}
                   placeholder="https://... (auto-filled if blank)"
-                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium"
+                  className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/65 mb-1">
                 Product Description *
               </label>
               <textarea
@@ -802,14 +809,14 @@ export default function AdminDashboardPage() {
                 value={productForm.description}
                 onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
                 placeholder="Describe inclusions, setup dimensions, menu items, or deliverables..."
-                className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-stone-900 font-medium resize-none"
+                className="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-white/15 bg-[#11060C] text-white focus:outline-none focus:border-[#EE136B] font-medium resize-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 px-5 rounded-xl bg-stone-900 hover:bg-black text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              className="w-full py-3.5 px-5 rounded-xl bg-[#EE136B] hover:bg-[#FF2A7D] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
@@ -827,42 +834,42 @@ export default function AdminDashboardPage() {
         )}
 
         {/* Live Listings Preview */}
-        <div className="p-5 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-3">
+        <div className="p-5 rounded-2xl bg-[#160810] border border-white/10 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white/80">
               Live Listings in Discover ({services.length})
             </h3>
-            {isLoadingData && <Loader2 className="w-3.5 h-3.5 animate-spin text-stone-400" />}
+            {isLoadingData && <Loader2 className="w-3.5 h-3.5 animate-spin text-white/45" />}
           </div>
 
-          <div className="divide-y divide-stone-100 max-h-80 overflow-y-auto no-scrollbar">
+          <div className="divide-y divide-white/[0.06] max-h-80 overflow-y-auto no-scrollbar">
             {services.slice(0, 12).map((srv) => (
               <div key={srv.id} className="py-2.5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-stone-900 truncate">
+                    <span className="text-xs font-semibold text-white truncate">
                       {srv.title}
                     </span>
-                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 whitespace-nowrap">
+                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/10 text-white/75 whitespace-nowrap">
                       {srv.subCategory || srv.categoryTitle}
                     </span>
                   </div>
-                  <p className="text-[11px] text-stone-500 flex items-center gap-2 mt-0.5">
+                  <p className="text-[11px] text-white/50 flex items-center gap-2 mt-0.5">
                     <span>{srv.vendorName}</span>
                     <span>•</span>
                     <span className="inline-flex items-center gap-0.5">
-                      <MapPin className="w-2.5 h-2.5" />
+                      <MapPin className="w-2.5 h-2.5 text-[#EE136B]" />
                       {srv.locality}
                     </span>
                   </p>
                 </div>
 
                 <div className="text-right flex-shrink-0">
-                  <div className="text-xs font-bold text-stone-900">
+                  <div className="text-xs font-bold text-white">
                     ₹{srv.price.toLocaleString('en-IN')}
                   </div>
                   {srv.mrp && srv.mrp > srv.price && (
-                    <div className="text-[10px] text-stone-400 line-through">
+                    <div className="text-[10px] text-white/40 line-through">
                       ₹{srv.mrp.toLocaleString('en-IN')}
                     </div>
                   )}
@@ -874,6 +881,7 @@ export default function AdminDashboardPage() {
       </main>
 
       <ZomatoFooter />
+      <BottomNav />
     </div>
   );
 }
