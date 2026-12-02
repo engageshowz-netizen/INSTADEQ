@@ -22,6 +22,7 @@ import {
   Building2,
   Home,
   Edit2,
+  X,
 } from 'lucide-react';
 import Link from 'next/link';
 import OccasionSelector from '@/components/organise/OccasionSelector';
@@ -351,6 +352,7 @@ export default function OrganisePage() {
                 <ServiceSearchSelector
                   selectedServices={selectedServices}
                   onChangeServices={setSelectedServices}
+                  hideSelectedTags
                 />
               </div>
 
@@ -458,6 +460,49 @@ export default function OrganisePage() {
               <span>Go to AI Planner</span>
               <ArrowRight className="w-4 h-4 text-stone-400 group-hover:translate-x-0.5 transition-transform" />
             </button>
+
+            {/* SHORTLISTED SERVICES LIST (Below AI Planner Button) */}
+            {selectedServices.length > 0 && (
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-600">
+                    Shortlisted Services ({selectedServices.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedServices([])}
+                    className="text-[11px] font-medium text-stone-400 hover:text-stone-700 cursor-pointer"
+                  >
+                    Clear all
+                  </button>
+                </div>
+                <div className="divide-y divide-stone-100">
+                  {selectedServices.map((svc, idx) => (
+                    <div
+                      key={svc}
+                      className="py-2 flex items-center justify-between text-xs text-stone-800"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[11px] font-mono text-stone-400 w-4">
+                          {idx + 1}.
+                        </span>
+                        <span className="font-medium truncate">{svc}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedServices(selectedServices.filter((s) => s !== svc))
+                        }
+                        className="p-1 rounded-md text-stone-400 hover:text-stone-900 hover:bg-stone-100 cursor-pointer flex-shrink-0"
+                        aria-label={`Remove ${svc}`}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           /* ========================================================

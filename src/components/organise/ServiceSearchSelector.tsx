@@ -35,11 +35,13 @@ export const ALL_EVENT_SERVICES: EventServiceOption[] = [
 interface ServiceSearchSelectorProps {
   selectedServices: string[];
   onChangeServices: (services: string[]) => void;
+  hideSelectedTags?: boolean;
 }
 
 export default function ServiceSearchSelector({
   selectedServices,
   onChangeServices,
+  hideSelectedTags = false,
 }: ServiceSearchSelectorProps) {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -160,7 +162,7 @@ export default function ServiceSearchSelector({
       </div>
 
       {/* Selected Services Compact Tags */}
-      {selectedServices.length > 0 && (
+      {!hideSelectedTags && selectedServices.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pt-0.5">
           {selectedServices.map((svc) => (
             <span
