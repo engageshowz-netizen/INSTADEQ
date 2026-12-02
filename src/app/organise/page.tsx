@@ -26,7 +26,10 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import OccasionSelector from '@/components/organise/OccasionSelector';
-import ServiceSearchSelector from '@/components/organise/ServiceSearchSelector';
+import ServiceSearchSelector, {
+  ALL_EVENT_SERVICES,
+  getServicesForOccasion,
+} from '@/components/organise/ServiceSearchSelector';
 import EventAgentChatbot from '@/components/organise/EventAgentChatbot';
 import { getEventArchetype, EventArchetype } from '@/lib/data/occasionsData';
 
@@ -88,6 +91,13 @@ export default function OrganisePage() {
   const handleSelectOccasion = (name: string, arch: EventArchetype) => {
     setFormData((prev) => ({ ...prev, eventType: name }));
     setSelectedArchetype(arch);
+
+    // Keep only services relevant to the newly selected occasion (plus any custom ones)
+    const allowedNames = new Set(getServicesForOccasion(name, arch).map((s) => s.name));
+    const allKnownNames = new Set(ALL_EVENT_SERVICES.map((s) => s.name));
+    setSelectedServices((prev) =>
+      prev.filter((svc) => allowedNames.has(svc) || !allKnownNames.has(svc))
+    );
   };
 
   const handleVenueStatusChange = (status: 'have_venue' | 'need_venue') => {
@@ -350,6 +360,8 @@ export default function OrganisePage() {
                   </span>
                 </div>
                 <ServiceSearchSelector
+                  selectedOccasion={formData.eventType}
+                  selectedArchetype={selectedArchetype}
                   selectedServices={selectedServices}
                   onChangeServices={setSelectedServices}
                   hideSelectedTags

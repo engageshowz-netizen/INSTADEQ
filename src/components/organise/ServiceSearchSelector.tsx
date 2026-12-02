@@ -2,57 +2,286 @@
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Search, X, Check, Plus } from 'lucide-react';
+import { EventArchetype } from '@/lib/data/occasionsData';
 
 export interface EventServiceOption {
   id: string;
   name: string;
   category: string;
   keywords: string;
+  archetypes: EventArchetype[];
+  matchOccasion?: (occLower: string) => boolean;
 }
 
 export const ALL_EVENT_SERVICES: EventServiceOption[] = [
-  { id: 'choreo', name: 'Sangeet Choreographer', category: 'Dance & Talent', keywords: 'choreographer dance sangeet couple flashmob rehearsal' },
-  { id: 'designer', name: 'Clothes Designer & Outfit Rental', category: 'Fashion & Styling', keywords: 'clothes designer lehenga sherwani styling tailoring saree draping' },
-  { id: 'mehendi', name: 'Mehendi Artist (Bridal & Guests)', category: 'Beauty & Tradition', keywords: 'mehendi mehndi henna bridal organic arabic' },
-  { id: 'mua', name: 'Makeup & Hair Stylist (MUA)', category: 'Beauty & Tradition', keywords: 'makeup artist mua hair bridal hd airbrush glam' },
-  { id: 'booth360', name: '360 Video Booth & Neon Wall', category: 'Photo & Visuals', keywords: '360 video booth selfie mirror neon photo wall' },
-  { id: 'dj', name: 'DJ, Sound & Moving Head Lights', category: 'Audio & Lighting', keywords: 'dj sound speaker jbl truss lights subwoofer music' },
-  { id: 'bar', name: 'Cocktail Bartender & Molecular Bar', category: 'Food & Drinks', keywords: 'bartender cocktail mocktail flair bar drinks mixologist' },
-  { id: 'dhol', name: 'Nagpur Nasik Dhol & Band', category: 'Music & Entry', keywords: 'nasik dhol puneri dhol baraat percussion live band' },
-  { id: 'pyro', name: 'Cold Pyro & Dry Ice Smoke FX', category: 'Special Effects', keywords: 'cold pyro sparks dry ice fog cloud smoke entry confetti' },
-  { id: 'catering_veg', name: 'Pure Veg / Royal Buffet Catering', category: 'Food & Drinks', keywords: 'catering food veg buffet paneer chaat live counter' },
-  { id: 'catering_saoji', name: 'Nagpur Saoji Non-Veg Catering', category: 'Food & Drinks', keywords: 'saoji non veg chicken mutton biryani catering food' },
-  { id: 'cake', name: 'Custom Cake & Waffle Bar', category: 'Food & Drinks', keywords: 'cake bento fondant dessert waffle chocolate fountain' },
-  { id: 'photo_drone', name: 'Candid Photographer & 4K Drone', category: 'Photo & Visuals', keywords: 'photographer videographer drone cinematic candid reel' },
-  { id: 'decor_balloon', name: 'Balloon & Aesthetic Theme Decor', category: 'Decor & Setup', keywords: 'balloon backdrop pastel neon ring birthday decor' },
-  { id: 'decor_floral', name: 'Haldi / Mandap Floral Decor', category: 'Decor & Setup', keywords: 'haldi mandap stage floral genda phool jhoola pooja' },
-  { id: 'bouncers', name: 'Uniformed Bouncers & Security', category: 'Staff & Security', keywords: 'bouncers security guards crowd management' },
-  { id: 'anchor', name: 'Event Anchor / Emcee & Games', category: 'Dance & Talent', keywords: 'anchor emcee host standup comedian games' },
-  { id: 'tattoo_caricature', name: 'Live Tattoo & Caricature Booth', category: 'Entertainment', keywords: 'tattoo artist caricature magician entertainment' },
-  { id: 'seating_tent', name: 'Chairs, Tables, Coolers & Tent', category: 'Infrastructure', keywords: 'chairs tables shamiana tent cooler mist fan seating' },
-  { id: 'decor_tent', name: 'Decoration Tent', category: 'Decor & Infrastructure', keywords: 'decoration tent shamiana german hangar canopy pandal drape lighting' },
-  { id: 'wedding_decor', name: 'Wedding Decoration', category: 'Decor & Setup', keywords: 'wedding decoration mandap varmala entrance gate floral shaadi decor' },
-  { id: 'reception_stage', name: 'Reception Stage', category: 'Decor & Setup', keywords: 'reception stage backdrop sofa floral arch chandelier couple stage' },
-  { id: 'haldi_decor', name: 'Haldi Decoration', category: 'Decor & Setup', keywords: 'haldi decoration genda phool marigold jhoola yellow floral setup' },
-  { id: 'haldi_entry', name: 'Haldi Entry', category: 'Entries & SFX', keywords: 'haldi entry phoolon ki chadar colour smoke bomb dhol couple entry' },
-  { id: 'wedding_carnival', name: 'Wedding Carnival', category: 'Entertainment & Theme', keywords: 'wedding carnival mela games bangle maker tarot puppet photo booth fun' },
-  { id: 'night_fire_show', name: 'Night Fire Show', category: 'Special Effects', keywords: 'night fire show fire juggling flame pyro sparklers outdoor show' },
-  { id: 'countdown', name: 'Countdown', category: 'Special Effects', keywords: 'countdown led timer pyro reveal nyE birthday launch grand countdown' },
-  { id: 'sfx_30s', name: 'Back Stage SFX (30 Seconds)', category: 'Special Effects', keywords: 'back stage sfx 30 seconds 30s cold pyro sparkler fountain entry' },
-  { id: 'sfx_60s', name: 'Back Stage SFX (60 Seconds)', category: 'Special Effects', keywords: 'back stage sfx 60 seconds 60s 1 min cold pyro sparkler fountain' },
-  { id: 'sfx_2m', name: 'Back Stage SFX (2 Minutes)', category: 'Special Effects', keywords: 'back stage sfx 2 minutes 2m extended cold pyro sparkler display' },
-  { id: 'sfx_3m', name: 'Back Stage SFX (3 Minutes)', category: 'Special Effects', keywords: 'back stage sfx 3 minutes 3m sangeet varmala cold pyro display' },
-  { id: 'sfx_4m', name: 'Back Stage SFX (4 Minutes)', category: 'Special Effects', keywords: 'back stage sfx 4 minutes 4m grand stage pyro show' },
-  { id: 'sfx_5m', name: 'Back Stage SFX (5 Minutes)', category: 'Special Effects', keywords: 'back stage sfx 5 minutes 5m mega finale cold pyro sparks show' },
+  {
+    id: 'haldi_decor',
+    name: 'Haldi Decoration',
+    category: 'Decor & Setup',
+    keywords: 'haldi decoration genda phool marigold jhoola yellow floral setup',
+    archetypes: ['wedding'],
+    matchOccasion: (occ) => occ.includes('haldi') || occ.includes('pithi') || occ.includes('wedding') || occ.includes('shaadi') || occ.includes('vivah') || occ.includes('lagna'),
+  },
+  {
+    id: 'haldi_entry',
+    name: 'Haldi Entry',
+    category: 'Entries & SFX',
+    keywords: 'haldi entry phoolon ki chadar colour smoke bomb dhol couple entry',
+    archetypes: ['wedding'],
+    matchOccasion: (occ) => occ.includes('haldi') || occ.includes('pithi') || occ.includes('wedding') || occ.includes('shaadi'),
+  },
+  {
+    id: 'wedding_decor',
+    name: 'Wedding Decoration',
+    category: 'Decor & Setup',
+    keywords: 'wedding decoration mandap varmala entrance gate floral shaadi decor',
+    archetypes: ['wedding'],
+    matchOccasion: (occ) => !occ.includes('haldi') && !occ.includes('mehendi'),
+  },
+  {
+    id: 'reception_stage',
+    name: 'Reception Stage',
+    category: 'Decor & Setup',
+    keywords: 'reception stage backdrop sofa floral arch chandelier couple stage',
+    archetypes: ['wedding', 'birthday'],
+    matchOccasion: (occ) => occ.includes('reception') || occ.includes('wedding') || occ.includes('shaadi') || occ.includes('engagement') || occ.includes('anniversary') || occ.includes('roka'),
+  },
+  {
+    id: 'wedding_carnival',
+    name: 'Wedding Carnival',
+    category: 'Entertainment & Theme',
+    keywords: 'wedding carnival mela games bangle maker tarot puppet photo booth fun',
+    archetypes: ['wedding'],
+    matchOccasion: (occ) => occ.includes('wedding') || occ.includes('shaadi') || occ.includes('carnival') || occ.includes('mehendi') || occ.includes('sangeet'),
+  },
+  {
+    id: 'decor_tent',
+    name: 'Decoration Tent',
+    category: 'Decor & Infrastructure',
+    keywords: 'decoration tent shamiana german hangar canopy pandal drape lighting',
+    archetypes: ['wedding', 'pooja', 'corporate', 'birthday', 'baby_family', 'general'],
+  },
+  {
+    id: 'choreo',
+    name: 'Sangeet Choreographer',
+    category: 'Dance & Talent',
+    keywords: 'choreographer dance sangeet couple flashmob rehearsal',
+    archetypes: ['wedding', 'corporate'],
+    matchOccasion: (occ) => occ.includes('sangeet') || occ.includes('wedding') || occ.includes('shaadi') || occ.includes('mehendi') || occ.includes('annual') || occ.includes('gala'),
+  },
+  {
+    id: 'designer',
+    name: 'Clothes Designer & Outfit Rental',
+    category: 'Fashion & Styling',
+    keywords: 'clothes designer lehenga sherwani styling tailoring saree draping',
+    archetypes: ['wedding', 'pooja', 'baby_family', 'birthday'],
+  },
+  {
+    id: 'mehendi',
+    name: 'Mehendi Artist (Bridal & Guests)',
+    category: 'Beauty & Tradition',
+    keywords: 'mehendi mehndi henna bridal organic arabic',
+    archetypes: ['wedding', 'pooja', 'baby_family'],
+  },
+  {
+    id: 'mua',
+    name: 'Makeup & Hair Stylist (MUA)',
+    category: 'Beauty & Tradition',
+    keywords: 'makeup artist mua hair bridal hd airbrush glam',
+    archetypes: ['wedding', 'birthday', 'baby_family', 'house_party'],
+  },
+  {
+    id: 'booth360',
+    name: '360 Video Booth & Neon Wall',
+    category: 'Photo & Visuals',
+    keywords: '360 video booth selfie mirror neon photo wall',
+    archetypes: ['wedding', 'birthday', 'house_party', 'corporate', 'general'],
+    matchOccasion: (occ) => !occ.includes('haldi'),
+  },
+  {
+    id: 'dj',
+    name: 'DJ, Sound & Moving Head Lights',
+    category: 'Audio & Lighting',
+    keywords: 'dj sound speaker jbl truss lights subwoofer music',
+    archetypes: ['wedding', 'birthday', 'house_party', 'corporate', 'general'],
+  },
+  {
+    id: 'bar',
+    name: 'Cocktail Bartender & Molecular Bar',
+    category: 'Food & Drinks',
+    keywords: 'bartender cocktail mocktail flair bar drinks mixologist',
+    archetypes: ['house_party', 'wedding', 'corporate'],
+    matchOccasion: (occ) => occ.includes('cocktail') || occ.includes('house') || occ.includes('sangeet') || occ.includes('bachelor') || occ.includes('private') || occ.includes('office') || occ.includes('gala') || occ.includes('reception') || occ.includes('wedding'),
+  },
+  {
+    id: 'dhol',
+    name: 'Nagpur Nasik Dhol & Band',
+    category: 'Music & Entry',
+    keywords: 'nasik dhol puneri dhol baraat percussion live band',
+    archetypes: ['wedding', 'birthday', 'corporate'],
+  },
+  {
+    id: 'night_fire_show',
+    name: 'Night Fire Show',
+    category: 'Special Effects',
+    keywords: 'night fire show fire juggling flame pyro sparklers outdoor show',
+    archetypes: ['wedding', 'house_party', 'corporate'],
+    matchOccasion: (occ) => !occ.includes('haldi') && !occ.includes('pooja'),
+  },
+  {
+    id: 'countdown',
+    name: 'Countdown',
+    category: 'Special Effects',
+    keywords: 'countdown led timer pyro reveal nye birthday launch grand countdown',
+    archetypes: ['birthday', 'house_party', 'corporate', 'general'],
+  },
+  {
+    id: 'pyro',
+    name: 'Cold Pyro & Dry Ice Smoke FX',
+    category: 'Special Effects',
+    keywords: 'cold pyro sparks dry ice fog cloud smoke entry confetti',
+    archetypes: ['wedding', 'birthday', 'house_party', 'corporate'],
+  },
+  {
+    id: 'sfx_30s',
+    name: 'Back Stage SFX (30 Seconds)',
+    category: 'Special Effects',
+    keywords: 'back stage sfx 30 seconds 30s cold pyro sparkler fountain entry',
+    archetypes: ['wedding', 'birthday', 'house_party', 'corporate'],
+  },
+  {
+    id: 'sfx_60s',
+    name: 'Back Stage SFX (60 Seconds)',
+    category: 'Special Effects',
+    keywords: 'back stage sfx 60 seconds 60s 1 min cold pyro sparkler fountain',
+    archetypes: ['wedding', 'birthday', 'house_party', 'corporate'],
+  },
+  {
+    id: 'sfx_2m',
+    name: 'Back Stage SFX (2 Minutes)',
+    category: 'Special Effects',
+    keywords: 'back stage sfx 2 minutes 2m extended cold pyro sparkler display',
+    archetypes: ['wedding', 'corporate'],
+  },
+  {
+    id: 'sfx_3m',
+    name: 'Back Stage SFX (3 Minutes)',
+    category: 'Special Effects',
+    keywords: 'back stage sfx 3 minutes 3m sangeet varmala cold pyro display',
+    archetypes: ['wedding', 'corporate'],
+  },
+  {
+    id: 'sfx_4m',
+    name: 'Back Stage SFX (4 Minutes)',
+    category: 'Special Effects',
+    keywords: 'back stage sfx 4 minutes 4m grand stage pyro show',
+    archetypes: ['wedding'],
+  },
+  {
+    id: 'sfx_5m',
+    name: 'Back Stage SFX (5 Minutes)',
+    category: 'Special Effects',
+    keywords: 'back stage sfx 5 minutes 5m mega finale cold pyro sparks show',
+    archetypes: ['wedding'],
+  },
+  {
+    id: 'catering_veg',
+    name: 'Pure Veg / Royal Buffet Catering',
+    category: 'Food & Drinks',
+    keywords: 'catering food veg buffet paneer chaat live counter',
+    archetypes: ['wedding', 'birthday', 'house_party', 'pooja', 'corporate', 'baby_family', 'general'],
+  },
+  {
+    id: 'catering_saoji',
+    name: 'Nagpur Saoji Non-Veg Catering',
+    category: 'Food & Drinks',
+    keywords: 'saoji non veg chicken mutton biryani catering food',
+    archetypes: ['wedding', 'birthday', 'house_party', 'corporate', 'general'],
+  },
+  {
+    id: 'cake',
+    name: 'Custom Cake & Waffle Bar',
+    category: 'Food & Drinks',
+    keywords: 'cake bento fondant dessert waffle chocolate fountain',
+    archetypes: ['birthday', 'baby_family', 'house_party', 'wedding'],
+  },
+  {
+    id: 'photo_drone',
+    name: 'Candid Photographer & 4K Drone',
+    category: 'Photo & Visuals',
+    keywords: 'photographer videographer drone cinematic candid reel',
+    archetypes: ['wedding', 'birthday', 'house_party', 'pooja', 'corporate', 'baby_family', 'general'],
+  },
+  {
+    id: 'decor_balloon',
+    name: 'Balloon & Aesthetic Theme Decor',
+    category: 'Decor & Setup',
+    keywords: 'balloon backdrop pastel neon ring birthday decor',
+    archetypes: ['birthday', 'house_party', 'baby_family', 'corporate'],
+  },
+  {
+    id: 'decor_floral',
+    name: 'Pooja / Mandap Floral Decor',
+    category: 'Decor & Setup',
+    keywords: 'pooja mandap stage floral genda phool toran hawan',
+    archetypes: ['pooja', 'wedding', 'baby_family'],
+  },
+  {
+    id: 'bouncers',
+    name: 'Uniformed Bouncers & Security',
+    category: 'Staff & Security',
+    keywords: 'bouncers security guards crowd management',
+    archetypes: ['wedding', 'house_party', 'corporate'],
+  },
+  {
+    id: 'anchor',
+    name: 'Event Anchor / Emcee & Games',
+    category: 'Dance & Talent',
+    keywords: 'anchor emcee host standup comedian games',
+    archetypes: ['wedding', 'birthday', 'corporate', 'baby_family', 'house_party'],
+  },
+  {
+    id: 'tattoo_caricature',
+    name: 'Live Tattoo & Caricature Booth',
+    category: 'Entertainment',
+    keywords: 'tattoo artist caricature magician entertainment',
+    archetypes: ['birthday', 'house_party', 'wedding', 'baby_family'],
+  },
+  {
+    id: 'seating_tent',
+    name: 'Chairs, Tables, Coolers & Tent',
+    category: 'Infrastructure',
+    keywords: 'chairs tables shamiana tent cooler mist fan seating',
+    archetypes: ['wedding', 'birthday', 'house_party', 'pooja', 'corporate', 'baby_family', 'general'],
+  },
 ];
 
+export function getServicesForOccasion(
+  occasion: string,
+  archetype: EventArchetype
+): EventServiceOption[] {
+  const occLower = (occasion || '').trim().toLowerCase();
+  return ALL_EVENT_SERVICES.filter((svc) => {
+    const archetypeMatch = svc.archetypes.includes(archetype) || archetype === 'general';
+    if (!archetypeMatch) return false;
+    if (svc.matchOccasion) {
+      return svc.matchOccasion(occLower);
+    }
+    return true;
+  });
+}
+
 interface ServiceSearchSelectorProps {
+  selectedOccasion: string;
+  selectedArchetype: EventArchetype;
   selectedServices: string[];
   onChangeServices: (services: string[]) => void;
   hideSelectedTags?: boolean;
 }
 
 export default function ServiceSearchSelector({
+  selectedOccasion,
+  selectedArchetype,
   selectedServices,
   onChangeServices,
   hideSelectedTags = false,
@@ -71,16 +300,20 @@ export default function ServiceSearchSelector({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  const occasionServices = useMemo(() => {
+    return getServicesForOccasion(selectedOccasion, selectedArchetype);
+  }, [selectedOccasion, selectedArchetype]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return ALL_EVENT_SERVICES.slice(0, 8);
-    return ALL_EVENT_SERVICES.filter(
+    if (!q) return occasionServices;
+    return occasionServices.filter(
       (s) =>
         s.name.toLowerCase().includes(q) ||
         s.category.toLowerCase().includes(q) ||
         s.keywords.toLowerCase().includes(q)
-    ).slice(0, 10);
-  }, [query]);
+    );
+  }, [query, occasionServices]);
 
   const toggleService = (serviceName: string) => {
     if (selectedServices.includes(serviceName)) {
@@ -117,7 +350,7 @@ export default function ServiceSearchSelector({
             }}
             onFocus={() => setIsOpen(true)}
             onKeyDown={handleKeyDown}
-            placeholder="Search & add services (e.g. Choreographer, Designer, Mehendi, DJ, 360 Booth...)"
+            placeholder={`Search services for ${selectedOccasion || 'your event'}...`}
             className="w-full bg-transparent text-xs sm:text-sm text-stone-900 placeholder-stone-400 focus:outline-none font-medium"
           />
           {query && (
