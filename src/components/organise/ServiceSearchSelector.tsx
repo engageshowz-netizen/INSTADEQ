@@ -493,9 +493,8 @@ export default function ServiceSearchSelector({
             {filtered.map((item) => {
               const isAdded = selectedServices.includes(item.name);
               return (
-                <button
+                <div
                   key={item.id}
-                  type="button"
                   onClick={() => toggleService(item.name)}
                   className={`w-full px-3.5 py-2 text-left flex items-center justify-between transition-colors cursor-pointer ${
                     isAdded ? 'bg-emerald-50/40 text-stone-900' : 'hover:bg-stone-50 text-stone-800'
@@ -509,34 +508,53 @@ export default function ServiceSearchSelector({
                       {item.category}
                     </span>
                   </div>
-                  {isAdded ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold flex-shrink-0">
-                      <Check className="w-3 h-3 stroke-[2.5]" />
-                      Added
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-900 text-white text-[11px] font-semibold flex-shrink-0">
-                      <Plus className="w-3 h-3 stroke-[2.5]" />
-                      Add
-                    </span>
-                  )}
-                </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleService(item.name);
+                    }}
+                    className={
+                      isAdded
+                        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold flex-shrink-0 cursor-pointer'
+                        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-black text-white text-[11px] font-semibold flex-shrink-0 cursor-pointer'
+                    }
+                  >
+                    {isAdded ? (
+                      <>
+                        <Check className="w-3 h-3 stroke-[2.5]" />
+                        <span>Added</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-3 h-3 stroke-[2.5]" />
+                        <span>Add</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               );
             })}
 
             {query.trim() &&
               !filtered.some((f) => f.name.toLowerCase() === query.trim().toLowerCase()) && (
-                <button
-                  type="button"
+                <div
                   onClick={() => toggleService(query.trim())}
                   className="w-full px-3.5 py-2 text-left text-xs font-semibold text-stone-800 hover:bg-stone-50 flex items-center justify-between cursor-pointer bg-stone-50/50"
                 >
                   <span>Custom: &ldquo;{query.trim()}&rdquo;</span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-900 text-white text-[11px] font-semibold flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleService(query.trim());
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-900 hover:bg-black text-white text-[11px] font-semibold flex-shrink-0 cursor-pointer"
+                  >
                     <Plus className="w-3 h-3 stroke-[2.5]" />
-                    Add
-                  </span>
-                </button>
+                    <span>Add</span>
+                  </button>
+                </div>
               )}
           </div>
         )}
