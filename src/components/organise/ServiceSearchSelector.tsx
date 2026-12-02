@@ -30,6 +30,20 @@ export const ALL_EVENT_SERVICES: EventServiceOption[] = [
   { id: 'anchor', name: 'Event Anchor / Emcee & Games', category: 'Dance & Talent', keywords: 'anchor emcee host standup comedian games' },
   { id: 'tattoo_caricature', name: 'Live Tattoo & Caricature Booth', category: 'Entertainment', keywords: 'tattoo artist caricature magician entertainment' },
   { id: 'seating_tent', name: 'Chairs, Tables, Coolers & Tent', category: 'Infrastructure', keywords: 'chairs tables shamiana tent cooler mist fan seating' },
+  { id: 'decor_tent', name: 'Decoration Tent', category: 'Decor & Infrastructure', keywords: 'decoration tent shamiana german hangar canopy pandal drape lighting' },
+  { id: 'wedding_decor', name: 'Wedding Decoration', category: 'Decor & Setup', keywords: 'wedding decoration mandap varmala entrance gate floral shaadi decor' },
+  { id: 'reception_stage', name: 'Reception Stage', category: 'Decor & Setup', keywords: 'reception stage backdrop sofa floral arch chandelier couple stage' },
+  { id: 'haldi_decor', name: 'Haldi Decoration', category: 'Decor & Setup', keywords: 'haldi decoration genda phool marigold jhoola yellow floral setup' },
+  { id: 'haldi_entry', name: 'Haldi Entry', category: 'Entries & SFX', keywords: 'haldi entry phoolon ki chadar colour smoke bomb dhol couple entry' },
+  { id: 'wedding_carnival', name: 'Wedding Carnival', category: 'Entertainment & Theme', keywords: 'wedding carnival mela games bangle maker tarot puppet photo booth fun' },
+  { id: 'night_fire_show', name: 'Night Fire Show', category: 'Special Effects', keywords: 'night fire show fire juggling flame pyro sparklers outdoor show' },
+  { id: 'countdown', name: 'Countdown', category: 'Special Effects', keywords: 'countdown led timer pyro reveal nyE birthday launch grand countdown' },
+  { id: 'sfx_30s', name: 'Back Stage SFX (30 Seconds)', category: 'Special Effects', keywords: 'back stage sfx 30 seconds 30s cold pyro sparkler fountain entry' },
+  { id: 'sfx_60s', name: 'Back Stage SFX (60 Seconds)', category: 'Special Effects', keywords: 'back stage sfx 60 seconds 60s 1 min cold pyro sparkler fountain' },
+  { id: 'sfx_2m', name: 'Back Stage SFX (2 Minutes)', category: 'Special Effects', keywords: 'back stage sfx 2 minutes 2m extended cold pyro sparkler display' },
+  { id: 'sfx_3m', name: 'Back Stage SFX (3 Minutes)', category: 'Special Effects', keywords: 'back stage sfx 3 minutes 3m sangeet varmala cold pyro display' },
+  { id: 'sfx_4m', name: 'Back Stage SFX (4 Minutes)', category: 'Special Effects', keywords: 'back stage sfx 4 minutes 4m grand stage pyro show' },
+  { id: 'sfx_5m', name: 'Back Stage SFX (5 Minutes)', category: 'Special Effects', keywords: 'back stage sfx 5 minutes 5m mega finale cold pyro sparks show' },
 ];
 
 interface ServiceSearchSelectorProps {

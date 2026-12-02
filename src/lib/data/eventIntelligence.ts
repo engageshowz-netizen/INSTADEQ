@@ -160,11 +160,23 @@ NAGPUR REALISTIC MARKET PRICING BENCHMARKS (INR):
 - Sufi / Bollywood 4-Piece Live Band: ₹18,000 – ₹45,000.
 - Traditional Shehnai & Nagada for weddings/pooja: ₹4,000 – ₹8,000.
 
-14. SPECIAL EFFECTS (SFX) & GRAND ENTRIES:
-- Cold Pyro Spark Machines (indoor fire safe, smokeless, zero burn risk): ₹3,000 – ₹6,000 (4-6 shots).
+14. SPECIAL EFFECTS (SFX), BACK STAGE SFX & GRAND ENTRIES:
+- Back Stage SFX (Cold Pyro Sparkler Fountains behind stage/varmala):
+  * 30 Seconds (Entry/Cake cut): ₹3,000 – ₹5,000
+  * 60 Seconds (Varmala/Couple dance): ₹5,000 – ₹8,000
+  * 2 Minutes (Extended Sangeet act): ₹8,000 – ₹12,000
+  * 3 Minutes (Full Varmala + Stage finale): ₹12,000 – ₹18,000
+  * 4 Minutes / 5 Minutes (Mega Finale & Continuous Pyro Show): ₹18,000 – ₹30,000
+- Night Fire Show (Professional fire jugglers, flame performers & outdoor pyro): ₹8,000 – ₹22,000.
+- Countdown Setup (LED countdown timer + synced cold pyro & confetti drop for NYE, milestone birthdays, launches): ₹6,000 – ₹18,000.
+- Haldi Entry (Phoolon ki chadar, colour smoke bombs, dhol & floral umbrella entry): ₹4,500 – ₹12,000.
 - Dry Ice Heavy Fog Smoke (Cloud walking first dance / stage reveal): ₹2,500 – ₹4,500.
 - CO2 Confetti & Streamer Cannons: ₹1,500 – ₹3,500.
 - Vintage Classic Open Car or Royal Decorated Horse Carriage Entry: ₹6,000 – ₹18,000.
+
+15. WEDDING CARNIVAL & DECORATION TENTS:
+- Wedding Carnival (Mela-style carnival stalls, lac bangle maker, parrot/tarot fortune teller, puppet show, ring toss & carnival games, colourful drapes & pinwheels): ₹18,000 – ₹55,000.
+- Decoration Tent (Draped shamiana, fairy-light canopy, German hangar tent with chandeliers): ₹14 – ₹28 per sq ft (or ₹15,000 – ₹85,000+ depending on size).
 
 15. DESSERT BARS & CUSTOM BAKERY:
 - Custom Pinterest / Bento & Tier Fondant Cakes: ₹1,000 – ₹1,800 per kg.
