@@ -75,6 +75,7 @@ export default function ServiceSearchSelector({
       onChangeServices([...selectedServices, serviceName]);
     }
     setQuery('');
+    setIsOpen(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
